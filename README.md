@@ -132,6 +132,13 @@ composer require bherila/us-tax-advantaged-params
 
 The PHP package requires PHP 8.4 or later and loads the native single-file implementation through Composer.
 
+## Upgrading to 0.8.0
+
+0.8.0 adds optional federal income, retirement and Medicare reference tables. Existing
+engine users only need to update the dependency. Consumers that compile the Rust tables
+should rebuild from the same release and check the dataset digest against the calling
+application before comparing results.
+
 ## Upgrading to 0.7.0
 
 0.7.0 adds tax year 2027 to the retirement and payroll tables. No result for 2026 or an earlier
