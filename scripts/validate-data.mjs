@@ -1,8 +1,10 @@
 #!/usr/bin/env node
+import { federalData } from "./lib/federal.mjs";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+await federalData();
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const parameterPath = join(root, "data", "retirement-parameters.json");
 const hsaPath = join(root, "data", "hsa-parameters.json");

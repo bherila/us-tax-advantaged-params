@@ -34,3 +34,6 @@
 # Primary-law HTML captures are hash-pinned source artifacts too. Preserve their
 # upstream line endings and whitespace exactly, just like the PDF notices.
 /evidence/**/*.html -text -diff
+/php/src/FederalTables.php linguist-generated=true
+/src/FederalTables.ts linguist-generated=true
+/rust/federal_tables.rs linguist-generated=true

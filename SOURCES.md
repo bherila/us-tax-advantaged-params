@@ -739,3 +739,20 @@ is presented as a verbatim statutory figure. §1401(b)(2)(B)'s enacted cross-ref
 to §3121(b)(2) is a scrivener's error; the Additional Medicare wage threshold is
 §3101(b)(2). The data notes retain that distinction. Pre-1991 credits, special
 SECA methods, §86, IRMAA, NIIT, and benefit calculations are outside this tranche.
+
+## Federal reference tables
+
+Each federal JSON file has its own source dictionary. Year rows and schedules refer to
+the local IDs. The public text of the Internal Revenue Code is linked by section.
+The annual IRS revenue procedures and enacted-law changes are linked beside the data.
+For 2025 basic deductions the later Rev. Proc. 2025-32 §3.01 reflects the statutory
+increase. For 2026 see [§4.01 Table 2](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf)
+for the separate head-of-household schedule.
+
+The [Treasury regulation](https://www.ecfr.gov/current/title-26/section-1.401(a)(9)-9)
+controls the joint table. For ages 90 and 76 it gives 14.7 in both orientations.
+[Publication 590-B for 2025, Appendix B](https://www.irs.gov/pub/irs-prior/p590b--2025.pdf)
+shows 14.8 in that cell. The data follows the regulation, checked against the
+[2025 CFR](https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol6/pdf/CFR-2025-title26-vol6-sec1-401a9-9.pdf)
+and T.D. 9930. The joint and uniform transcription checks cover the represented
+cells only. Medicare uses the [CMS 2026 full coverage tables](https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles).

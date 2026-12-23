@@ -2070,3 +2070,45 @@ tax withholding schedules, §86 benefits taxation, IRMAA, NIIT, or benefit amoun
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Federal reference tables
+
+The optional federal module supplies published values for use in other calculations.
+It does not calculate income tax, required distributions or Medicare eligibility.
+
+```ts
+import { INCOME, SHA256 } from "us-tax-advantaged-params/federal";
+const standard = INCOME.years[2026].standard.single;
+```
+
+```php
+use USTaxAdvantagedParams\FederalTables;
+$standard = FederalTables::INCOME['years'][2026]['standard']['single'];
+$digest = FederalTables::SHA256;
+```
+
+Rust consumers can compile `rust/federal_tables.rs` from the same Composer distribution
+or source tag as a module with `include!`. It contains typed static rows and no parser,
+dependencies or runtime I/O. The Rust module omits descriptive source text. All three
+outputs have the same `SHA256` over the canonical UTF-8 contents of the following files,
+in this order, including each final LF.
+
+- `data/federal-income.json` holds basic standard deductions for 2013–2027 and
+  ordinary brackets and regular long-term capital gain thresholds for 2018–2027.
+  Amounts are whole dollars. An ordinary row contains the inclusive upper ceiling
+  (null means unbounded) and rate in basis points. A gains pair contains the zero
+  and 15% ceilings. Filing keys are single, mfj, mfs and hoh.
+- `data/federal-retirement.json` holds Uniform Lifetime and selected Joint and Last
+  Survivor divisors in tenths from the 2022 tables, and 2026 Medicare amounts.
+  Joint coverage is owner ages 72–120, spouse ages 20 through owner age less 11.
+  Income ceilings are whole dollars. An omitted mfs field means the tier is
+  inapplicable. Null means no upper limit. The exclusive flag controls equality.
+  Monthly standard Part B, Part B surcharge and Part D adjustment are cents.
+- `data/federal-rates.json` holds the regular capital gains rates, Social Security
+  parameters, investment surtax and temporary senior deduction parameters.
+  Rates are basis points, dollar thresholds and allowances are whole dollars.
+
+Look up only supported years. Missing schedules are unavailable. The Rust income rows
+for 2013–2017 have empty brackets and no gains pair. No projections, default filing
+statuses, proration rules or taxpayer facts are embedded. Consult [SOURCES.md](SOURCES.md)
+for authority and the joint table transcription difference.
