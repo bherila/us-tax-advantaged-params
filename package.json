@@ -133,5 +133,12 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@types/node": "^26.3.0",
     "typescript": "^7.0.2"
+  },
+  "typesVersions": {
+    "*": {
+      "federal": [
+        "dist/types/FederalTables.d.ts"
+      ]
+    }
   }
 }
