@@ -13,7 +13,8 @@
   },
   "autoload": {
     "classmap": [
-      "php/src/USTaxAdvantagedParams.php"
+      "php/src/USTaxAdvantagedParams.php",
+      "php/src/FederalTables.php"
     ]
   },
   "scripts": {

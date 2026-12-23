@@ -390,3 +390,12 @@ propagate through before, after, and aggregate payroll status. An indeterminate
 HSA blocks payroll only when its existing employer/cafeteria contributions or
 expected employer contribution can produce a nonzero exclusion; coverage
 uncertainty alone cannot change a known-zero wage effect.
+
+## Optional reference data
+
+The three federal JSON documents are separate from the scenario contract. The
+generator validates their units, source IDs and covered ranges before emitting
+PHP constants, a separate TypeScript module and Rust slices. Keep rate and
+amount units integral. Add no new calculation semantics to these exports.
+Run `npm run generate` after edits. CI compares the full PHP and JavaScript
+exports with the authored data and compiles independent Rust table tests.

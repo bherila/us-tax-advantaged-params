@@ -77,6 +77,11 @@ jobs:
       - run: php -l php/src/USTaxAdvantagedParams.php
       - run: php -l scripts/php-parity-runner.php
       - run: php -l scripts/fuzz-parity-runner.php
+      - run: npm run test:federal
+      - name: Verify standalone Rust lookup tables
+        run: |
+          rustc --edition=2021 --test tests/federal_tables.rs -D warnings -o "$RUNNER_TEMP/federal-tables"
+          "$RUNNER_TEMP/federal-tables"
       - run: node scripts/check-parity.mjs
       - run: npm run test:457-invariants
       - run: node scripts/fuzz-parity.mjs

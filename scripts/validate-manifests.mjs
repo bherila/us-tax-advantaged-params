@@ -63,7 +63,7 @@ if (packageJson.exports?.["."]?.require?.types !== "./dist/types/USTaxAdvantaged
 if (packageJson.exports?.["./data/retirement-parameters.json"] !== "./data/retirement-parameters.json") {
   fail("data file export target is incorrect");
 }
-for (const dataFile of ["hsa-parameters.json", "fsa-parameters.json", "payroll-tax-parameters.json", "education-parameters.json", "able-parameters.json", "adoption-parameters.json", "hra-parameters.json", "commuter-parameters.json"]) {
+for (const dataFile of ["hsa-parameters.json", "fsa-parameters.json", "payroll-tax-parameters.json", "education-parameters.json", "able-parameters.json", "adoption-parameters.json", "hra-parameters.json", "commuter-parameters.json", "federal-income.json", "federal-retirement.json", "federal-rates.json"]) {
   if (packageJson.exports?.[`./data/${dataFile}`] !== `./data/${dataFile}`) {
     fail(`data/${dataFile} export target is incorrect`);
   }
@@ -106,9 +106,13 @@ if (composer.require?.php !== ">=8.4") fail("composer.json must require PHP >=8.
 if (!composer.autoload?.classmap?.includes("php/src/USTaxAdvantagedParams.php")) {
   fail("composer.json must classmap-autoload the native PHP implementation");
 }
+if (!composer.autoload?.classmap?.includes("php/src/FederalTables.php")) fail("FederalTables must be autoloadable");
 if (!composer.scripts?.test) fail("composer.json must expose a test script");
 
 const requiredSourceFiles = [
+  "php/src/FederalTables.php",
+  "src/FederalTables.ts",
+  "rust/federal_tables.rs",
   ".editorconfig",
   ".gitattributes",
   ".gitignore",

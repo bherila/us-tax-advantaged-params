@@ -57,6 +57,7 @@ run("PHP unit tests", "php", ["php/tests/USTaxAdvantagedParamsTest.php"]);
 run("PHP conformance vectors", "php", ["php/tests/ConformanceVectorsTest.php"]);
 run("ESM, CommonJS, and declaration build", "npm", ["run", "build"]);
 run("ESM/CommonJS smoke imports", "node", ["scripts/smoke-imports.mjs"]);
+run("Federal table exports", "node", ["scripts/check-federal.mjs"]);
 run("Complete TypeScript/PHP output parity", "node", ["scripts/check-parity.mjs"]);
 run("Built-package manifest validation", "node", ["scripts/validate-manifests.mjs", "--built"]);
 run("npm package dry run", "npm", ["pack", "--dry-run", "--ignore-scripts", "--json"]);

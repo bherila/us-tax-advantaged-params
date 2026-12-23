@@ -27,7 +27,21 @@
     "./data/able-parameters.json": "./data/able-parameters.json",
     "./data/adoption-parameters.json": "./data/adoption-parameters.json",
     "./data/hra-parameters.json": "./data/hra-parameters.json",
-    "./data/commuter-parameters.json": "./data/commuter-parameters.json"
+    "./data/commuter-parameters.json": "./data/commuter-parameters.json",
+    "./data/federal-income.json": "./data/federal-income.json",
+    "./data/federal-retirement.json": "./data/federal-retirement.json",
+    "./data/federal-rates.json": "./data/federal-rates.json",
+    "./federal": {
+      "import": {
+        "types": "./dist/types/FederalTables.d.ts",
+        "default": "./dist/esm/FederalTables.js"
+      },
+      "require": {
+        "types": "./dist/types/FederalTables.d.cts",
+        "default": "./dist/cjs/FederalTables.js"
+      },
+      "default": "./dist/esm/FederalTables.js"
+    }
   },
   "files": [
     "dist",
@@ -42,7 +56,10 @@
     "data/commuter-parameters.json",
     "README.md",
     "LICENSE",
-    "SOURCES.md"
+    "SOURCES.md",
+    "data/federal-income.json",
+    "data/federal-retirement.json",
+    "data/federal-rates.json"
   ],
   "sideEffects": false,
   "scripts": {
@@ -60,7 +77,7 @@
     "test:fuzz": "node scripts/fuzz-parity.mjs",
     "test": "npm run test:ts && npm run test:php && npm run test:parity && npm run test:fuzz",
     "check:types": "mkdir -p dist-tests && npm pack --ignore-scripts --no-dry-run --pack-destination dist-tests >/dev/null && attw dist-tests/us-tax-advantaged-params-$npm_package_version.tgz",
-    "verify": "npm run validate:data && npm run validate:evidence && npm run derive:sources:check && npm run generate:check && npm run validate:manifests && npm run check:attestations && npm run check:attestations:self-test && npm run typecheck && npm run test:ts && npm run test:php && npm run build && node scripts/smoke-imports.mjs && npm run check:types && node scripts/check-parity.mjs && npm run test:457-invariants && npm run test:fuzz && node scripts/validate-manifests.mjs --built",
+    "verify": "npm run validate:data && npm run validate:evidence && npm run derive:sources:check && npm run generate:check && npm run validate:manifests && npm run check:attestations && npm run check:attestations:self-test && npm run typecheck && npm run test:ts && npm run test:php && npm run build && node scripts/smoke-imports.mjs && npm run test:federal && npm run check:types && node scripts/check-parity.mjs && npm run test:457-invariants && npm run test:fuzz && node scripts/validate-manifests.mjs --built",
     "validate:release": "node scripts/validate-release.mjs",
     "release:archives": "node scripts/create-release-archives.mjs",
     "prepack": "npm run verify",
@@ -77,7 +94,8 @@
     "validate:evidence:commuter": "node scripts/verify-evidence.mjs commuter-limits",
     "check:attestations": "node scripts/check-attestations.mjs",
     "check:attestations:self-test": "node scripts/check-attestations.mjs --self-test",
-    "test:457-invariants": "node scripts/check-section457-invariants.mjs"
+    "test:457-invariants": "node scripts/check-section457-invariants.mjs",
+    "test:federal": "node scripts/check-federal.mjs"
   },
   "keywords": [
     "tax-advantaged",

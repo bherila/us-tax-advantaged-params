@@ -3,6 +3,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
+import { generateFederal } from "./lib/generate-federal.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const checkOnly = process.argv.includes("--check");
@@ -169,3 +171,6 @@ await update(tsPath, "/* <generated-commuter-parameters> */", "/* </generated-co
   `const RAW_COMMUTER_PARAMETERS: CommuterParameterData = ${embedJson(commuterParameters)} as CommuterParameterData;`);
 await update(phpPath, "/* <generated-commuter-parameters> */", "/* </generated-commuter-parameters> */",
   `private const COMMUTER_PARAMETER_JSON = <<<'JSON'\n${phpEmbed(commuterParameters)}\nJSON;`);
+
+// Separate entry points keep the expanded tables out of the scenario engine.
+await generateFederal(checkOnly);

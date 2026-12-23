@@ -16,3 +16,5 @@ await copyFile(
   new URL("USTaxAdvantagedParams.d.ts", typesDirectory),
   new URL("USTaxAdvantagedParams.d.cts", typesDirectory),
 );
+
+await copyFile(new URL("FederalTables.d.ts", typesDirectory), new URL("FederalTables.d.cts", typesDirectory));
