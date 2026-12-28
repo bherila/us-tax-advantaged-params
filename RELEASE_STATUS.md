@@ -1,10 +1,10 @@
 # Release Status
 
-## us-tax-advantaged-params@0.9.0
+## us-tax-advantaged-params@0.9.1
 
 **Local validation:** PASS
 
-The engines encode 1975-2027, include 639 shared conformance vectors, and produce ESM, CommonJS, declaration, and native PHP artifacts.
+The engines encode 1975-2027, include 640 shared conformance vectors, and produce ESM, CommonJS, declaration, and native PHP artifacts.
 
 ### Completed
 

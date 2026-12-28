@@ -876,7 +876,7 @@ final class ScenarioBuilder
 final class USTaxAdvantagedParams
 {
     public const PACKAGE_NAME = 'us-tax-advantaged-params';
-    public const ENGINE_VERSION = '0.9.0';
+    public const ENGINE_VERSION = '0.9.1';
 
     private static ?array $parameters = null;
 
@@ -21976,7 +21976,7 @@ final class Engine
                 $deductibleOnlyDoubt = false; continue;
             }
             foreach ($a['diagnostics'] as $entry) {
-                if ($entry['severity'] === DiagnosticSeverity::ERROR
+                if ($entry['severity'] === DiagnosticSeverity::ERROR->value
                     && $entry['code'] !== 'HSA_HDHP_ANNUAL_DEDUCTIBLE_REQUIRED') $deductibleOnlyDoubt = false;
             }
         }
@@ -23567,7 +23567,7 @@ final class Engine
             } elseif (!$amounts['indeterminate'] && $amounts['ageKnown'] && !$householdPoolAmountIndeterminate
                 && !$archerAcrossMixedFamilyMonths && !$archerAcrossUndividedSpouses
                 && count(array_filter($diagnostics, static fn (array $entry): bool =>
-                    $entry['severity'] === DiagnosticSeverity::ERROR
+                    $entry['severity'] === DiagnosticSeverity::ERROR->value
                     && $entry['code'] !== 'HSA_FAMILY_LIMIT_DIVISION_INDETERMINATE')) === 0) {
                 $taxpayer = ($context['persons'][$ownerId]['role'] ?? null) === 'taxpayer';
                 $context['hsaPlans'][$ownerId]['usageCapacity'] = [
