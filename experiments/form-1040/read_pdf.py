@@ -5,7 +5,11 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from threading import Timer
 
+MAX_PAGES = 500
+MAX_PDF_BYTES = 25 * 1024 * 1024
+MAX_BBOX_BYTES = 96 * 1024 * 1024
 LAYOUTS = json.loads(Path(__file__).with_name("pdf-layouts.json").read_text())
 # Center of the printed label, right edge of the amount box (letter page points).
 COLUMNS = {252: (241, 324), 410: (400, 482), 414: (400, 478), 504: (493, 576)}
@@ -14,6 +18,31 @@ COLUMNS = {252: (241, 324), 410: (400, 482), 414: (400, 478), 504: (493, 576)}
 def run(args):
     return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                           check=True, timeout=60).stdout
+
+
+def bbox_pages(stream):
+    # Parse incrementally. Limit both the stream and the size of a single page's tree.
+    parser = ET.XMLPullParser(events=("end",))
+    total = pages = words = 0
+    while chunk := stream.read(65536):
+        total += len(chunk)
+        if total > MAX_BBOX_BYTES:
+            raise ValueError("text layer too large")
+        parser.feed(chunk)
+        for _, element in parser.read_events():
+            tag = element.tag.rsplit("}", 1)[-1]
+            if tag == "word":
+                words += 1
+                if words > 20000:
+                    raise ValueError("page too dense")
+            elif tag == "page":
+                pages += 1
+                if pages > MAX_PAGES:
+                    raise ValueError("too many pages")
+                yield element
+                element.clear()
+                words = 0
+    parser.close()
 
 
 def tokens(page):
@@ -93,8 +122,26 @@ def amount(words, pixels, left, right, y):
 
 
 def extract(path):
-    raw = run(["pdftotext", "-bbox", "-enc", "UTF-8", path, "-"])
-    pages = ET.fromstring(raw).findall(".//{*}page")
+    source = Path(path)
+    if not source.is_file() or source.stat().st_size > MAX_PDF_BYTES:
+        raise ValueError("invalid PDF size")
+    args = ["pdftotext", "-bbox", "-enc", "UTF-8", "-l", str(MAX_PAGES + 1), path, "-"]
+    with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
+        timer = Timer(60, process.kill)
+        timer.start()
+        try:
+            result = read_pages(path, bbox_pages(process.stdout))
+            if process.wait() != 0:
+                raise ValueError("text extraction failed")
+            return result
+        finally:
+            timer.cancel()
+            if process.poll() is None:
+                process.kill()
+
+
+def read_pages(path, pages):
+    number = 0
     selected = []
     boundaries = []
     for number, page in enumerate(pages, start=1):
@@ -119,7 +166,9 @@ def extract(path):
             values = {key: amount(words, pixels, left, right, y) if anchored else "unknown"
                       for key, left, right, y, anchored in boxes}
             selected.append(dict(page=number, year=int(year), form=form, side=side, values=values))
-    return dict(pages=len(pages), selected=selected, boundaries=boundaries)
+    if not number:
+        raise ValueError("no pages")
+    return dict(pages=number, selected=selected, boundaries=boundaries)
 
 
 if __name__ == "__main__":
