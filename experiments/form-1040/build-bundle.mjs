@@ -25,7 +25,8 @@ export function buildBundle(dir) {
     mkdirSync(bindings)
     const catalogDigest = buildBindings(bindings)
     for (const file of ['evaluate.php', 'evaluate.rs']) copyFileSync(join(root, file), join(bindings, file))
-    const reader = ['review-pdf.mjs', 'report.mjs', 'read_pdf.py', 'pdf-layouts.json']
+    const reader = ['review-pdf.mjs', 'report.mjs', 'read_pdf.py', 'pdf-layouts.json',
+      'historical_pdf.py', 'historical-layouts.json']
     for (const file of reader) copyFileSync(join(root, file), join(dir, file))
     copyFileSync(join(root, '../../LICENSE'), join(dir, 'LICENSE'))
     copyFileSync(join(root, 'bundled-runtime.mjs'), join(dir, 'pdf-runtime.mjs'))
@@ -39,6 +40,7 @@ export function buildBundle(dir) {
       catalogSchemaVersion: catalog.schemaVersion,
       catalogDigest,
       reportVersion: 1,
+      federal1040Years: [...catalog.historical, catalog].flatMap(group => group.editions.map(e => e.year)).sort((a, b) => a - b),
       sha256,
     }
     // A directory is complete only once its manifest has been written.

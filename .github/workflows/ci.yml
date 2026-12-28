@@ -108,6 +108,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends poppler-utils python3-reportlab
+          python3 -B experiments/form-1040/check_xml.py
           PDF_TEST_PYTHON=/usr/bin/python3 node experiments/form-1040/check-pdf.mjs
       - name: Verify standalone form catalog and offline reader
         run: PDF_TEST_PYTHON=/usr/bin/python3 node experiments/form-1040/check-bundle.mjs

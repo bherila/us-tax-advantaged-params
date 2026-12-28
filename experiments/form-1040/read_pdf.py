@@ -7,6 +7,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from threading import Timer
 
+from historical_pdf import historical_amount, historical_candidates
+
+# Literal C0 controls forbidden by XML 1.0. Tabs, newlines and carriage returns are valid.
+FORBIDDEN = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 MAX_PAGES = 500
 MAX_PDF_BYTES = 25 * 1024 * 1024
 MAX_BBOX_BYTES = 96 * 1024 * 1024
@@ -28,7 +32,9 @@ def bbox_pages(stream):
         total += len(chunk)
         if total > MAX_BBOX_BYTES:
             raise ValueError("text layer too large")
-        parser.feed(chunk)
+        # These single-byte controls can occur in Poppler words. Never delete
+        # them: joining two digits or restoring a broken label invents evidence.
+        parser.feed(FORBIDDEN.sub(b"\xef\xbf\xbd", chunk))
         for _, element in parser.read_events():
             tag = element.tag.rsplit("}", 1)[-1]
             if tag == "word":
@@ -90,15 +96,15 @@ def raster(path, number):
     return memoryview(data)[17:]
 
 
-def amount(words, pixels, left, right, y):
-    # At two pixels per point, each mapped 12-point row spans 24 pixels.
+def amount(words, pixels, left, right, y, half_height=6):
+    # At two pixels per point, a standard 12-point row spans 24 pixels.
     # Exclude only the one-pixel rules. The narrow loss columns already
     # place the preprinted parentheses outside their entry area.
     start, stop = 2 * left + 1, 2 * right - 1
     ink = any(min(pixels[row*1224 + start:row*1224 + stop]) < 170
-              for row in range(2*y - 11, 2*y + 11))
+              for row in range(2*(y - half_height) + 1, 2*(y + half_height) - 1))
     parts = sorted((cx, text) for text, cx, cy in words
-                   if left <= cx <= right and abs(cy-y) < 5.6)
+                   if left <= cx <= right and abs(cy-y) < half_height - 0.4)
     if not parts:
         return "unknown" if ink else "blank"
     if not ink:
@@ -140,6 +146,25 @@ def extract(path):
                 process.kill()
 
 
+def translated_offset(pixels, columns):
+    # Require a unique alignment of the printed rules as well as the text.
+    # At 144 dpi a thin lower border can occupy either adjacent pixel.
+    centers = columns.get("504", {}).values()
+    if len(centers) < 2:
+        return None
+
+    def rule(row):
+        start = row * 1224 + 1016
+        return sum(p < 170 for p in pixels[start:start+128]) >= 115
+
+    offsets = []
+    for offset in range(-5, 6):
+        edges = [2 * (y + 6 + offset) for y in centers]
+        if sum(rule(edge-1) or rule(edge) for edge in edges) >= 0.6 * len(edges):
+            offsets.append(offset)
+    return offsets[0] if len(offsets) == 1 else None
+
+
 def read_pages(path, pages):
     number = 0
     selected = []
@@ -148,23 +173,50 @@ def read_pages(path, pages):
         words = list(tokens(page))
         if abs(float(page.get("width")) - 612) > 0.5 or abs(float(page.get("height")) - 792) > 0.5:
             continue
-        candidates = []
+        candidates = list(historical_candidates(words, number, boundaries))
+        pixels = None
+        years = {text.strip("()") for text, _, y in words if y < 75}
         for year, forms in LAYOUTS.items():
+            if year not in years:
+                continue
             for form, maps in forms.items():
                 for side, columns in enumerate(maps, 1):
-                    if not header(words, year, form, side):
-                        continue
-                    boxes = list(locate(words, columns))
-                    anchors = sum(box[-1] for box in boxes)
-                    if form == "1040" and side == 1 and anchors:
-                        boundaries.append(number)
-                    if anchors >= 0.8 * len(boxes):
+                    # Try standard placement first. For a shifted printout,
+                    # use the text only to nominate a page for rasterization.
+                    for trial in (0, -4, 4):
+                        adjusted = [(s, x, y-trial) for s, x, y in words] if trial else words
+                        if not header(adjusted, year, form, side):
+                            continue
+                        boxes = list(locate(adjusted, columns))
+                        anchors = sum(box[-1] for box in boxes)
+                        if form == "1040" and side == 1 and anchors and number not in boundaries:
+                            boundaries.append(number)
+                        if anchors < 0.8 * len(boxes):
+                            continue
+                        if trial:
+                            if pixels is None:
+                                pixels = raster(path, number)
+                            offset = translated_offset(pixels, columns)
+                            if not offset:
+                                break
+                            adjusted = [(s, x, y-offset) for s, x, y in words]
+                            boxes = [(k, l, r, y+offset, ok) for k, l, r, y, ok in locate(adjusted, columns)]
+                            if not header(adjusted, year, form, side) or sum(b[-1] for b in boxes) < 0.8 * len(boxes):
+                                break
                         candidates.append((year, form, side, boxes))
+                        break
         if len(candidates) == 1:
             year, form, side, boxes = candidates[0]
-            pixels = raster(path, number)
-            values = {key: amount(words, pixels, left, right, y) if anchored else "unknown"
-                      for key, left, right, y, anchored in boxes}
+            if pixels is None:
+                pixels = raster(path, number)
+            values = {}
+            for key, left, right, y, anchored in boxes:
+                if not anchored:
+                    values[key] = "unknown"
+                elif int(year) < 2023:
+                    values[key] = historical_amount(words, pixels, left, right, y, amount)
+                else:
+                    values[key] = amount(words, pixels, left, right, y)
             selected.append(dict(page=number, year=int(year), form=form, side=side, values=values))
     if not number:
         raise ValueError("no pages")

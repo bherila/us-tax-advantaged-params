@@ -7,7 +7,7 @@ import { protectedRoot, runtime } from './pdf-runtime.mjs'
 const root = dirname(fileURLToPath(import.meta.url))
 
 export function extract(path) {
-  return JSON.parse(execFileSync('python3', [join(root, 'read_pdf.py'), resolve(path)], {
+  return JSON.parse(execFileSync('python3', ['-B', join(root, 'read_pdf.py'), resolve(path)], {
     maxBuffer: 8 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'pipe'],
   }))
 }
@@ -81,7 +81,10 @@ export function review({ pages, selected, boundaries = [] }, engine = runtime())
     }
     current.push(page)
   }
-  const layouts = JSON.parse(readFileSync(join(root, 'pdf-layouts.json')))
+  const layouts = {
+    ...JSON.parse(readFileSync(join(root, 'historical-layouts.json'))),
+    ...JSON.parse(readFileSync(join(root, 'pdf-layouts.json'))),
+  }
   const returns = packets.map(packet => assess(packet, engine, layouts))
   for (const [i, result] of returns.entries()) {
     const prior = returns.findIndex(r => r.year === result.year)

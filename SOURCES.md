@@ -760,7 +760,7 @@ cells only. Medicare uses the [CMS 2026 full coverage tables](https://www.cms.go
 ## Experimental Form 1040 inventory
 
 The source-only catalog under `experiments/form-1040/` uses the following IRS editions.
-Each form supplies the printed monetary dependencies on pages 1–2, lines 1–38. The instructions
+For 2023–2025, each form supplies the printed monetary dependencies on pages 1–2, lines 1–38. The instructions
 on page 23 describe whole-dollar reporting and rounding after aggregation of a line's items.
 For settlement, the line 38 instructions describe reducing the amount available for refund or
 carryforward and adding any uncovered penalty to the amount owed. See [2023 pp. 62–63](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=62),
@@ -773,6 +773,37 @@ carryforward and adding any uncovered penalty to the amount owed. See [2023 pp. 
 | 2024 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2024.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=23) | Same printed amount dependencies as 2023 in this range |
 | 2025 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23) | AGI on 11a and 11b, deductions on 12e, 13a and 13b, earned income credit on 27a, refundable adoption credit on 30 |
 | 2026 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2026.pdf) | Unsupported edition test only. Page 2 adds 12f and exchanges the 2025 meanings of 13a and 13b. |
+
+### Earlier Form 1040 editions
+
+The two printed pages of each IRS form supply the numbered amount fields and arithmetic.
+The instruction links point to the PDF pages for the estimated tax penalty. In each edition
+the penalty reduces the available overpayment or increases the balance due. This inventory
+uses completed whole-dollar lines and does not compute eligibility, worksheets or historical schedules.
+
+For 2010–2017, line 22 sums only the far right income column. Line 36 is supplied because
+the [line 36 instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf) allow
+write-in adjustments. Subtract it from line 22 for AGI on 37, copied to 38.
+For 2018, lines 6 and 7 include amounts from Schedule 1. They are observations, as is
+taxable income on 10 because the form has no separate subtotal for deductions 8 and 9.
+For 2019, the combined tax and credit totals on 12b and 13b include separate schedules
+and are supplied directly. In both years the arithmetic resumes at tax after credits.
+
+| Year | Form and penalty instructions | Verified mapping |
+| --- | --- | --- |
+| 2010 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2010.pdf) · [Instructions p. 72](https://www.irs.gov/pub/irs-prior/i1040gi--2010.pdf#page=72) | Total tax on line 60 is a direct input because [p. 43](https://www.irs.gov/pub/irs-prior/i1040gi--2010.pdf#page=43) allows write-ins. Line 63 is the making work pay credit. |
+| 2011 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2011.pdf) · [Instructions p. 72](https://www.irs.gov/pub/irs-prior/i1040gi--2011.pdf#page=72) | Lines 59a and 59b separate household and homebuyer amounts. Line 67 is a credit. |
+| 2012 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2012.pdf) · [Instructions p. 77](https://www.irs.gov/pub/irs-prior/i1040gi--2012.pdf#page=77) | Line 67 is reserved. Payments on line 72 exclude 64b. |
+| 2013 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2013.pdf) · [Instructions p. 73](https://www.irs.gov/pub/irs-prior/i1040gi--2013.pdf#page=73) | Line 67 remains reserved. Line 60 includes additional taxes. |
+| 2014 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2014.pdf) · [Instructions p. 74](https://www.irs.gov/pub/irs-prior/i1040gi--2014.pdf#page=74) | Premium credit repayment on 46, individual responsibility on 61, net premium credit on 69. |
+| 2015 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2015.pdf) · [Instructions p. 75](https://www.irs.gov/pub/irs-prior/i1040gi--2015.pdf#page=75) | Total tax on 63, payments on 74, overpayment on 75. |
+| 2016 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2016.pdf) · [Instructions p. 75](https://www.irs.gov/pub/irs-prior/i1040gi--2016.pdf#page=75) | Total tax on 63, payments on 74, overpayment on 75. |
+| 2017 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2017.pdf) · [Instructions p. 76](https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=76) | Total tax on 63, payments on 74, overpayment on 75. |
+| 2018 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2018.pdf) · [Instructions p. 67](https://www.irs.gov/pub/irs-prior/i1040gi--2018.pdf#page=67) | All numbered amounts on printed page 2. Line 4 combines IRAs, pensions and annuities. |
+| 2019 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2019.pdf) · [Instructions p. 59](https://www.irs.gov/pub/irs-prior/i1040gi--2019.pdf#page=59) | Pensions on 4c and 4d. AGI on 8b. Other payments and refundable credits on 18e. |
+| 2020 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2020.pdf) · [Instructions p. 63](https://www.irs.gov/pub/irs-prior/i1040gi--2020.pdf#page=63) | Charitable contributions on 10b reduce AGI. Recovery rebate on 30. |
+| 2021 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2021.pdf) · [Instructions p. 63](https://www.irs.gov/pub/irs-prior/i1040gi--2021.pdf#page=63) | Charitable contributions on 12b follow AGI. Line 32 excludes 27b and 27c. |
+| 2022 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2022.pdf) · [Instructions p. 60](https://www.irs.gov/pub/irs-prior/i1040gi--2022.pdf#page=60) | Wage components on 1a–1h sum to 1z. Line 30 is reserved. |
 
 ### Schedule 1 transfers
 

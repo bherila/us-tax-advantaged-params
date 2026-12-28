@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { catalog, compile, generate } from './compiler.mjs'
+import * as historical from './historical-tests.mjs'
 import * as deductions from './schedule-1a-tests.mjs'
 import * as taxes from './schedule-2-tests.mjs'
 import * as credits from './schedule-3-tests.mjs'
@@ -40,14 +41,16 @@ const transcribed = {
     30 refundable_adoption_credit, ${settlement}`,
 }
 
-function fixtures(vectors, inventory) {
+function fixtures(vectors, inventory, totals) {
   const requests = []
   const golden = []
   for (const c of vectors) {
     assert.ok(c.description && Boolean(c.expect) !== Boolean(c.expectError))
     const rows = inventory[c.year]?.split(',').map(row => row.trim().split(' ')) ?? []
-    const defaults = Object.fromEntries(rows.filter(([, key]) => Object.hasOwn(zeroInputs, key))
-      .map(([, key]) => [key, zeroInputs[key]]))
+    const calculated = totals?.[c.year].split(' ')
+    const defaults = Object.fromEntries(rows.filter(([line, key]) =>
+      calculated ? !calculated.includes(line) : Object.hasOwn(zeroInputs, key))
+      .map(([, key]) => [key, calculated ? 0 : zeroInputs[key]]))
     for (const key of c.omit ?? []) delete defaults[key]
     requests.push([c.year, c.revision ?? String(c.year), { ...defaults, ...c.inputs }])
     if (c.expectError) {
@@ -201,6 +204,11 @@ for (const [form, inventory, totals] of inputLines) {
   }
 }
 
+const prior = historical.inventory({ income, tax, settlement, classic: from2023 })
+const history = fixtures(historical.cases, prior, historical.totals)
+requests.push(...history.requests, [2022, '2022', {}, ['schedule_1', 2022, '2022']])
+golden.push(...history.golden, 'unsupported_edition')
+
 // The schedule reports 10 while the return reports 12 for the same concept.
 const comparisons = [
   [10, 12, 'difference'], [10, 10, 'match'], ['unknown', 'blank', 'review'],
@@ -266,6 +274,9 @@ function checkValidation() {
   rejects(d => d.layouts.split.lines.push('tax'), /duplicate section rule/)
   rejects(d => d.sections.settlement.rules.refund = ['allocated_remainder', 'amount_owed', 'estimated_penalty', 'applied_to_next_year'], /cyclic/)
   rejects(d => d.outputUnit = 'cents', /units/)
+  rejects(d => d.historical[0].editions.push({ ...d.editions[0], layout: 'premium' }), /duplicate edition/)
+  rejects(d => d.layouts.charitable_deduction.inputs.tax = 'Duplicate', /ambiguous concept/)
+  rejects(d => d.layouts.charitable_adjustment.nonnegative.push('tax'), /input bound/)
   rejects(d => d.editions.push(d.editions[0]), /duplicate edition/)
   rejects(d => d.editions[0].revision = 'draft', /edition/)
   rejects(d => d.editions[0].year = '2023', /edition/)
@@ -330,27 +341,12 @@ function checkTypescript(digest) {
   assert.throws(() => assert.deepEqual(mutated, golden[2]), assert.AssertionError)
 }
 
-// Two editions this pilot does not support, added to a temporary catalog as data only. Neither the
-// compiler nor an evaluator changes. Lines and arithmetic come from the published forms:
-// https://www.irs.gov/pub/irs-prior/f1040--2021.pdf has its own subtotal, 12c = 12a + 12b, and 14 = 12c + 13.
+// A temporary edition beyond the supported range. The compiler and all evaluators stay unchanged.
 // https://www.irs.gov/pub/irs-prior/f1040--2026.pdf adds 12f, exchanges 13a and 13b, and 14 = 12e + 12f + 13a + 13b.
 function checkNewEditions() {
   const data = structuredClone(catalog)
-  const { classic, split } = data.layouts
+  const { split } = data.layouts
   const at = (layout, line) => layout.lines.findIndex(row => row[0] === line)
-  data.inputs.nonitemizer_charitable_deduction = '1040 line 12b (2021) or 12f (2026)'
-  data.inputs.reported_wages = '1040 line 1 (2021)'
-  data.layouts.y2021 = {
-    rules: {
-      total_income: ['sum', 'reported_wages', ...data.rules.total_income.slice(2)],
-      deductions_before_qbi: ['sum', 'deduction', 'nonitemizer_charitable_deduction'],
-      total_deductions: ['sum', 'deductions_before_qbi', 'qualified_business_income_deduction'],
-    },
-    lines: [['1', 'reported_wages'], ...data.sections.income.lines.slice(at(data.sections.income, '2a')),
-      ...classic.lines.slice(1, at(classic, '12')), ['12a', 'deduction'],
-      ['12b', 'nonitemizer_charitable_deduction'], ['12c', 'deductions_before_qbi'],
-      ...classic.lines.slice(at(classic, '13'), at(classic, '15') + 1)],
-  }
   data.layouts.y2026 = {
     rules: {
       total_deductions: ['sum', 'deduction', 'nonitemizer_charitable_deduction', 'additional_deductions',
@@ -360,24 +356,12 @@ function checkNewEditions() {
       ['13a', 'additional_deductions'], ['13b', 'qualified_business_income_deduction'],
       ...split.lines.slice(at(split, '14'), at(split, '15') + 1)],
   }
-  for (const year of [2021, 2026]) {
-    data.editions.push({ year, revision: String(year), layout: 'y' + year, source: `https://www.irs.gov/pub/irs-prior/f1040--${year}.pdf` })
-  }
-  // These use the same transcription and vector format as a supported edition.
+  data.editions.push({ year: 2026, revision: '2026', layout: 'y2026', source: 'https://www.irs.gov/pub/irs-prior/f1040--2026.pdf' })
   const inventory = {
-    2021: `1 reported_wages, ${income}, 7 capital_gain_loss, 8 additional_income, 9 total_income, 10 adjustments,
-      11 adjusted_gross_income, 12a deduction, 12b nonitemizer_charitable_deduction, 12c deductions_before_qbi,
-      13 qualified_business_income_deduction, 14 total_deductions, 15 taxable_income`,
     2026: `${from2025}, 12f nonitemizer_charitable_deduction, 13a additional_deductions,
       13b qualified_business_income_deduction, 14 total_deductions, 15 taxable_income`,
   }
   const vectors = [
-    {
-      description: '2021: 100−10 = 90 on line 11. 12c is 40+3 = 43, 14 is 43+5 = 48, 15 is 90−48 = 42.',
-      year: 2021,
-      inputs: { reported_wages: 10000, adjustments: 1000, deduction: 4000, nonitemizer_charitable_deduction: 300, qualified_business_income_deduction: 500 },
-      expect: { 1: 100, 9: 100, 10: 10, 11: 90, '12a': 40, '12b': 3, '12c': 43, 13: 5, 14: 48, 15: 42 },
-    },
     {
       description: '2026: 120−20 = 100 on both AGI lines. 14 is 30+10+6+4 = 50, 15 is 100−50 = 50.',
       year: 2026,
@@ -405,8 +389,8 @@ try {
   checkValidation()
   const { digest, editions } = compile(catalog)
   // An edition is supported only once its lines are transcribed above and a vector calculates it.
-  assert.deepEqual(editions.map(e => String(e.year)), Object.keys(transcribed))
-  for (const { year } of editions) assert.ok(cases.some(c => c.year === year && c.expect), `No vector for ${year}`)
+  assert.deepEqual(editions.map(e => String(e.year)), Object.keys({ ...prior, ...transcribed }))
+  for (const { year } of editions) assert.ok([...historical.cases, ...cases].some(c => c.year === year && c.expect), `No vector for ${year}`)
   assert.deepEqual(catalog.attachments.map(a => a.form), Object.keys(suites))
   for (const {form, editions} of catalog.attachments) {
     const suite = suites[form]
@@ -424,7 +408,10 @@ try {
   if (output.length) {
     assert.ok(output[0].endsWith('.xlsx') && !existsSync(output[0]), 'Choose a new .xlsx path')
   }
-  const php = run('php', [join(root, 'check.php'), work, ...output], JSON.stringify({ requests, comparisons, demos, sources: Object.assign({}, catalog.inputs, ...catalog.attachments.map(a => a.inputs)) }))
+  const sources = Object.fromEntries([...catalog.historical, catalog].flatMap(family =>
+    family.editions.map(({year, layout}) => [year, Object.assign({}, family.inputs, family.layouts[layout].inputs,
+      ...catalog.attachments.filter(a => a.editions.some(e => e.year === year)).map(a => a.inputs))])))
+  const php = run('php', [join(root, 'check.php'), work, ...output], JSON.stringify({ requests, comparisons, demos, sources }))
   assert.deepEqual(JSON.parse(php), [digest, golden])
   console.log(`PASS: ${requests.length} vectors in TypeScript, PHP and Rust. XLSX round-trip, edits and snapshot passed.`)
 } finally {

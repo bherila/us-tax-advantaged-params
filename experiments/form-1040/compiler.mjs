@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url)))
 export const catalog = {
   ...read('catalog.json'),
+  historical: read('historical-catalog.json'),
   attachments: ['1', '1a', '2', '3'].map(number => read(`schedule-${number}.json`)),
 }
 const requireThat = (test, message) => { if (!test) throw new Error(message) }
@@ -14,16 +15,21 @@ const id = value => typeof value === 'string' && /^[a-z][a-z0-9_]*$/.test(value)
 // Only raw inputs may be forward references (e.g. penalty on 38). Computed
 // dependencies must precede the row, so no cycle can enter the program.
 function compileForm(data, document) {
-  const bounded = [...data.nonnegative, ...(data.nonpositive ?? [])]
-  requireThat(new Set(bounded).size === bounded.length &&
-    bounded.every(key => Object.hasOwn(data.inputs, key)), 'invalid input bound')
-  requireThat(Object.values(data.inputs).every(value => typeof value === 'string' && value.trim()), 'missing input description')
   // A caller that holds only the total may supply it in place of its parts.
   const suppliedTotals = new Set(data.suppliedTotals ?? [])
   const usedTotals = new Set()
   const layouts = {}
   for (const [name, layout] of Object.entries(data.layouts)) {
     requireThat(id(name), 'invalid layout')
+    // A concept such as wages or total tax can be a reported input in
+    // one layout and a calculated subtotal in another.
+    const descriptions = { ...data.inputs, ...layout.inputs }
+    const nonnegative = [...data.nonnegative, ...(layout.nonnegative ?? [])]
+    const nonpositive = [...(data.nonpositive ?? []), ...(layout.nonpositive ?? [])]
+    const bounded = [...nonnegative, ...nonpositive]
+    requireThat(new Set(bounded).size === bounded.length &&
+      bounded.every(key => Object.hasOwn(descriptions, key)), 'invalid input bound')
+    requireThat(Object.values(descriptions).every(value => typeof value === 'string' && value.trim()), 'missing input description')
     const rules = { ...data.rules }
     const order = layout.lines.flatMap(entry => {
       if (Array.isArray(entry)) return [entry]
@@ -37,14 +43,14 @@ function compileForm(data, document) {
     })
     // Layouts can replace a shared calculation or introduce a local subtotal.
     Object.assign(rules, layout.rules)
-    const names = [...Object.keys(data.inputs), ...Object.keys(rules)]
+    const names = [...Object.keys(data.inputs), ...Object.keys(layout.inputs ?? {}), ...Object.keys(rules)]
     requireThat(names.every(id) && new Set(names).size === names.length, 'invalid or ambiguous concept')
     const latest = new Map()
     const printed = new Set()
     const rows = []
     const inputs = new Map()
     order.forEach((tuple, i) => {
-      if (tuple.length === 2 && Object.hasOwn(data.inputs, tuple[1])) inputs.set(tuple[1], i)
+      if (tuple.length === 2 && Object.hasOwn(descriptions, tuple[1])) inputs.set(tuple[1], i)
     })
     for (const tuple of order) {
       const [line, key, role] = tuple
@@ -52,8 +58,8 @@ function compileForm(data, document) {
       requireThat(names.includes(key) && (tuple.length === 2 || (tuple.length === 3 && role === 'copy')), 'invalid occurrence')
       const copy = role === 'copy'
       requireThat(latest.has(key) === copy, 'duplicate concept or orphan copy')
-      const input = data.nonnegative.includes(key) ? 'nonnegative_input'
-        : data.nonpositive?.includes(key) ? 'nonpositive_input' : 'input'
+      const input = nonnegative.includes(key) ? 'nonnegative_input'
+        : nonpositive.includes(key) ? 'nonpositive_input' : 'input'
       const expression = copy ? ['copy', key] : inputs.has(key) ? [input] : rules[key]
       requireThat(Array.isArray(expression), 'invalid expression')
       const [op, ...args] = expression
@@ -63,10 +69,10 @@ function compileForm(data, document) {
         (op === 'allocated_remainder' && args.length === 3)
       requireThat(copy || inputs.has(key) || valid, 'invalid operation or arity')
       requireThat(new Set(args).size === args.length, 'duplicate operand')
-      const supplied = suppliedTotals.has(key) && !copy
+      const supplied = suppliedTotals.has(key) && !copy && !inputs.has(key)
       if (supplied) {
         // The sum of these parts cannot be negative, so neither can a supplied total.
-        requireThat(op === 'sum' && args.every(arg => data.nonnegative.includes(arg)), 'invalid supplied total')
+        requireThat(op === 'sum' && args.every(arg => nonnegative.includes(arg)), 'invalid supplied total')
         usedTotals.add(key)
       }
       const refs = args.map(arg => {
@@ -143,9 +149,20 @@ export function compile(data) {
   requireThat(data.schemaVersion === 5 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
   requireThat(data.inputUnit === 'integer_cents' && data.outputUnit === 'whole_dollars' &&
     data.rounding === 'completed_line_half_away_from_zero', 'unsupported units or rounding')
-  const layouts = compileForm(data, 'f1040')
+  // Each family owns its input/rule namespace. A reported total in one edition
+  // (e.g. 2018 AGI) can become a calculation in another without changing keys.
+  const parents = new Map()
+  const editions = []
+  for (const family of [...(data.historical ?? []), data]) {
+    const layouts = compileForm(family, 'f1040')
+    for (const edition of family.editions) {
+      requireThat(!parents.has(edition.year), 'duplicate edition')
+      parents.set(edition.year, layouts[edition.layout])
+      editions.push(edition)
+    }
+  }
   const names = new Set()
-  const available = new Map(data.editions.map(e => [e.year, []]))
+  const available = new Map(editions.map(e => [e.year, []]))
   for (const attachment of data.attachments) {
     const { form } = attachment
     const schedule = typeof form === 'string' && /^schedule_([1-9][0-9]*[a-z]?)$/.exec(form)
@@ -161,15 +178,15 @@ export function compile(data) {
   // Compile each supported combination once. The four schedules in this pilot
   // give at most 16 plans per edition. Intern identical rows during generation.
   const programs = []
-  for (const {year, revision, layout} of data.editions) {
+  for (const {year, revision} of editions) {
     const sets = [[]]
     for (const form of available.get(year)) sets.push(...sets.map(set => [...set, form]))
     for (const selected of sets) {
       const attachments = selected.map(a => [a.form, year, a.revision])
-      programs.push({ year, revision, attachments, ...link(layouts[layout], selected) })
+      programs.push({ year, revision, attachments, ...link(parents.get(year), selected) })
     }
   }
-  return { programs, editions: data.editions, digest: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
+  return { programs, editions, digest: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
 
 // Emit data only. Native consumers need no JSON parser, filesystem or JS runtime.

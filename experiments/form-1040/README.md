@@ -1,8 +1,8 @@
 # Experimental Form 1040 catalog
 
-This source-only pilot covers Form 1040 lines 1–38 and the numbered amounts on
-Schedules 1, 2 and 3 for 2023–2025. It also covers dollar amounts on 2025 Schedule 1-A.
-The caller determines eligibility, supplies the computed tax on line 16, chooses the deduction
+This source-only pilot covers numbered amounts on standard Form 1040 for 2010–2025,
+Schedules 1, 2 and 3 for 2023–2025 and Schedule 1-A for 2025.
+The caller determines eligibility, supplies the computed tax, chooses the deduction
 and resolves inputs from supporting forms. This experiment neither prepares
 a return nor changes the published scenario engine.
 
@@ -62,7 +62,8 @@ excluded from the published packages.
   Node 22+, Python 3.10+ and Poppler at runtime. It performs no install or build.
 - `manifest.json` versions the file inventory (`manifestVersion`), the form
   definitions (`catalogSchemaVersion`) and the JSON report (`reportVersion`)
-  independently. The `catalogDigest` identifies the assembled catalog data.
+  independently. The sorted `federal1040Years` list identifies supported main forms.
+  The `catalogDigest` identifies the assembled catalog data.
   Evaluator and PDF layout changes can leave that digest unchanged. The `sha256`
   map covers the bytes of each payload file, excluding the manifest itself.
   Compare against a trusted manifest before installing a build.
@@ -104,7 +105,10 @@ read, setup or output error. Exit 0 still requires inspection of flagged rows,
 skipped pages and unresolved copies.
 
 - Each page needs a matching federal header, year and at least 80% of the expected
-  line labels in position. State returns, software instructions, worksheets,
+  line labels in position. The 2018 first page has no amount rows, so three
+  section labels confirm it instead. On 2023–2025 pages, a small vertical
+  shift can also be verified against the printed horizontal rules.
+  State returns, software instructions, worksheets,
   vouchers and other unrecognized pages are skipped. Skipped counts include
   unsupported or unreadable pages. There is no OCR or state parsing.
 - A recognized Form 1040 first page starts a separate packet. Following recognized
@@ -116,7 +120,9 @@ skipped pages and unresolved copies.
 - An amount needs its own label, visible ink and unambiguous whole-dollar text.
   A clear box with no text counts as blank. Missing labels, fractional dollars,
   images without readable text and ambiguous readings require review. Ink is
-  sampled inside the box. Check the original when text layers, margins, scaling
+  sampled inside the box. For separate dollars and cents boxes, a nonzero or
+  unclear cents entry requires review. Invalid XML controls in words leave a
+  replacement character so damaged digits cannot silently join. Check the original when text layers, margins, scaling
   or placement differ from the printed edition.
 - The generated TypeScript evaluator receives only source inputs. Reported totals
   stay separate for comparison. A match checks a formula or transfer, including
@@ -131,6 +137,19 @@ directory. No PDF or report is needed in the checkout.
 
 ## Scope by edition
 
+The 2010–2022 editions support main-form PDF review, native calculations and
+single-form spreadsheet checks. The sample workbook still shows 2023–2025.
+Earlier schedules, abbreviated or alternative forms and state returns are outside scope.
+
+| Form 1040 edition | Examples of edition-specific treatment |
+| --- | --- |
+| 2010–2017 | Check income on 22 and AGI on 37 and 38. Use reported adjustments on 36 and 2010 total tax on 60 because of write-ins. |
+| 2018 | Use reported lines 6, 7 and 10 when supporting amounts are outside the mapped boxes. Check tax after credits, total tax, payments and settlement. |
+| 2019 | Separate IRA and pension amounts. Check 7b, 8b, 11a and 11b. |
+| 2020–2022 | Include the 2020 adjustment on 10b and 2021 deduction on 12b in their respective subtotals. Use detailed wage lines starting in 2022. |
+
+The following table describes the more recent editions.
+
 | Capability | 2023 and 2024 | 2025 | 2026 |
 | --- | --- | --- | --- |
 | Map printed amount lines and reconcile already-read amounts | 54 occurrences, 1a–38 excluding reserved 30 | 57 occurrences, 1a–38 including 11b, 13b and 30 | Unsupported |
@@ -144,7 +163,7 @@ directory. No PDF or report is needed in the checkout.
 
 The application supplies the form instance. Lookups require an exact year and revision within
 each US form. An unknown pair yields `unsupported_edition`. Each row in
-`catalog.json` binds a printed line to a stable concept. Only an explicit copy may repeat a
+`catalog.json` or `historical-catalog.json` binds a printed line to a stable concept. Only an explicit copy may repeat a
 concept. Load supplied amounts first. A formula can then use any input, including a penalty
 printed later on line 38, but only earlier calculated rows. In 2025 line 15 uses the repeated
 AGI on 11b. Rules cannot form cycles or evaluate arbitrary code.
@@ -152,17 +171,17 @@ AGI on 11b. Rules cannot form cycles or evaluate arbitrary code.
 A layout can include shared sections of printed lines and rules, override a shared rule or
 add a subtotal of its own. To add an edition, define its layout and edition in `catalog.json`,
 transcribe its lines and meanings in `check.mjs` and derive a vector from the published form.
-The checks also run temporary 2021 and 2026 income and deduction examples in all three
-languages. These exercise a layout-specific subtotal on 2021 line 12c and changes to 2026
-lines 12f, 13a and 13b. Neither year is supported in the shipped catalog.
+The historical fixtures in `historical-tests.mjs` include a 2021 line 12c subtotal.
+A temporary 2026 example exercises changes to lines 12f, 13a and 13b in all three
+languages. It does not enable that year in the catalog.
 
 Schema 5 lets a caller supply a total that the catalog lists under `suppliedTotals`. Only line 1z
-is listed. Supply `wages` when lines 1a–1h aren't available. Those lines stay `unknown`. Supplying
+is listed, in editions that itemize wages. Supply `wages` when lines 1a–1h aren't available. Those lines stay `unknown`. Supplying
 the total together with any known part, even zero, yields `unexpected_input`, because the part
 would count twice. The compiler rejects earlier versions. All numeric keys refer to printed
 amount boxes. Identifiers, checkboxes, signatures and payment instructions are outside scope.
 
-| Printed amount | Dependency or calculation |
+| Printed amount (2023–2025) | Dependency or calculation |
 | --- | --- |
 | 1z | Add 1a–1h or use a supplied total. Exclude the combat pay election on 1i |
 | 2–7 | Supply the individual amounts. Exempt interest, qualified dividends and gross distributions are shown separately and do not enter line 9 a second time |

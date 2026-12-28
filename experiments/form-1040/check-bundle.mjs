@@ -29,6 +29,9 @@ try {
   assert.equal(first.catalogSchemaVersion, catalog.schemaVersion)
   assert.equal(first.catalogDigest, digest(JSON.stringify(catalog)))
   assert.equal(first.reportVersion, 1)
+  const editions = ['historical-layouts.json', 'pdf-layouts.json'].flatMap(name =>
+    Object.keys(JSON.parse(readFileSync(join(bundle, name)))).map(Number))
+  assert.deepEqual(first.federal1040Years, editions)
   const files = readdirSync(bundle, { recursive: true, withFileTypes: true })
     .filter(e => e.isFile()).map(e => e.parentPath === bundle ? e.name : 'bindings/' + e.name)
   assert.deepEqual(files.sort(), [...Object.keys(first.sha256), 'manifest.json'].sort())
@@ -41,6 +44,7 @@ try {
   }
 
   execFileSync(process.env.PDF_TEST_PYTHON || 'python3', [join(root, 'pdf_fixtures.py'), dir])
+  execFileSync(process.env.PDF_TEST_PYTHON || 'python3', ['-B', join(root, 'historical_fixtures.py'), dir])
   const reader = join(dir, 'reader.mjs')
   symlinkSync(join(bundle, 'review-pdf.mjs'), reader)
   function run(code, ...args) {
@@ -55,6 +59,7 @@ try {
     assert.equal(result.stderr, '')
     return JSON.parse(result.stdout)
   }
+  assert.deepEqual(run(0, '--json', 'split.pdf'), review(extract(join(dir, 'split.pdf'))))
   const expected = review(extract(join(dir, 'mixed.pdf')))
   assert.equal(expected.reportVersion, first.reportVersion)
   assert.equal(expected.catalogDigest, first.catalogDigest)
