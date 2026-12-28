@@ -47,7 +47,7 @@ function formulas(array $rows, string $op, array $refs, int $row): array
     $blanks = implode('', array_map(fn ($part) => str_contains($part, ':')
         ? "+COUNTIF($part,\"blank\")" : "+($part=\"blank\")", $ranges));
     foreach ($refs as $i => $ref) {
-        if ($rows[$ref][3] === [] || $rows[$ref][2] === 'copy') {
+        if ($rows[$ref][3] === [] || in_array($rows[$ref][2], ['copy', 'sum_or_supplied'], true)) {
             $cells[$i] = "N($cells[$i])";
         }
     }
@@ -60,7 +60,7 @@ function formulas(array $rows, string $op, array $refs, int $row): array
         : "=IF(COUNT($args)$blanks=".count($cells).",$ready,\"unknown\")";
     $expression = match ($op) {
         'input', 'nonnegative_input', 'nonpositive_input' => "ROUND(C$row/100,0)",
-        'sum' => "SUM($args)",
+        'sum', 'sum_or_supplied' => "SUM($args)",
         'subtract' => "$cells[0]-$cells[1]",
         'positive_difference' => 'MAX(0,'.implode('+', array_slice($cells, 0, -1)).'-'.end($cells).')',
         'allocated_remainder' => "$available-$cells[2]",
@@ -68,12 +68,22 @@ function formulas(array $rows, string $op, array $refs, int $row): array
     return ["=IF(G$row=\"OK\",$expression,G$row)", $check];
 }
 
+/** Take a total from column C. An entry on one of its parts would count that part twice. */
+function suppliedTotal(array $refs, int $row): array
+{
+    $parts = str_replace('D', 'C', implode(',', ranges($refs)));
+    $entries = "COUNTA($parts)".implode('', array_map(
+        fn ($part) => "-COUNTIF($part,\"unknown\")", explode(',', $parts)));
+    $check = substr(inputCheck($row, 'nonnegative_input'), 1);
+    return ["=IF(G$row=\"OK\",ROUND(C$row/100,0),G$row)", "=IF($entries>0,\"invalid_input\",$check)"];
+}
+
 /** Describe the operands with form line labels instead of spreadsheet addresses. */
 function explain(array $labels, string $op, array $refs): string
 {
     $lines = array_map(fn ($i) => $labels[$i], $refs);
     return match ($op) {
-        'sum' => count($lines) > 8 && end($refs) - $refs[0] === count($refs) - 1
+        'sum', 'sum_or_supplied' => count($lines) > 8 && end($refs) - $refs[0] === count($refs) - 1
             ? "Sum $lines[0] through ".end($lines)." (listed rows)" : implode(' + ', $lines),
         'copy' => "Copy $lines[0]",
         'subtract' => "$lines[0] − $lines[1]",
@@ -179,14 +189,16 @@ function renderSheet(
         $sheet->setCellValueExplicit("A$row", $labels[$i], 's');
         $sheet->setCellValue("B$row", ucfirst(str_replace('_', ' ', $key)));
         $link = $links[$line] ?? null;
+        $total = $op === 'sum_or_supplied' && ($inputs[$key] ?? 'unknown') !== 'unknown';
+        $editable = $refs === [] || $total;
         $note = $link ? "From $link[0] • line $link[2]"
-            : ($refs ? explain($labels, $op, $refs) : $sources[$key]);
+            : ($refs ? ($total ? 'Supplied total of ' : '').explain($labels, $op, $refs) : $sources[$key]);
         $sheet->setCellValueExplicit("H$row", $note, 's');
-        if ($refs) {
+        if (!$editable) {
             $sheet->getStyle("A$row:H$row")->getFill()->setFillType('solid')->getStartColor()->setRGB('E2F4EF');
             $sheet->getStyle("A$row:D$row")->getFont()->setBold(true);
         }
-        if (!$refs && !$frozen) {
+        if ($editable && !$frozen) {
             $sheet->setCellValue("C$row", $inputs[$key] ?? null);
             $sheet->getStyle("C$row")->getFill()->setFillType('solid')->getStartColor()->setRGB('DEF0FF');
         }
@@ -198,7 +210,7 @@ function renderSheet(
             $sheet->setCellValue("D$row", "='$title'!D$sourceRow");
             $sheet->setCellValue("G$row", "='$title'!G$sourceRow");
         } else {
-            [$amount, $check] = formulas($rows, $op, $refs, $row);
+            [$amount, $check] = $total ? suppliedTotal($refs, $row) : formulas($rows, $op, $refs, $row);
             $sheet->setCellValue("D$row", $amount);
             $sheet->setCellValue("G$row", $check);
         }

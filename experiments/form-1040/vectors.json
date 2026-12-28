@@ -180,6 +180,44 @@
       "description": "A missing line 16 blocks tax and settlement even when known withholding is 6. Line 24 does not derive from taxable income in this pilot.",
       "inputs": {"tax": "unknown", "withheld_w2": 600, "additional_deductions": 0},
       "expect": {"16": "unknown", "18": "unknown", "22": "unknown", "24": "unknown", "25a": 6, "25d": 6, "33": 6, "34": "unknown", "35a": "unknown", "37": "unknown"}
+    },
+    {
+      "year": 2025,
+      "description": "2025 line 25d adds 1+2+4 = 7. Line 32 adds 27a through 31, 16+32+64+128+256 = 496. Line 33 adds 7+8+496 = 511. Tax of 500 leaves 11 to refund. Each amount is a different power of two, so no line can be dropped or counted twice unnoticed.",
+      "inputs": {"additional_deductions": 0, "tax": 50000, "withheld_w2": 100, "withheld_1099": 200, "other_withholding": 400, "estimated_payments": 800, "earned_income_credit": 1600, "additional_child_credit": 3200, "opportunity_credit": 6400, "refundable_adoption_credit": 12800, "other_payments": 25600},
+      "expect": {"16": 500, "18": 500, "22": 500, "24": 500, "25a": 1, "25b": 2, "25c": 4, "25d": 7, "26": 8, "27a": 16, "28": 32, "29": 64, "30": 128, "31": 256, "32": 496, "33": 511, "34": 11, "35a": 11}
+    },
+    {
+      "year": 2024,
+      "description": "Only the line 1z total is available. 120.50 prints as 121 and flows through to 121−21 = 100 on line 15. Lines 1a–1h stay unknown.",
+      "omit": ["wages_w2", "household_wages", "tips", "medicaid_waiver", "dependent_care", "adoption_benefits", "unreported_wages", "other_earned_income"],
+      "inputs": {"wages": 12050, "deduction": 2100},
+      "expect": {"1a": "unknown", "1b": "unknown", "1c": "unknown", "1d": "unknown", "1e": "unknown", "1f": "unknown", "1g": "unknown", "1h": "unknown", "1z": 121, "9": 121, "11": 121, "12": 21, "14": 21, "15": 100}
+    },
+    {
+      "year": 2023,
+      "description": "Line 1z was read and is blank. It adds nothing to the 5 of interest on line 9.",
+      "omit": ["wages_w2", "household_wages", "tips", "medicaid_waiver", "dependent_care", "adoption_benefits", "unreported_wages", "other_earned_income"],
+      "inputs": {"wages": "blank", "taxable_interest": 500},
+      "expect": {"1a": "unknown", "1b": "unknown", "1c": "unknown", "1d": "unknown", "1e": "unknown", "1f": "unknown", "1g": "unknown", "1h": "unknown", "1z": "blank", "2b": 5, "9": 5, "11": 5, "15": 5}
+    },
+    {
+      "year": 2025,
+      "description": "An unknown line 1z total is the same as none. Lines 1a–1h still add up to 3.",
+      "inputs": {"additional_deductions": 0, "wages": "unknown", "wages_w2": 100, "tips": 200},
+      "expect": {"1a": 1, "1c": 2, "1z": 3, "9": 3, "11a": 3, "11b": 3, "15": 3}
+    },
+    {
+      "year": 2025,
+      "description": "Reject a line 1z total alongside any of its parts, even when they are zero.",
+      "inputs": {"wages": 100},
+      "expectError": "unexpected_input"
+    },
+    {
+      "year": 2023,
+      "description": "Lines 7 and 8 may be losses. 10−4−3 = 3 on line 9. A negative line 6a is not part of any total.",
+      "inputs": {"wages_w2": 1000, "social_security": -200, "capital_gain_loss": -400, "additional_income": -300},
+      "expect": {"1a": 10, "1z": 10, "6a": -2, "7": -4, "8": -3, "9": 3, "11": 3, "15": 3}
     }
   ]
 }

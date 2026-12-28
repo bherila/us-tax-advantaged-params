@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "jurisdiction": "US",
   "form": "1040",
   "inputUnit": "integer_cents",
@@ -53,7 +53,18 @@
     "applied_to_next_year": "Amount elected for next year after penalty",
     "estimated_penalty": "Completed estimated tax penalty"
   },
-  "nonnegative": ["applied_to_next_year", "estimated_penalty"],
+  "nonnegative": [
+    "wages_w2", "household_wages", "tips", "medicaid_waiver", "dependent_care", "adoption_benefits",
+    "unreported_wages", "other_earned_income", "combat_pay", "exempt_interest", "qualified_dividends",
+    "ira_distributions", "pensions", "taxable_interest", "ordinary_dividends", "taxable_ira",
+    "taxable_pensions", "taxable_social_security", "adjustments", "deduction",
+    "qualified_business_income_deduction", "additional_deductions", "tax", "additional_tax",
+    "child_and_other_dependent_credit", "other_nonrefundable_credits", "other_taxes", "withheld_w2",
+    "withheld_1099", "other_withholding", "estimated_payments", "earned_income_credit",
+    "additional_child_credit", "opportunity_credit", "refundable_adoption_credit", "other_payments",
+    "applied_to_next_year", "estimated_penalty"
+  ],
+  "suppliedTotals": ["wages"],
   "rules": {
     "total_income": ["sum", "wages", "taxable_interest", "ordinary_dividends", "taxable_ira", "taxable_pensions", "taxable_social_security", "capital_gain_loss", "additional_income"],
     "adjusted_gross_income": ["subtract", "total_income", "adjustments"],

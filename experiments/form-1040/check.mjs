@@ -48,6 +48,7 @@ function fixtures(vectors, inventory) {
     const rows = inventory[c.year]?.split(',').map(row => row.trim().split(' ')) ?? []
     const defaults = Object.fromEntries(rows.filter(([, key]) => Object.hasOwn(zeroInputs, key))
       .map(([, key]) => [key, zeroInputs[key]]))
+    for (const key of c.omit ?? []) delete defaults[key]
     requests.push([c.year, c.revision ?? String(c.year), { ...defaults, ...c.inputs }])
     if (c.expectError) {
       golden.push(c.expectError)
@@ -172,6 +173,32 @@ for (const selected of [
   golden.push('unsupported_edition')
 }
 
+// Printed input lines that can hold a negative amount. Every other input line rejects one.
+// Schedule 2 line 17z takes a negative Form 8978 adjustment (2025 instructions, line 17z worksheet).
+// Schedule 1 lines 8a, 8d and 8s print parentheses, so they hold a negative amount or nothing.
+const signed = {
+  form_1040: ['6a', '7', '7a', '8'],
+  schedule_1: ['3', '4', '5', '6', '8a', '8d', '8p', '8s', '8z'],
+  schedule_1a: ['2a', '2b', '2c', '2d'],
+  schedule_2: ['17z'],
+  schedule_3: [],
+}
+// Attach every form that is needed to reach the line, then supply one negative cent on it alone.
+const parentTotals = ['9', '11', '11a', '11b', '14', '15', '18', '21', '22', '24', '25d', '32', '33', '34', '35a', '37']
+const inputLines = [
+  ['form_1040', transcribed, parentTotals],
+  ...Object.entries(suites).map(([form, suite]) => [form, suite.inventory, suite.totals]),
+]
+for (const [form, inventory, totals] of inputLines) {
+  for (const [year, lines] of Object.entries(inventory)) {
+    for (const [line, key] of lines.split(',').map(row => row.trim().split(' '))) {
+      if (totals.includes(line) || signed[form].includes(line)) continue
+      requests.push([Number(year), year, { [key]: -1 }, form === 'form_1040' ? [] : [[form, Number(year), year]]])
+      golden.push('invalid_input')
+    }
+  }
+}
+
 // The schedule reports 10 while the return reports 12 for the same concept.
 const comparisons = [
   [10, 12, 'difference'], [10, 10, 'match'], ['unknown', 'blank', 'review'],
@@ -214,7 +241,13 @@ function checkValidation() {
     a.rules.additional_deductions = ['sum', 'senior_deduction', 'schedule_1a_magi']
     d.layouts.split.rules.adjusted_gross_income = ['subtract', 'total_income', 'additional_deductions']
   }, /cyclic form dependency/)
+  rejects(d => d.schemaVersion = 4, /unknown schema/)
   rejects(d => d.schemaVersion = 3, /unknown schema/)
+  rejects(d => d.suppliedTotals.push('typo'), /supplied total/)
+  rejects(d => d.suppliedTotals.push('tax'), /supplied total/)
+  rejects(d => d.suppliedTotals.push('adjusted_gross_income'), /supplied total/)
+  rejects(d => d.suppliedTotals.push('total_income'), /supplied total/)
+  rejects(d => d.nonnegative = d.nonnegative.filter(key => key !== 'tips'), /supplied total/)
   rejects(d => d.attachments[0].imports = [{ from: '9', to: '1' }], /invalid transfer/)
   rejects(d => d.attachments.push(d.attachments[0]), /duplicate attachment/)
   rejects(d => d.schemaVersion = 2, /unknown schema/)

@@ -40,7 +40,17 @@
     "deferred_section_965": "Deferred net section 965 liability",
     "other_refundable_amounts": "Completed line 13z under this edition's rules"
   },
-  "nonnegative": ["partner_audit_credit"],
+  "nonnegative": [
+    "foreign_tax_credit", "dependent_care_credit", "education_credits", "savers_credit",
+    "residential_clean_energy", "home_improvement_credit", "general_business_credit",
+    "prior_minimum_tax_credit", "nonrefundable_adoption_credit", "elderly_disabled_credit",
+    "clean_vehicle_credit", "mortgage_interest_credit", "dc_homebuyer_credit",
+    "qualified_electric_vehicle", "refueling_credit", "tax_credit_bonds", "partner_audit_credit",
+    "used_clean_vehicle_credit", "remaining_nonrefundable_credits", "net_premium_credit",
+    "extension_payment", "excess_social_security_rrta", "fuel_tax_credit", "undistributed_gains_credit",
+    "repayment_credit", "elective_payment", "net_elective_payment", "deferred_section_965",
+    "other_refundable_amounts"
+  ],
   "rules": {
     "other_credit_subtotal": ["sum", "general_business_credit", "prior_minimum_tax_credit",
       "nonrefundable_adoption_credit", "elderly_disabled_credit", "clean_vehicle_credit", "mortgage_interest_credit",

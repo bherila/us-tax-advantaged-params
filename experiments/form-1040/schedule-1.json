@@ -65,7 +65,18 @@
     "estate_excess_deductions": "Section 67(e) excess deductions from K-1",
     "other_adjustments": "Remaining adjustments"
   },
-  "nonnegative": [],
+  "nonnegative": [
+    "taxable_state_refunds", "alimony_received", "unemployment", "gambling", "canceled_debt",
+    "income_8853", "income_8889", "alaska_dividends", "jury_pay", "awards", "hobby_income",
+    "stock_options", "personal_property_rental", "medal_income", "section_951", "section_951a",
+    "able_income", "scholarships", "deferred_compensation", "incarceration_wages", "digital_assets",
+    "educator_expenses", "employee_expenses", "hsa_deduction", "moving_expenses", "se_tax_deduction",
+    "self_employed_retirement", "self_employed_health", "withdrawal_penalty", "alimony_paid",
+    "ira_deduction", "student_loan_interest", "msa_deduction", "jury_pay_adjustment", "rental_expenses",
+    "medal_exclusion", "reforestation", "trade_act_repayment", "pension_contributions",
+    "chaplain_contributions", "discrimination_costs", "whistleblower_costs", "housing_deduction",
+    "estate_excess_deductions", "other_adjustments"
+  ],
   "nonpositive": ["net_operating_loss", "foreign_income_exclusion", "medicaid_exclusion"],
   "rules": {
     "total_other_income": ["sum", "net_operating_loss", "gambling", "canceled_debt", "foreign_income_exclusion",

@@ -31,6 +31,7 @@ $book->removeSheetByIndex(0);
 $expected = [];
 $examples = [];
 $full = [];
+$totalOnly = null;
 $reported = ['8' => 12, '10' => 5, 'schedule_1:10' => 10, 'schedule_1:26' => 5];
 foreach ($cases as $n => $request) {
     [$year, , , $attachment] = $request + [3 => null];
@@ -41,6 +42,9 @@ foreach ($cases as $n => $request) {
         $sheets = addSheets($book, $sources, ...$request, reported: $observed);
         if (in_array($n, $demos, true)) {
             $full[$year] = count($expected);
+        }
+        if (!$attachment && is_int($request[2]['wages'] ?? null)) {
+            $totalOnly ??= count($expected);
         }
         if (($attachment[0] ?? null) === 'schedule_1') {
             $examples[$year] ??= [$request, count($expected)];
@@ -134,6 +138,16 @@ check($cell('15')->getCalculatedValue() == 72, 'A blank line should add nothing'
 $cell('13b', 'C')->setValue(null);
 $engine->clearCalculationCache();
 check($cell('15')->getCalculatedValue() === 'unknown', 'A cleared cell became zero');
+// Only the 1z total is available. An entry on any part would count wages twice.
+$tab = $book->getSheet($totalOnly);
+$wages = fn (string $address) => $tab->getCell($address)->getCalculatedValue();
+check($tab->getCell('A12')->getValue() === '1z' && $tab->getCell('C12')->getValue() === 12050, 'No supplied 1z total');
+foreach ([['C12', 13000, 130], ['C3', 0, 'invalid_input'], ['C3', 'unknown', 130], ['C3', null, 130],
+    ['C10', 'blank', 'invalid_input'], ['C10', null, 130], ['C12', -1, 'invalid_input'], ['C12', null, 'unknown']] as [$address, $entry, $amount]) {
+    $tab->getCell($address)->setValue($entry);
+    $engine->clearCalculationCache();
+    check($wages('D12') == $amount && $wages('D25') == (is_int($amount) ? $amount : 'unknown'), "Wrong 1z total after $address");
+}
 // Exercise every numbered input in the two parts, including the 2024 addition.
 foreach ($examples as $year => [$request, $index]) {
     $tab = $book->getSheet($index);

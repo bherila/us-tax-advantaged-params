@@ -67,14 +67,15 @@ The checks also run temporary 2021 and 2026 income and deduction examples in all
 languages. These exercise a layout-specific subtotal on 2021 line 12c and changes to 2026
 lines 12f, 13a and 13b. Neither year is supported in the shipped catalog.
 
-Schema 4 adds multiple schedules and transfers from Form 1040 to a schedule. It retains the individual wage inputs introduced in schema 2
-on 1a–1h. A reader with only the subtotal can compare an observation for 1z but must leave
-missing details unknown. The compiler rejects earlier versions. All numeric keys refer to printed
+Schema 5 lets a caller supply a total that the catalog lists under `suppliedTotals`. Only line 1z
+is listed. Supply `wages` when lines 1a–1h aren't available. Those lines stay `unknown`. Supplying
+the total together with any known part, even zero, yields `unexpected_input`, because the part
+would count twice. The compiler rejects earlier versions. All numeric keys refer to printed
 amount boxes. Identifiers, checkboxes, signatures and payment instructions are outside scope.
 
 | Printed amount | Dependency or calculation |
 | --- | --- |
-| 1z | Add 1a–1h. Exclude the combat pay election on 1i |
+| 1z | Add 1a–1h or use a supplied total. Exclude the combat pay election on 1i |
 | 2–7 | Supply the individual amounts. Exempt interest, qualified dividends and gross distributions are shown separately and do not enter line 9 a second time |
 | 8 | Schedule 1 line 10 or supplied additional income |
 | 9 | Sum completed lines 1z, 2b, 3b, 4b, 5b, 6b, 7 (7a for 2025) and 8 |
@@ -100,7 +101,8 @@ amount boxes. Identifiers, checkboxes, signatures and payment instructions are o
 | 38 | Supplied estimated tax penalty. A cleared cell is unresolved |
 
 See the [source inventory](../../SOURCES.md#experimental-form-1040-inventory).
-Lines 36 and 38 reject negative input cents. If the election exceeds the available amount,
+An input line rejects negative cents unless the catalog leaves it out of `nonnegative`. On Form 1040
+only 6a, 7 (7a for 2025) and 8 can be negative. If the election exceeds the available amount,
 35a reports `invalid_allocation` and preserves the requested amount on 36. The amount owed
 remains independent of the election. The pilot represents no refund and no balance as
 numeric zero. It does not decide which zeroes to suppress when printing.
@@ -158,7 +160,9 @@ the 2023 elective payment from the net amount reported from 2024 onward on 13c.
 | 26 | Sum 11–18, 19a, 20, 21, 23 and 25 | 10 |
 
 Supply 8a, 8d and 8s as signed, nonpositive cents. The pilot rejects positive entries
-before rounding. It excludes reserved line 22, unnumbered amounts such as the 1099-K
+before rounding. Lines 3–6, 8p and 8z can have either sign. On Schedule 2 only 17z can be negative,
+for a Form 8978 adjustment. On Schedule 1-A only the addbacks on 2a–2d accept a negative amount.
+Schedule 3 has no negative inputs. These limits apply to supplied amounts, not to linked totals. It excludes reserved line 22, unnumbered amounts such as the 1099-K
 information box and unemployment repayment detail, and calculations on underlying forms.
 The caller supplies the completed amount for line 7.
 

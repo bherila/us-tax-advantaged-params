@@ -19,11 +19,11 @@ export function evaluate(year: number, revision: string, inputs: Record<string, 
   // Load inputs first. The earlier settlement lines depend on printed lines 36 and 38.
   const result: Result[] = rows.map(row => [row.line, row.key, 'unknown'])
   for (const [key, value] of Object.entries(inputs)) {
-    const i = rows.findIndex(row => !row.refs.length && row.key === key)
+    const i = rows.findIndex(row => (!row.refs.length || row.op === 'sum_or_supplied') && row.key === key)
     if (i < 0) return 'unexpected_input'
     if (typeof value === 'number') {
       if (!Number.isSafeInteger(value) || Math.abs(value) > 1e12 ||
-        (rows[i].op === 'nonnegative_input' && value < 0) ||
+        (['nonnegative_input', 'sum_or_supplied'].includes(rows[i].op) && value < 0) ||
         (rows[i].op === 'nonpositive_input' && value > 0)) return 'invalid_input'
       result[i][2] = Math.sign(value) * Math.floor((Math.abs(value) + 50) / 100) || 0
     } else if (['unknown', 'blank', 'unsupported', 'inapplicable'].includes(value)) {
@@ -32,13 +32,19 @@ export function evaluate(year: number, revision: string, inputs: Record<string, 
   }
   for (const i of order) {
     const {op, refs} = rows[i]
+    if (op === 'sum_or_supplied' && result[i][2] !== 'unknown') {
+      // Keep a supplied total. Its parts must be unknown, so that nothing is counted twice.
+      if (refs.some(j => result[j][2] !== 'unknown')) return 'unexpected_input'
+      continue
+    }
     const args = refs.map(j => amount(result[j][2]))
     if (op === 'copy') {
       result[i][2] = result[refs[0]][2]
     } else if (args.every((v): v is number => typeof v === 'number')) {
       const sum = (a: number, b: number) => a + b
       switch (op) {
-        case 'sum': result[i][2] = args.reduce(sum); break
+        case 'sum':
+        case 'sum_or_supplied': result[i][2] = args.reduce(sum); break
         case 'subtract': result[i][2] = args[0] - args[1]; break
         case 'positive_difference':
           result[i][2] = Math.max(0, args.slice(0, -1).reduce(sum) - args[args.length - 1])

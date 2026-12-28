@@ -15,7 +15,7 @@ function evaluate(int $year, string $revision, array $inputs, ?array $attachment
     $positions = [];
     foreach ($rows as $i => [$line, $key, $op, $refs]) {
         $result[] = [$line, $key, 'unknown'];
-        if ($refs === []) {
+        if ($refs === [] || $op === 'sum_or_supplied') {
             $positions[$key] = $i;
         }
     }
@@ -26,7 +26,7 @@ function evaluate(int $year, string $revision, array $inputs, ?array $attachment
         $i = $positions[$key];
         if (is_int($value)) {
             if (abs($value) > 1_000_000_000_000 ||
-                ($value < 0 && $rows[$i][2] === 'nonnegative_input') ||
+                ($value < 0 && in_array($rows[$i][2], ['nonnegative_input', 'sum_or_supplied'], true)) ||
                 ($value > 0 && $rows[$i][2] === 'nonpositive_input')) {
                 return 'invalid_input';
             }
@@ -39,11 +39,20 @@ function evaluate(int $year, string $revision, array $inputs, ?array $attachment
     }
     foreach ($order as $i) {
         [, , $op, $refs] = $rows[$i];
+        if ($op === 'sum_or_supplied' && $result[$i][2] !== 'unknown') {
+            // Keep a supplied total. Its parts must be unknown, so that nothing is counted twice.
+            foreach ($refs as $ref) {
+                if ($result[$ref][2] !== 'unknown') {
+                    return 'unexpected_input';
+                }
+            }
+            continue;
+        }
         $args = array_map(fn ($ref) => $result[$ref][2] === 'blank' ? 0 : $result[$ref][2], $refs);
         $result[$i][2] = match (true) {
             $op === 'copy' => $result[$refs[0]][2],
             count(array_filter($args, 'is_int')) !== count($args) => 'unknown',
-            $op === 'sum' => array_sum($args),
+            $op === 'sum', $op === 'sum_or_supplied' => array_sum($args),
             $op === 'subtract' => $args[0] - $args[1],
             $op === 'positive_difference' => max(0, array_sum(array_slice($args, 0, -1)) - $args[array_key_last($args)]),
             $op === 'allocated_remainder' => allocatedRemainder(...$args),

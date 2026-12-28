@@ -42,5 +42,13 @@
   {"year": 2024, "description": "A positive cent on parenthesized 8s must fail before rounding.", "inputs": {"medicaid_exclusion": 1}, "expectError": "invalid_input"},
   {"year": 2025, "description": "A schedule with a different year cannot feed this return.", "attachment": ["schedule_1", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"},
   {"year": 2023, "description": "Do not guess a schedule revision.", "attachment": ["schedule_1", 2023, "draft"], "inputs": {}, "expectError": "unsupported_edition"},
-  {"year": 2024, "description": "Unrecognized attachments cannot reuse this schedule.", "attachment": ["schedule_99", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"}
+  {"year": 2024, "description": "Unrecognized attachments cannot reuse this schedule.", "attachment": ["schedule_99", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"},
+  {
+    "year": 2025,
+    "description": "Every signed line on Schedule 1 is a loss. Line 9 is -1-2-4-8-16 = -31, and line 10 is -32-64-128-256-31 = -511. A supplied 1z total of 600 leaves 89 on both AGI lines.",
+    "omit": ["wages_w2", "household_wages", "tips", "medicaid_waiver", "dependent_care", "adoption_benefits", "unreported_wages", "other_earned_income"],
+    "inputs": {"wages": 60000, "net_operating_loss": -100, "foreign_income_exclusion": -200, "medicaid_exclusion": -400, "excess_business_loss": -800, "other_income": -1600, "business_income": -3200, "other_gains": -6400, "rental_and_passthrough": -12800, "farm_income": -25600, "additional_deductions": 0},
+    "schedule": {"3": -32, "4": -64, "5": -128, "6": -256, "8a": -1, "8d": -2, "8p": -8, "8s": -4, "8z": -16, "9": -31, "10": -511},
+    "expect": {"1a": "unknown", "1b": "unknown", "1c": "unknown", "1d": "unknown", "1e": "unknown", "1f": "unknown", "1g": "unknown", "1h": "unknown", "1z": 600, "8": -511, "9": 89, "11a": 89, "11b": 89, "15": 89}
+  }
 ]

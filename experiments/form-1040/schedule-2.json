@@ -51,7 +51,19 @@
     "epe_recapture_part_two": "Form 4255 line 1d net EPE recapture",
     "section_965_installment": "Form 965-A installment outside line 21"
   },
-  "nonnegative": [],
+  "nonnegative": [
+    "alternative_minimum_tax", "advance_premium_repayment", "new_vehicle_repayment",
+    "used_vehicle_repayment", "epe_recapture_part_one", "excessive_payment", "excessive_payment_surcharge",
+    "other_tax_additions", "self_employment_tax", "tips_payroll_tax", "wages_payroll_tax",
+    "tax_favored_account_tax", "household_employment_tax", "homebuyer_repayment",
+    "additional_medicare_tax", "net_investment_tax", "uncollected_payroll_tax", "timeshare_interest",
+    "deferred_installment_interest", "housing_credit_recapture", "other_credit_recapture",
+    "mortgage_subsidy_recapture", "hsa_distribution_tax", "hsa_eligibility_tax", "archer_msa_tax",
+    "medicare_msa_tax", "charity_recapture", "section_409a_tax", "section_457a_tax", "excess_benefits_tax",
+    "parachute_tax", "trust_distribution_tax", "insider_stock_tax", "lookback_interest", "nonresident_tax",
+    "fund_distribution_interest", "fund_line_24_interest", "epe_recapture_part_two",
+    "section_965_installment"
+  ],
   "rules": {
     "extra_payroll_tax": ["sum", "tips_payroll_tax", "wages_payroll_tax"],
     "total_line_17_taxes": ["sum", "other_credit_recapture", "mortgage_subsidy_recapture", "hsa_distribution_tax",

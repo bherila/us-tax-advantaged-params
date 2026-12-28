@@ -18,6 +18,9 @@ function compileForm(data, document) {
   requireThat(new Set(bounded).size === bounded.length &&
     bounded.every(key => Object.hasOwn(data.inputs, key)), 'invalid input bound')
   requireThat(Object.values(data.inputs).every(value => typeof value === 'string' && value.trim()), 'missing input description')
+  // A caller that holds only the total may supply it in place of its parts.
+  const suppliedTotals = new Set(data.suppliedTotals ?? [])
+  const usedTotals = new Set()
   const layouts = {}
   for (const [name, layout] of Object.entries(data.layouts)) {
     requireThat(id(name), 'invalid layout')
@@ -60,17 +63,24 @@ function compileForm(data, document) {
         (op === 'allocated_remainder' && args.length === 3)
       requireThat(copy || inputs.has(key) || valid, 'invalid operation or arity')
       requireThat(new Set(args).size === args.length, 'duplicate operand')
+      const supplied = suppliedTotals.has(key) && !copy
+      if (supplied) {
+        // The sum of these parts cannot be negative, so neither can a supplied total.
+        requireThat(op === 'sum' && args.every(arg => data.nonnegative.includes(arg)), 'invalid supplied total')
+        usedTotals.add(key)
+      }
       const refs = args.map(arg => {
         requireThat(latest.has(arg) || inputs.has(arg), 'missing or cyclic dependency: ' + arg)
         return latest.get(arg) ?? inputs.get(arg)
       })
       latest.set(key, rows.length)
       printed.add(line)
-      rows.push({ line, key, op, refs })
+      rows.push({ line, key, op: supplied ? 'sum_or_supplied' : op, refs })
     }
     requireThat(Object.keys(rules).every(key => latest.has(key)), 'missing calculated line')
     layouts[name] = rows
   }
+  requireThat(usedTotals.size === suppliedTotals.size, 'invalid supplied total')
   const editions = new Set()
   for (const {year, revision, layout, source} of data.editions) {
     const key = year + '/' + revision
@@ -101,7 +111,7 @@ function link(parent, selected) {
     const index = indices.get(from)
     const source = rows[index]
     const target = rows[indices.get(to)]
-    requireThat(source?.refs.length && target?.op === 'input' && target.key === source.key, 'invalid transfer')
+    requireThat(source?.refs.length && target && !target.refs.length && target.key === source.key, 'invalid transfer')
     target.op = 'copy'
     target.refs = [index]
   }
@@ -130,7 +140,7 @@ function link(parent, selected) {
 }
 
 export function compile(data) {
-  requireThat(data.schemaVersion === 4 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
+  requireThat(data.schemaVersion === 5 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
   requireThat(data.inputUnit === 'integer_cents' && data.outputUnit === 'whole_dollars' &&
     data.rounding === 'completed_line_half_away_from_zero', 'unsupported units or rounding')
   const layouts = compileForm(data, 'f1040')
@@ -183,7 +193,7 @@ export function generate(dir, data = catalog) {
 export type Row = {
   line: string
   key: string
-  op: 'input' | 'nonnegative_input' | 'nonpositive_input' | 'allocated_remainder' | 'copy' | 'sum' | 'subtract' | 'positive_difference'
+  op: 'input' | 'nonnegative_input' | 'nonpositive_input' | 'allocated_remainder' | 'copy' | 'sum' | 'sum_or_supplied' | 'subtract' | 'positive_difference'
   refs: number[]
 }
 export type Attachment = readonly [form: string, year: number, revision: string]
@@ -242,7 +252,7 @@ function lookup(int $year, string $revision, ?array $attachments = null): ?array
     return `    (${year}, "${revision}", &[${links}], &${JSON.stringify(indices)}, &${JSON.stringify(order)}),`
   }).join('\n')
   write('catalog.rs', `pub const DIGEST: &str = "${digest}";
-pub enum Op { Input, NonnegativeInput, NonpositiveInput, AllocatedRemainder, Copy, Sum, Subtract, PositiveDifference }
+pub enum Op { Input, NonnegativeInput, NonpositiveInput, AllocatedRemainder, Copy, Sum, SumOrSupplied, Subtract, PositiveDifference }
 pub struct Row(pub &'static str, pub &'static str, pub Op, pub &'static [usize]);
 pub type Attachment<'a> = (&'a str, u16, &'a str);
 type Plan = (u16, &'static str, &'static [Attachment<'static>], &'static [usize], &'static [usize]);
