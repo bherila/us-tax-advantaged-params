@@ -123,4 +123,13 @@ export const cases = [
     year: 2025, description: 'A negative cent of reduction cannot increase the deduction or round away.',
     inputs: { tips_reduction: -1 }, expectError: 'invalid_input',
   },
+  {
+    year: 2025,
+    description: 'Employee and business tips of 3+2 give 5 on line 6. With a reduction of 1, line 13 is 4. ' +
+      'An overtime reduction of 2 exceeds the 1 on line 15, so line 21 is zero rather than −1.',
+    inputs: { employee_tips: 300, business_tips: 200, capped_tips: 500, tips_reduction: 100,
+      capped_overtime: 100, overtime_reduction: 200 },
+    schedule: { '4c': 3, 5: 2, 6: 5, 7: 5, 12: 1, 13: 4, 15: 1, 20: 2, 38: 4 },
+    expect: { '13b': 4, 14: 4 },
+  },
 ]

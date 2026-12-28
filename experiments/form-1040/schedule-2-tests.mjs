@@ -100,4 +100,28 @@ export const cases = [
     inputs: { other_taxes: 0 },
     expectError: 'unexpected_input',
   },
+  {
+    year: 2023,
+    each: 100,
+    description: 'One dollar on every line. Line 3 adds lines 1 and 2, line 7 adds 5 and 6, and line 18 adds the 18 lines from 17a through 17z. Line 21 adds 4, 7 through 16 and 18, so 1+2+9+18 = 30. Line 20 is left out.',
+    inputs: {},
+    schedule: { 3: 2, 7: 2, 18: 18, 21: 30 },
+    expect: { 17: 2, 18: 2, 22: 2, 23: 30, 24: 32, 37: 32 },
+  },
+  {
+    year: 2024,
+    each: 100,
+    description: 'One dollar on every line. Line 1z adds the 7 lines from 1a through 1y, and line 3 adds 1. Line 21 adds 4, 7 through 16, 18 and 19, so 1+2+9+18+1 = 31. Line 20 is left out.',
+    inputs: {},
+    schedule: { '1z': 7, 3: 8, 7: 2, 18: 18, 21: 31 },
+    expect: { 17: 8, 18: 8, 22: 8, 23: 31, 24: 39, 37: 39 },
+  },
+  {
+    year: 2025,
+    each: 100,
+    description: 'One dollar on every line. As in 2024, but line 10 is reserved, so line 21 is 1+2+8+18+1 = 30.',
+    inputs: { additional_deductions: 0 },
+    schedule: { '1z': 7, 3: 8, 7: 2, 18: 18, 21: 30 },
+    expect: { 17: 8, 18: 8, 22: 8, 23: 30, 24: 38, 37: 38 },
+  },
 ]

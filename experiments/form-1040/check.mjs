@@ -57,7 +57,7 @@ function fixtures(vectors, inventory) {
     const unused = new Set(Object.keys(c.expect))
     golden.push(rows.map(([line, key]) => {
       unused.delete(line)
-      return [line, key, c.expect[line] ?? 0]
+      return [line, key, c.expect[line] ?? (c.each ?? 0) / 100]
     }))
     assert.equal(unused.size, 0, 'Unexpected printed line: ' + [...unused])
   }
@@ -95,12 +95,14 @@ const destinations = {
   schedule_2: ['additional_tax', 'other_taxes'],
   schedule_3: ['other_nonrefundable_credits', 'other_payments'],
 }
+// With `each`, every line of the schedule holds that many cents unless the example says otherwise.
+// An amount on every line shows that no line is missing from a total.
 function scheduleRows(form, c, inputs) {
   const { inventory, totals } = suites[form]
   const rows = inventory[c.year].split(',').map(row => row.trim().split(' '))
   for (const key of destinations[form]) delete inputs[key]
   for (const [line, key] of rows) {
-    if (!c.missing && !totals.includes(line)) inputs[key] = c.inputs[key] ?? 0
+    if (!c.missing && !totals.includes(line)) inputs[key] = c.inputs[key] ?? c.each ?? 0
   }
   if (c.expectError) return []
   const schedule = fixtures([{ ...c, expect: c.schedule }], inventory).golden[0]
@@ -108,7 +110,7 @@ function scheduleRows(form, c, inputs) {
 }
 for (const [form, suite] of Object.entries(suites)) {
   for (const c of suite.cases) {
-    const { requests: [request], golden: [output] } = fixtures([{ ...c, inputs: {} }], transcribed)
+    const { requests: [request], golden: [output] } = fixtures([{ ...c, inputs: {}, each: 0 }], transcribed)
     const inputs = request[2]
     const schedule = scheduleRows(form, c, inputs)
     for (const key of c.omit ?? []) delete inputs[key]

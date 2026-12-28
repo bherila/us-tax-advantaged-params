@@ -50,5 +50,29 @@
     "inputs": {"wages": 60000, "net_operating_loss": -100, "foreign_income_exclusion": -200, "medicaid_exclusion": -400, "excess_business_loss": -800, "other_income": -1600, "business_income": -3200, "other_gains": -6400, "rental_and_passthrough": -12800, "farm_income": -25600, "additional_deductions": 0},
     "schedule": {"3": -32, "4": -64, "5": -128, "6": -256, "8a": -1, "8d": -2, "8p": -8, "8s": -4, "8z": -16, "9": -31, "10": -511},
     "expect": {"1a": "unknown", "1b": "unknown", "1c": "unknown", "1d": "unknown", "1e": "unknown", "1f": "unknown", "1g": "unknown", "1h": "unknown", "1z": 600, "8": -511, "9": 89, "11a": 89, "11b": 89, "15": 89}
+  },
+  {
+    "year": 2023,
+    "each": 100,
+    "description": "One dollar on every line, with 8a, 8d and 8s as reductions. Line 9 is 19-3 = 16, and line 10 adds 7 lines for 23. Line 25 adds 12 lines, and 26 adds 12 more for 24. Wages of 100 give AGI of 100+23-24 = 99.",
+    "inputs": {"wages_w2": 10000, "net_operating_loss": -100, "foreign_income_exclusion": -100, "medicaid_exclusion": -100},
+    "schedule": {"8a": -1, "8d": -1, "8s": -1, "9": 16, "10": 23, "25": 12, "26": 24},
+    "expect": {"1a": 100, "1z": 100, "8": 23, "9": 123, "10": 24, "11": 99, "15": 99}
+  },
+  {
+    "year": 2024,
+    "each": 100,
+    "description": "One dollar on every line, with 8a, 8d and 8s as reductions. Line 9 is 20-3 = 17, and line 10 adds 7 lines for 24. Line 25 adds 12 lines, and 26 adds 12 more for 24. Wages of 100 give AGI of 100+24-24 = 100.",
+    "inputs": {"wages_w2": 10000, "net_operating_loss": -100, "foreign_income_exclusion": -100, "medicaid_exclusion": -100},
+    "schedule": {"8a": -1, "8d": -1, "8s": -1, "9": 17, "10": 24, "25": 12, "26": 24},
+    "expect": {"1a": 100, "1z": 100, "8": 24, "9": 124, "10": 24, "11": 100, "15": 100}
+  },
+  {
+    "year": 2025,
+    "each": 100,
+    "description": "One dollar on every line, with 8a, 8d and 8s as reductions. Line 9 is 20-3 = 17, and line 10 adds 7 lines for 24. Line 25 adds 12 lines, and 26 adds 12 more for 24. Wages of 100 give AGI of 100+24-24 = 100.",
+    "inputs": {"wages_w2": 10000, "net_operating_loss": -100, "foreign_income_exclusion": -100, "medicaid_exclusion": -100, "additional_deductions": 0},
+    "schedule": {"8a": -1, "8d": -1, "8s": -1, "9": 17, "10": 24, "25": 12, "26": 24},
+    "expect": {"1a": 100, "1z": 100, "8": 24, "9": 124, "10": 24, "11a": 100, "11b": 100, "15": 100}
   }
 ]

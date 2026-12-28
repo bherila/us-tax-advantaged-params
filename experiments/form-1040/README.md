@@ -241,6 +241,7 @@ computed figures. Observations are for one return instance.
 The independent inventory and synthetic expected values live in `check.mjs`, `vectors.json`
 and `schedule-vectors.json`, plus the `schedule-*-tests.mjs` modules. Linked fixtures start each listed schedule input at zero
 unless the example omits it or marks the entire schedule missing.
+One example per schedule and year puts an amount on every line, so a line missing from a total fails the check.
 The synthetic examples start from explicit zero inputs listed in the fixture. Each expected
 line omitted from an example is asserted to be zero. Neither convention applies at runtime.
 A negative control changes AGI subtraction to addition in a temporary catalog. The independently

@@ -86,4 +86,28 @@ export const cases = [
     description: 'Form 1040 line 31 copies Schedule 3 line 15. A direct amount cannot override this transfer.',
     inputs: { other_payments: 0 }, expectError: 'unexpected_input',
   },
+  {
+    year: 2023,
+    each: 100,
+    description: 'One dollar on every line. Line 7 adds the 13 lines from 6a through 6z, leaving out reserved 6e. Line 8 adds 1 through 4, 5a, 5b and 7, so 6+13 = 19. Line 14 adds the 5 lines from 13a through 13z, and line 15 adds 9 through 12. Tax of 100 less 19 and 9 leaves 72 due.',
+    inputs: { tax: 10000 },
+    schedule: { 7: 13, 8: 19, 14: 5, 15: 9 },
+    expect: { 16: 100, 18: 100, 20: 19, 21: 19, 22: 81, 24: 81, 31: 9, 32: 9, 33: 9, 37: 72 },
+  },
+  {
+    year: 2024,
+    each: 100,
+    description: 'One dollar on every line. Line 7 adds the 13 lines from 6a through 6z, leaving out reserved 6e. Line 8 adds 1 through 4, 5a, 5b and 7, so 6+13 = 19. Line 14 adds the 5 lines from 13a through 13z, and line 15 adds 9 through 12. Tax of 100 less 19 and 9 leaves 72 due.',
+    inputs: { tax: 10000 },
+    schedule: { 7: 13, 8: 19, 14: 5, 15: 9 },
+    expect: { 16: 100, 18: 100, 20: 19, 21: 19, 22: 81, 24: 81, 31: 9, 32: 9, 33: 9, 37: 72 },
+  },
+  {
+    year: 2025,
+    each: 100,
+    description: 'One dollar on every line. Line 7 adds the 13 lines from 6a through 6z, leaving out reserved 6e. Line 8 adds 1 through 4, 5a, 5b and 7, so 6+13 = 19. Line 14 adds the 5 lines from 13a through 13z, and line 15 adds 9 through 12. Tax of 100 less 19 and 9 leaves 72 due.',
+    inputs: { tax: 10000, additional_deductions: 0 },
+    schedule: { 7: 13, 8: 19, 14: 5, 15: 9 },
+    expect: { 16: 100, 18: 100, 20: 19, 21: 19, 22: 81, 24: 81, 31: 9, 32: 9, 33: 9, 37: 72 },
+  },
 ]
