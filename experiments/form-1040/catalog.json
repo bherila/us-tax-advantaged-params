@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "jurisdiction": "US",
   "form": "1040",
   "inputUnit": "integer_cents",
@@ -11,10 +11,11 @@
     {"year": 2022, "revision": "2022", "layout": "classic", "source": "https://www.irs.gov/pub/irs-prior/f1040--2022.pdf"},
     {"year": 2023, "revision": "2023", "layout": "classic", "source": "https://www.irs.gov/pub/irs-prior/f1040--2023.pdf"},
     {"year": 2024, "revision": "2024", "layout": "classic", "source": "https://www.irs.gov/pub/irs-prior/f1040--2024.pdf"},
-    {"year": 2025, "revision": "2025", "layout": "split", "source": "https://www.irs.gov/pub/irs-prior/f1040--2025.pdf"}
+    {"year": 2025, "revision": "2025", "layout": "split", "source": "https://www.irs.gov/pub/irs-prior/f1040--2025.pdf"},
+    {"year": 2026, "revision": "2026", "layout": "separate_totals", "source": "https://www.irs.gov/pub/irs-prior/f1040--2026.pdf"}
   ],
   "inputs": {
-    "nonitemizer_charitable_deduction": "Charitable contributions with standard deduction (2020–2021)",
+    "nonitemizer_charitable_deduction": "Charitable contributions with standard deduction (2020–2021 and 2026)",
     "prior_earned_income": "2019 earned income (2021 election)",
     "refundable_child_credit": "Refundable or additional child tax credit (2021)",
     "recovery_rebate_credit": "Recovery rebate credit (2020–2021)",
@@ -23,7 +24,7 @@
     "tips": "Tips outside line 1a",
     "medicaid_waiver": "Medicaid waiver payments outside Form W-2",
     "dependent_care": "Form 2441 line 26",
-    "adoption_benefits": "Form 8839 line 29 (2022–2024) or line 31 (2025)",
+    "adoption_benefits": "Form 8839 line 29 (2022–2024) or line 31 (2025–2026)",
     "unreported_wages": "Form 8919 line 6",
     "other_earned_income": "Other earned income",
     "combat_pay": "Nontaxable combat pay election",
@@ -42,7 +43,7 @@
     "adjustments": "Schedule 1 line 26 (line 22 in 2020)",
     "deduction": "Standard deduction or Schedule A",
     "qualified_business_income_deduction": "Form 8995 or 8995-A",
-    "additional_deductions": "Schedule 1-A line 38 (2025)",
+    "additional_deductions": "Schedule 1-A line 38 (2025) or line 44 (2026)",
     "tax": "Completed line 16 tax including applicable worksheets",
     "additional_tax": "Schedule 2 line 3",
     "child_and_other_dependent_credit": "Schedule 8812",
@@ -55,8 +56,10 @@
     "earned_income_credit": "Earned income credit",
     "additional_child_credit": "Additional child tax credit from Schedule 8812",
     "opportunity_credit": "Form 8863 line 8",
-    "refundable_adoption_credit": "Form 8839 line 13 (2025)",
+    "refundable_adoption_credit": "Form 8839 line 13 (2025–2026)",
     "other_payments": "Schedule 3 line 15 (line 13 in 2020)",
+    "section_1062_installment": "Form 1062 line 15 (2026)",
+    "federal_public_benefit": "Schedule 3-A refundable credits not allowed (2026)",
     "applied_to_next_year": "Amount elected for next year after penalty",
     "estimated_penalty": "Completed estimated tax penalty"
   },
@@ -71,14 +74,15 @@
     "child_and_other_dependent_credit", "other_nonrefundable_credits", "other_taxes", "withheld_w2",
     "withheld_1099", "other_withholding", "estimated_payments", "earned_income_credit",
     "additional_child_credit", "opportunity_credit", "refundable_adoption_credit", "other_payments",
-    "applied_to_next_year", "estimated_penalty"
+    "section_1062_installment", "federal_public_benefit", "applied_to_next_year", "estimated_penalty"
   ],
   "suppliedTotals": ["wages"],
   "rules": {
     "total_income": ["sum", "wages", "taxable_interest", "ordinary_dividends", "taxable_ira", "taxable_pensions", "taxable_social_security", "capital_gain_loss", "additional_income"],
     "adjusted_gross_income": ["subtract", "total_income", "adjustments"],
     "total_deductions": ["sum", "deduction", "qualified_business_income_deduction"],
-    "taxable_income": ["positive_difference", "adjusted_gross_income", "total_deductions"]
+    "taxable_income": ["positive_difference", "adjusted_gross_income", "total_deductions"],
+    "refundable_credits_and_payments": ["sum", "earned_income_credit", "additional_child_credit", "opportunity_credit", "other_payments"]
   },
   "sections": {
     "single_wage": {
@@ -110,28 +114,32 @@
         "tax_before_credits": ["sum", "tax", "additional_tax"],
         "nonrefundable_credits": ["sum", "child_and_other_dependent_credit", "other_nonrefundable_credits"],
         "tax_after_credits": ["positive_difference", "tax_before_credits", "nonrefundable_credits"],
-        "total_tax": ["sum", "tax_after_credits", "other_taxes"],
-        "total_withheld": ["sum", "withheld_w2", "withheld_1099", "other_withholding"]
+        "total_tax": ["sum", "tax_after_credits", "other_taxes"]
       },
       "lines": [
         ["16", "tax"], ["17", "additional_tax"], ["18", "tax_before_credits"],
         ["19", "child_and_other_dependent_credit"], ["20", "other_nonrefundable_credits"],
-        ["21", "nonrefundable_credits"], ["22", "tax_after_credits"], ["23", "other_taxes"],
-        ["24", "total_tax"], ["25a", "withheld_w2"], ["25b", "withheld_1099"],
-        ["25c", "other_withholding"], ["25d", "total_withheld"], ["26", "estimated_payments"]
+        ["21", "nonrefundable_credits"], ["22", "tax_after_credits"], ["23", "other_taxes"]
+      ]
+    },
+    "withholding": {
+      "rules": {
+        "total_withheld": ["sum", "withheld_w2", "withheld_1099", "other_withholding"]
+      },
+      "lines": [
+        ["25a", "withheld_w2"], ["25b", "withheld_1099"], ["25c", "other_withholding"],
+        ["25d", "total_withheld"], ["26", "estimated_payments"]
       ]
     },
     "settlement": {
       "rules": {
-        "refundable_credits_and_payments": ["sum", "earned_income_credit", "additional_child_credit", "opportunity_credit", "other_payments"],
         "total_payments": ["sum", "total_withheld", "estimated_payments", "refundable_credits_and_payments"],
         "overpayment": ["positive_difference", "total_payments", "total_tax"],
         "refund": ["allocated_remainder", "overpayment", "estimated_penalty", "applied_to_next_year"],
         "amount_owed": ["positive_difference", "total_tax", "estimated_penalty", "total_payments"]
       },
       "lines": [
-        ["31", "other_payments"], ["32", "refundable_credits_and_payments"], ["33", "total_payments"],
-        ["34", "overpayment"], ["35a", "refund"], ["36", "applied_to_next_year"],
+        ["33", "total_payments"], ["34", "overpayment"], ["35a", "refund"], ["36", "applied_to_next_year"],
         ["37", "amount_owed"], ["38", "estimated_penalty"]
       ]
     }
@@ -149,9 +157,10 @@
         "single_wage", ["10a", "adjustments"], ["10b", "nonitemizer_charitable_deduction"],
         ["10c", "total_adjustments"], ["11", "adjusted_gross_income"], ["12", "deduction"],
         ["13", "qualified_business_income_deduction"], ["14", "total_deductions"],
-        ["15", "taxable_income"], "tax", ["27", "earned_income_credit"],
+        ["15", "taxable_income"], "tax", ["24", "total_tax"], "withholding", ["27", "earned_income_credit"],
         ["28", "additional_child_credit"], ["29", "opportunity_credit"],
-        ["30", "recovery_rebate_credit"], "settlement"
+        ["30", "recovery_rebate_credit"], ["31", "other_payments"],
+        ["32", "refundable_credits_and_payments"], "settlement"
       ]
     },
     "charitable_deduction": {
@@ -166,9 +175,10 @@
         "single_wage", ["10", "adjustments"], ["11", "adjusted_gross_income"], ["12a", "deduction"],
         ["12b", "nonitemizer_charitable_deduction"], ["12c", "deductions_before_qbi"],
         ["13", "qualified_business_income_deduction"], ["14", "total_deductions"],
-        ["15", "taxable_income"], "tax", ["27a", "earned_income_credit"], ["27b", "combat_pay"],
+        ["15", "taxable_income"], "tax", ["24", "total_tax"], "withholding", ["27a", "earned_income_credit"], ["27b", "combat_pay"],
         ["27c", "prior_earned_income"], ["28", "refundable_child_credit"], ["29", "opportunity_credit"],
-        ["30", "recovery_rebate_credit"], "settlement"
+        ["30", "recovery_rebate_credit"], ["31", "other_payments"],
+        ["32", "refundable_credits_and_payments"], "settlement"
       ]
     },
     "classic": {
@@ -179,10 +189,11 @@
         ["10", "adjustments"], ["11", "adjusted_gross_income"], ["12", "deduction"],
         ["13", "qualified_business_income_deduction"], ["14", "total_deductions"],
         ["15", "taxable_income"],
-        "tax",
+        "tax", ["24", "total_tax"], "withholding",
         ["27", "earned_income_credit"], ["28", "additional_child_credit"],
         ["29", "opportunity_credit"],
-        "settlement"
+        ["31", "other_payments"],
+        ["32", "refundable_credits_and_payments"], "settlement"
       ]
     },
     "split": {
@@ -197,10 +208,37 @@
         ["11b", "adjusted_gross_income", "copy"], ["12e", "deduction"],
         ["13a", "qualified_business_income_deduction"], ["13b", "additional_deductions"],
         ["14", "total_deductions"], ["15", "taxable_income"],
-        "tax",
+        "tax", ["24", "total_tax"], "withholding",
         ["27a", "earned_income_credit"], ["28", "additional_child_credit"],
         ["29", "opportunity_credit"], ["30", "refundable_adoption_credit"],
-        "settlement"
+        ["31", "other_payments"],
+        ["32", "refundable_credits_and_payments"], "settlement"
+      ]
+    },
+    "separate_totals": {
+      "rules": {
+        "total_deductions": ["sum", "deduction", "nonitemizer_charitable_deduction", "additional_deductions", "qualified_business_income_deduction"],
+        "total_tax_and_installment": ["sum", "total_tax", "section_1062_installment"],
+        "refundable_credits_and_payments": ["sum", "earned_income_credit", "additional_child_credit", "opportunity_credit", "refundable_adoption_credit", "other_payments"],
+        "allowed_credits_and_payments": ["subtract", "refundable_credits_and_payments", "federal_public_benefit"],
+        "total_payments": ["sum", "total_withheld", "estimated_payments", "allowed_credits_and_payments"],
+        "overpayment": ["positive_difference", "total_payments", "total_tax_and_installment"],
+        "amount_owed": ["positive_difference", "total_tax_and_installment", "estimated_penalty", "total_payments"]
+      },
+      "lines": [
+        "income",
+        ["7a", "capital_gain_loss"], ["8", "additional_income"], ["9", "total_income"],
+        ["10", "adjustments"], ["11a", "adjusted_gross_income"],
+        ["11b", "adjusted_gross_income", "copy"], ["12e", "deduction"],
+        ["12f", "nonitemizer_charitable_deduction"], ["13a", "additional_deductions"],
+        ["13b", "qualified_business_income_deduction"], ["14", "total_deductions"],
+        ["15", "taxable_income"],
+        "tax", ["24a", "total_tax"], ["24b", "section_1062_installment"],
+        ["24c", "total_tax_and_installment"], "withholding",
+        ["27a", "earned_income_credit"], ["28", "additional_child_credit"],
+        ["29", "opportunity_credit"], ["30", "refundable_adoption_credit"], ["31", "other_payments"],
+        ["32a", "refundable_credits_and_payments"], ["32b", "federal_public_benefit"],
+        ["32c", "allowed_credits_and_payments"], "settlement"
       ]
     }
   }

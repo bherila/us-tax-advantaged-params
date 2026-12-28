@@ -39,6 +39,12 @@ const transcribed = {
   2025: `${from2025}, 13a qualified_business_income_deduction, 13b additional_deductions, 14 total_deductions,
     15 taxable_income, ${tax}, 27a earned_income_credit, 28 additional_child_credit, 29 opportunity_credit,
     30 refundable_adoption_credit, ${settlement}`,
+  2026: `${from2025}, 12f nonitemizer_charitable_deduction, 13a additional_deductions,
+    13b qualified_business_income_deduction, 14 total_deductions, 15 taxable_income,
+    ${tax.replace('24 total_tax', '24a total_tax, 24b section_1062_installment, 24c total_tax_and_installment')},
+    27a earned_income_credit, 28 additional_child_credit, 29 opportunity_credit, 30 refundable_adoption_credit,
+    ${settlement.replace('32 refundable_credits_and_payments', '32a refundable_credits_and_payments, ' +
+      '32b federal_public_benefit, 32c allowed_credits_and_payments')}`,
 }
 
 function fixtures(vectors, inventory, totals) {
@@ -68,7 +74,7 @@ function fixtures(vectors, inventory, totals) {
 }
 const { requests, golden } = fixtures(cases, transcribed)
 
-// Independent inventory of numbered Schedule 1 amounts. Only 2024 and 2025 include 8v.
+// Independent inventory of numbered Schedule 1 amounts. Editions from 2024 include 8v.
 const first = `1 taxable_state_refunds, 2a alimony_received, 3 business_income, 4 other_gains,
   5 rental_and_passthrough, 6 farm_income, 7 unemployment, 8a net_operating_loss, 8b gambling,
   8c canceled_debt, 8d foreign_income_exclusion, 8e income_8853, 8f income_8889, 8g alaska_dividends,
@@ -83,7 +89,7 @@ const rest = `8z other_income, 9 total_other_income, 10 additional_income,
   24g chaplain_contributions, 24h discrimination_costs, 24i whistleblower_costs, 24j housing_deduction,
   24k estate_excess_deductions, 24z other_adjustments, 25 total_other_adjustments, 26 adjustments`
 const digital = `${first}, 8v digital_assets, ${rest}`
-const schedules = { 2023: `${first}, ${rest}`, 2024: digital, 2025: digital }
+const schedules = { 2023: `${first}, ${rest}`, 2024: digital, 2025: digital, 2026: digital }
 const linked = JSON.parse(readFileSync(join(root, 'schedule-vectors.json')))
 const suites = {
   schedule_1: { inventory: schedules, totals: ['9', '10', '25', '26'], cases: linked },
@@ -91,6 +97,8 @@ const suites = {
   schedule_2: taxes,
   schedule_3: credits,
 }
+// Some schedules renumber their calculated lines from one edition to the next.
+const totalsOf = (suite, year) => typeof suite.totals === 'function' ? suite.totals(Number(year)) : suite.totals
 // These are supplied directly only when the corresponding schedule is absent.
 const destinations = {
   schedule_1: ['additional_income', 'adjustments'],
@@ -101,7 +109,8 @@ const destinations = {
 // With `each`, every line of the schedule holds that many cents unless the example says otherwise.
 // An amount on every line shows that no line is missing from a total.
 function scheduleRows(form, c, inputs) {
-  const { inventory, totals } = suites[form]
+  const { inventory } = suites[form]
+  const totals = totalsOf(suites[form], c.year)
   const rows = inventory[c.year].split(',').map(row => row.trim().split(' '))
   for (const key of destinations[form]) delete inputs[key]
   for (const [line, key] of rows) {
@@ -150,6 +159,16 @@ const combinations = [
       '13b': 9, 14: 29, 15: 76, 16: 10, 17: 6, 18: 16, 20: 4, 21: 4, 22: 12, 23: 4,
       24: 16, '25a': 10, '25d': 10, 31: 8, 32: 8, 33: 18, 34: 2, '35a': 2 },
   },
+  {
+    year: 2026,
+    description: 'AGI is 160+24−24 = 160. Deductions of 89 leave 71. Tax is 20+5 less 6 plus 48 = 67, and an installment of 2 makes 69. Payments of 13 leave 56 due.',
+    inputs: { wages_w2: 16000, additional_income: 2400, adjustments: 2400, tax: 2000, section_1062_installment: 200,
+      additional_deductions: 8900, additional_tax: 500, other_taxes: 4800,
+      other_nonrefundable_credits: 600, other_payments: 1300 },
+    expect: { '1a': 160, '1z': 160, 8: 24, 9: 184, 10: 24, '11a': 160, '11b': 160,
+      '13a': 89, 14: 89, 15: 71, 16: 20, 17: 5, 18: 25, 20: 6, 21: 6, 22: 19, 23: 48,
+      '24a': 67, '24b': 2, '24c': 69, 31: 13, '32a': 13, '32c': 13, 33: 13, 37: 56 },
+  },
 ]
 const demos = []
 for (const example of combinations) {
@@ -173,6 +192,7 @@ for (const selected of [
   [['schedule_1', 2025, '2025'], ['schedule_1', 2025, '2025']],
   [['schedule_1', 2024, '2024'], ['schedule_1a', 2024, '2024']],
   [['schedule_1', 2024, '2024'], ['schedule_3', 2025, '2025']],
+  [['schedule_1', 2026, '2026'], ['schedule_1a', 2025, '2025']],
 ]) {
   requests.push([selected[0][1], selected[0][2], {}, selected])
   golden.push('unsupported_edition')
@@ -180,24 +200,25 @@ for (const selected of [
 
 // Printed input lines that can hold a negative amount. Every other input line rejects one.
 // Schedule 2 line 17z takes a negative Form 8978 adjustment (2025 instructions, line 17z worksheet).
+// Its text moves unchanged to line 13z in 2026.
 // Schedule 1 lines 8a, 8d and 8s print parentheses, so they hold a negative amount or nothing.
 const signed = {
   form_1040: ['6a', '7', '7a', '8'],
   schedule_1: ['3', '4', '5', '6', '8a', '8d', '8p', '8s', '8z'],
   schedule_1a: ['2a', '2b', '2c', '2d'],
-  schedule_2: ['17z'],
+  schedule_2: ['13z', '17z'],
   schedule_3: [],
 }
 // Attach every form that is needed to reach the line, then supply one negative cent on it alone.
-const parentTotals = ['9', '11', '11a', '11b', '14', '15', '18', '21', '22', '24', '25d', '32', '33', '34', '35a', '37']
+const parentTotals = ['9', '11', '11a', '11b', '14', '15', '18', '21', '22', '24', '24a', '24c', '25d', '32', '32a', '32c', '33', '34', '35a', '37']
 const inputLines = [
-  ['form_1040', transcribed, parentTotals],
-  ...Object.entries(suites).map(([form, suite]) => [form, suite.inventory, suite.totals]),
+  ['form_1040', transcribed, () => parentTotals],
+  ...Object.entries(suites).map(([form, suite]) => [form, suite.inventory, year => totalsOf(suite, year)]),
 ]
 for (const [form, inventory, totals] of inputLines) {
   for (const [year, lines] of Object.entries(inventory)) {
     for (const [line, key] of lines.split(',').map(row => row.trim().split(' '))) {
-      if (totals.includes(line) || signed[form].includes(line)) continue
+      if (totals(year).includes(line) || signed[form].includes(line)) continue
       requests.push([Number(year), year, { [key]: -1 }, form === 'form_1040' ? [] : [[form, Number(year), year]]])
       golden.push('invalid_input')
     }
@@ -251,7 +272,10 @@ function checkValidation() {
     a.rules.additional_deductions = ['sum', 'senior_deduction', 'schedule_1a_magi']
     d.layouts.split.rules.adjusted_gross_income = ['subtract', 'total_income', 'additional_deductions']
   }, /cyclic form dependency/)
+  rejects(d => d.schemaVersion = 5, /unknown schema/)
   rejects(d => d.schemaVersion = 4, /unknown schema/)
+  // Without a transfer of its own, 2026 would copy line 38, a threshold, to Form 1040.
+  rejects(d => delete d.attachments[1].layouts.itemized_sources.transfers, /invalid transfer/)
   rejects(d => d.schemaVersion = 3, /unknown schema/)
   rejects(d => d.suppliedTotals.push('typo'), /supplied total/)
   rejects(d => d.suppliedTotals.push('tax'), /supplied total/)
@@ -341,33 +365,39 @@ function checkTypescript(digest) {
   assert.throws(() => assert.deepEqual(mutated, golden[2]), assert.AssertionError)
 }
 
-// A temporary edition beyond the supported range. The compiler and all evaluators stay unchanged.
-// https://www.irs.gov/pub/irs-prior/f1040--2026.pdf adds 12f, exchanges 13a and 13b, and 14 = 12e + 12f + 13a + 13b.
+// A made-up edition beyond the supported range. The compiler and all evaluators stay unchanged.
+// It is not a published form. It moves two deductions to new lines and adds a subtotal of its own.
 function checkNewEditions() {
   const data = structuredClone(catalog)
   const { split } = data.layouts
   const at = (layout, line) => layout.lines.findIndex(row => row[0] === line)
-  data.layouts.y2026 = {
+  data.layouts.y2027 = {
     rules: {
-      total_deductions: ['sum', 'deduction', 'nonitemizer_charitable_deduction', 'additional_deductions',
-        'qualified_business_income_deduction'],
+      deductions_before_qbi: ['sum', 'deduction', 'nonitemizer_charitable_deduction', 'additional_deductions'],
+      total_deductions: ['sum', 'deductions_before_qbi', 'qualified_business_income_deduction'],
     },
-    lines: [...split.lines.slice(0, at(split, '13a')), ['12f', 'nonitemizer_charitable_deduction'],
-      ['13a', 'additional_deductions'], ['13b', 'qualified_business_income_deduction'],
+    lines: [...split.lines.slice(0, at(split, '13a')), ['12f', 'additional_deductions'],
+      ['12g', 'nonitemizer_charitable_deduction'], ['12h', 'deductions_before_qbi'],
+      ['13', 'qualified_business_income_deduction'],
       ...split.lines.slice(at(split, '14'), at(split, '15') + 1)],
   }
-  data.editions.push({ year: 2026, revision: '2026', layout: 'y2026', source: 'https://www.irs.gov/pub/irs-prior/f1040--2026.pdf' })
+  // Only page 1 and the first lines of page 2 are printed in this example.
+  data.layouts.y2027.lines.push(['32', 'refundable_credits_and_payments'])
+  data.layouts.y2027.lines.push(...[['27', 'earned_income_credit'], ['28', 'additional_child_credit'],
+    ['29', 'opportunity_credit'], ['31', 'other_payments']])
+  data.editions.push({ year: 2027, revision: '2027', layout: 'y2027', source: 'https://www.irs.gov/pub/irs-prior/f1040--2027.pdf' })
   const inventory = {
-    2026: `${from2025}, 12f nonitemizer_charitable_deduction, 13a additional_deductions,
-      13b qualified_business_income_deduction, 14 total_deductions, 15 taxable_income`,
+    2027: `${from2025}, 12f additional_deductions, 12g nonitemizer_charitable_deduction, 12h deductions_before_qbi,
+      13 qualified_business_income_deduction, 14 total_deductions, 15 taxable_income, 32 refundable_credits_and_payments,
+      27 earned_income_credit, 28 additional_child_credit, 29 opportunity_credit, 31 other_payments`,
   }
   const vectors = [
     {
-      description: '2026: 120−20 = 100 on both AGI lines. 14 is 30+10+6+4 = 50, 15 is 100−50 = 50.',
-      year: 2026,
+      description: 'Made-up 2027: 120−20 = 100 on both AGI lines. 12h is 30+6+10 = 46, 14 is 46+4 = 50 and 15 is 100−50 = 50.',
+      year: 2027,
       inputs: { wages_w2: 12000, adjustments: 2000, deduction: 3000, nonitemizer_charitable_deduction: 1000, additional_deductions: 600, qualified_business_income_deduction: 400 },
       expect: { '1a': 120, '1z': 120, 9: 120, 10: 20, '11a': 100, '11b': 100, '12e': 30,
-        '12f': 10, '13a': 6, '13b': 4, 14: 50, 15: 50 },
+        '12f': 6, '12g': 10, '12h': 46, 13: 4, 14: 50, 15: 50 },
     },
   ]
   const { requests, golden } = fixtures(vectors, inventory)
@@ -410,7 +440,8 @@ try {
   }
   const sources = Object.fromEntries([...catalog.historical, catalog].flatMap(family =>
     family.editions.map(({year, layout}) => [year, Object.assign({}, family.inputs, family.layouts[layout].inputs,
-      ...catalog.attachments.filter(a => a.editions.some(e => e.year === year)).map(a => a.inputs))])))
+      ...catalog.attachments.flatMap(a => a.editions.filter(e => e.year === year)
+        .map(e => ({...a.inputs, ...a.layouts[e.layout].inputs}))))])))
   const php = run('php', [join(root, 'check.php'), work, ...output], JSON.stringify({ requests, comparisons, demos, sources }))
   assert.deepEqual(JSON.parse(php), [digest, golden])
   console.log(`PASS: ${requests.length} vectors in TypeScript, PHP and Rust. XLSX round-trip, edits and snapshot passed.`)

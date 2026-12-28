@@ -760,19 +760,21 @@ cells only. Medicare uses the [CMS 2026 full coverage tables](https://www.cms.go
 ## Experimental Form 1040 inventory
 
 The source-only catalog under `experiments/form-1040/` uses the following IRS editions.
-For 2023–2025, each form supplies the printed monetary dependencies on pages 1–2, lines 1–38. The instructions
+For 2023–2026, each form supplies the printed monetary dependencies on pages 1–2, lines 1–38. The instructions
 on page 23 describe whole-dollar reporting and rounding after aggregation of a line's items.
 For settlement, the line 38 instructions describe reducing the amount available for refund or
 carryforward and adding any uncovered penalty to the amount owed. See [2023 pp. 62–63](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=62),
 [2024 p. 61](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=61) and
 [2025 p. 65](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=65).
+The 2026 instructions were not final on December 28, 2026, so the 2026 edition follows the final form and
+keeps the 2025 treatment of rounding, the penalty and signs. Check those points when the instructions are published.
 
 | Year | Form and instructions | Verified mapping |
 | --- | --- | --- |
 | 2023 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2023.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=23) | AGI on 11, deductions on 12 and 13, line 30 reserved |
 | 2024 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2024.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=23) | Same printed amount dependencies as 2023 in this range |
 | 2025 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23) | AGI on 11a and 11b, deductions on 12e, 13a and 13b, earned income credit on 27a, refundable adoption credit on 30 |
-| 2026 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2026.pdf) | Unsupported edition test only. Page 2 adds 12f and exchanges the 2025 meanings of 13a and 13b. |
+| 2026 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2026.pdf) | Adds 12f and exchanges the 2025 meanings of 13a and 13b. Total tax on 24a, with the Form 1062 installment on 24b and their sum on 24c. Refundable credits on 32a, less Schedule 3-A on 32b, on 32c. Lines 34 and 37 use 24c. |
 
 ### Earlier Form 1040 editions
 
@@ -808,11 +810,12 @@ and are supplied directly. In both years the arithmetic resumes at tax after cre
 ### Schedule 1 transfers
 
 The [2023 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2023.pdf),
-[2024 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2024.pdf) and
-[2025 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf) supply the
+[2024 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2024.pdf),
+[2025 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf) and
+[2026 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2026.pdf) supply the
 numbered input lines, printed signs and dependencies for `experiments/form-1040/schedule-1.json`.
 Page 1 totals the 8-series on line 9 and transfers line 10 to Form 1040 line 8.
-The 2024 and 2025 editions add digital asset income on 8v. Parentheses on 8a, 8d
+Editions from 2024 add digital asset income on 8v. Parentheses on 8a, 8d
 and 8s indicate reductions. Page 2 reserves 22, totals the 24-series on 25 and
 transfers line 26 to Form 1040 line 10. The example uses completed line amounts.
 It does not calculate eligibility or derive them from supporting documents.
@@ -833,6 +836,14 @@ on 12, 20, 29 and 34, and the amounts on 35 and 36a–b. Revisit these inputs
 after changing income or eligibility. Changes to AGI update the differences
 but do not recompute the caps, phaseouts or eligible shares.
 
+The [2026 Schedule 1-A](https://www.irs.gov/pub/irs-prior/f1040s1a--2026.pdf) lists each employer
+and business. Line 5 adds 4a–4e in column (v), 7 adds 6a–6e in column (xiii), 17 adds 16a–16e in
+column (iii) and 19 adds 18a–18e in column (iv). Lines 8 and 20 combine them. Line 29 adds 28a and 28b
+in column (iii). The other columns, including employer numbers and occupation codes, are outside
+the catalog. Lines 10, 22, 31 and 37 repeat line 3. Lines 12, 24, 33 and 39 show signed differences from
+the thresholds. The counts on 13, 25 and 34 are omitted. Line 43 adds the senior shares on 42a and 42b.
+Line 44 adds 15, 27, 36 and 43 and transfers to Form 1040 line 13a.
+
 ### Schedule 2 transfers
 
 The [2023 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2023.pdf),
@@ -849,6 +860,13 @@ negative Form 8978 adjustment on 17z. See the Form 1040 instructions for
 [2024 p. 100](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=100)
 and [2025 p. 114](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=114).
 
+The [2026 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2026.pdf) keeps Part I and regroups Part II.
+Line 14 adds 13a–13z and line 15 adds 4–11 and 14. The section 965 installment on 12 stays outside the total.
+Line 16c adds 16a and 16b, 17d adds 17a–17c, 19c adds 19a and 19b, and 20 adds 16c, 17d, 18 and 19c.
+Line 21 adds 15 and 20 and still transfers to Form 1040 line 23. Form 5329 amounts move from 8 to 5
+and 18, and Form 8959 amounts from 11 to 11 and 17b. The amounts formerly on 17a–17z move to 13a–13z,
+17c, 19a and 19b.
+
 ### Schedule 3 transfers
 
 The [2023 Schedule 3](https://www.irs.gov/pub/irs-prior/f1040s3--2023.pdf) uses two
@@ -864,6 +882,10 @@ free-text descriptions are outside the catalog. See the Form 1040 instructions
 for [2023 pp. 103–104](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=103),
 [2024 pp. 102–103](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=102) and
 [2025 pp. 116–117](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=116).
+
+The [2026 Schedule 3](https://www.irs.gov/pub/irs-prior/f1040s3--2026.pdf) reserves 5b and adds the Form 1062
+liability on 13e to line 14. Its first installment is on Form 1040 line 24b. Schedule 3-A and the December 2026
+revision of Form 1062 were drafts on December 28, 2026. The catalog takes their amounts as supplied inputs.
 
 ### Experimental PDF layout measurements
 

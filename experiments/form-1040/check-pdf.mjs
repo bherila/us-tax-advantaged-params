@@ -79,8 +79,8 @@ try {
   }
   const blank = review(extract(join(dir, 'templates.pdf')))
   assert.equal(blank.ignored, 0)
-  assert.equal(blank.pages, 24)
-  assert.deepEqual(blank.returns.map(r => [r.year, r.rows.length]), [[2023, 180], [2024, 189], [2025, 236]])
+  assert.equal(blank.pages, 34)
+  assert.deepEqual(blank.returns.map(r => [r.year, r.rows.length]), [[2023, 180], [2024, 189], [2025, 236], [2026, 265]])
   for (const packet of blank.returns) {
     assert.ok(packet.rows.every(r => r.observations.length === 1 && r.observations[0].dollars === 'blank'))
     assert.ok(packet.rows.every(r => r.status === 'review'))
@@ -107,7 +107,7 @@ try {
   assert.equal(row(old, '8a').status, 'review')
   assert.equal(row(old, '22').calculated, 'unknown')
   assert.equal(row(old, '37').calculated, 'unknown')
-  console.log('PDF checks passed for mixed packets, repeated copies and 2010–2025 federal forms.')
+  console.log('PDF checks passed for mixed packets, repeated copies and 2010–2026 federal forms.')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

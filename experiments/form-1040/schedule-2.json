@@ -3,7 +3,8 @@
   "editions": [
     {"year": 2023, "revision": "2023", "layout": "original", "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2023.pdf"},
     {"year": 2024, "revision": "2024", "layout": "expanded", "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf"},
-    {"year": 2025, "revision": "2025", "layout": "without_homebuyer", "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf"}
+    {"year": 2025, "revision": "2025", "layout": "without_homebuyer", "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf"},
+    {"year": 2026, "revision": "2026", "layout": "income_and_employment", "source": "https://www.irs.gov/pub/irs-prior/f1040s2--2026.pdf"}
   ],
   "transfers": [
     {"from": "3", "to": "17"},
@@ -21,10 +22,14 @@
     "self_employment_tax": "Schedule SE tax",
     "tips_payroll_tax": "Form 4137 tax on unreported tips",
     "wages_payroll_tax": "Form 8919 tax on wages",
-    "tax_favored_account_tax": "Additional tax on IRAs and other accounts",
+    "tax_favored_account_tax": "Additional tax on IRAs and other accounts (2023–2025)",
+    "tax_favored_distribution_tax": "Form 5329 tax other than excess contributions or accumulations (2026)",
+    "excess_contribution_tax": "Form 5329 tax on excess contributions or accumulations (2026)",
     "household_employment_tax": "Schedule H tax",
     "homebuyer_repayment": "First-time homebuyer credit repayment",
-    "additional_medicare_tax": "Form 8959 tax",
+    "additional_medicare_tax": "Form 8959 tax (2023–2025)",
+    "self_employment_medicare_tax": "Form 8959 tax on self-employment income (2026)",
+    "wage_medicare_tax": "Form 8959 tax on wages and RRTA compensation (2026)",
     "net_investment_tax": "Form 8960 tax",
     "uncollected_payroll_tax": "Form W-2 box 12 uncollected taxes",
     "timeshare_interest": "Interest on installment tax for lots or timeshares",
@@ -47,16 +52,17 @@
     "nonresident_tax": "Nonresident period tax from Form 1040-NR",
     "fund_distribution_interest": "Form 8621 line 16f",
     "fund_line_24_interest": "Form 8621 line 24",
-    "remaining_taxes": "Signed line 17z including Form 8978 adjustments",
+    "remaining_taxes": "Any other taxes, signed to include Form 8978 adjustments",
     "epe_recapture_part_two": "Form 4255 line 1d net EPE recapture",
-    "section_965_installment": "Form 965-A installment outside line 21"
+    "section_965_installment": "Form 965-A installment outside the total"
   },
   "nonnegative": [
     "alternative_minimum_tax", "advance_premium_repayment", "new_vehicle_repayment",
     "used_vehicle_repayment", "epe_recapture_part_one", "excessive_payment", "excessive_payment_surcharge",
     "other_tax_additions", "self_employment_tax", "tips_payroll_tax", "wages_payroll_tax",
-    "tax_favored_account_tax", "household_employment_tax", "homebuyer_repayment",
-    "additional_medicare_tax", "net_investment_tax", "uncollected_payroll_tax", "timeshare_interest",
+    "tax_favored_account_tax", "tax_favored_distribution_tax", "excess_contribution_tax",
+    "household_employment_tax", "homebuyer_repayment", "additional_medicare_tax",
+    "self_employment_medicare_tax", "wage_medicare_tax", "net_investment_tax", "uncollected_payroll_tax", "timeshare_interest",
     "deferred_installment_interest", "housing_credit_recapture", "other_credit_recapture",
     "mortgage_subsidy_recapture", "hsa_distribution_tax", "hsa_eligibility_tax", "archer_msa_tax",
     "medicare_msa_tax", "charity_recapture", "section_409a_tax", "section_457a_tax", "excess_benefits_tax",
@@ -65,11 +71,7 @@
     "section_965_installment"
   ],
   "rules": {
-    "extra_payroll_tax": ["sum", "tips_payroll_tax", "wages_payroll_tax"],
-    "total_line_17_taxes": ["sum", "other_credit_recapture", "mortgage_subsidy_recapture", "hsa_distribution_tax",
-      "hsa_eligibility_tax", "archer_msa_tax", "medicare_msa_tax", "charity_recapture", "section_409a_tax",
-      "section_457a_tax", "excess_benefits_tax", "parachute_tax", "trust_distribution_tax", "insider_stock_tax",
-      "lookback_interest", "nonresident_tax", "fund_distribution_interest", "fund_line_24_interest", "remaining_taxes"]
+    "extra_payroll_tax": ["sum", "tips_payroll_tax", "wages_payroll_tax"]
   },
   "sections": {
     "additions": {
@@ -93,7 +95,12 @@
       ]
     },
     "other": {
-      "rules": {},
+      "rules": {
+        "total_line_17_taxes": ["sum", "other_credit_recapture", "mortgage_subsidy_recapture", "hsa_distribution_tax",
+          "hsa_eligibility_tax", "archer_msa_tax", "medicare_msa_tax", "charity_recapture", "section_409a_tax",
+          "section_457a_tax", "excess_benefits_tax", "parachute_tax", "trust_distribution_tax", "insider_stock_tax",
+          "lookback_interest", "nonresident_tax", "fund_distribution_interest", "fund_line_24_interest", "remaining_taxes"]
+      },
       "lines": [
         ["11", "additional_medicare_tax"], ["12", "net_investment_tax"], ["13", "uncollected_payroll_tax"],
         ["14", "timeshare_interest"], ["15", "deferred_installment_interest"], ["16", "housing_credit_recapture"],
@@ -144,6 +151,37 @@
           "epe_recapture_part_two"]
       },
       "lines": ["additions", "employment", "other", ["19", "epe_recapture_part_two"], "end"]
+    },
+    "income_and_employment": {
+      "rules": {
+        "total_line_13_taxes": ["sum", "other_credit_recapture", "mortgage_subsidy_recapture", "hsa_distribution_tax",
+          "hsa_eligibility_tax", "archer_msa_tax", "medicare_msa_tax", "charity_recapture", "section_409a_tax",
+          "section_457a_tax", "excess_benefits_tax", "parachute_tax", "trust_distribution_tax", "insider_stock_tax",
+          "lookback_interest", "nonresident_tax", "remaining_taxes"],
+        "additional_income_taxes": ["sum", "self_employment_tax", "tax_favored_distribution_tax", "net_investment_tax",
+          "timeshare_interest", "deferred_installment_interest", "housing_credit_recapture", "epe_recapture_part_two",
+          "self_employment_medicare_tax", "total_line_13_taxes"],
+        "other_employment_taxes": ["sum", "household_employment_tax", "wage_medicare_tax", "uncollected_payroll_tax"],
+        "fund_interest": ["sum", "fund_distribution_interest", "fund_line_24_interest"],
+        "employment_and_remaining_taxes": ["sum", "extra_payroll_tax", "other_employment_taxes", "excess_contribution_tax", "fund_interest"],
+        "other_taxes": ["sum", "additional_income_taxes", "employment_and_remaining_taxes"]
+      },
+      "lines": [
+        "additions", ["4", "self_employment_tax"], ["5", "tax_favored_distribution_tax"], ["6", "net_investment_tax"],
+        ["7", "timeshare_interest"], ["8", "deferred_installment_interest"], ["9", "housing_credit_recapture"],
+        ["10", "epe_recapture_part_two"], ["11", "self_employment_medicare_tax"], ["12", "section_965_installment"],
+        ["13a", "other_credit_recapture"], ["13b", "mortgage_subsidy_recapture"], ["13c", "hsa_distribution_tax"],
+        ["13d", "hsa_eligibility_tax"], ["13e", "archer_msa_tax"], ["13f", "medicare_msa_tax"],
+        ["13g", "charity_recapture"], ["13h", "section_409a_tax"], ["13i", "section_457a_tax"],
+        ["13j", "excess_benefits_tax"], ["13k", "parachute_tax"], ["13l", "trust_distribution_tax"],
+        ["13m", "insider_stock_tax"], ["13n", "lookback_interest"], ["13o", "nonresident_tax"],
+        ["13z", "remaining_taxes"], ["14", "total_line_13_taxes"], ["15", "additional_income_taxes"],
+        ["16a", "tips_payroll_tax"], ["16b", "wages_payroll_tax"], ["16c", "extra_payroll_tax"],
+        ["17a", "household_employment_tax"], ["17b", "wage_medicare_tax"], ["17c", "uncollected_payroll_tax"],
+        ["17d", "other_employment_taxes"], ["18", "excess_contribution_tax"],
+        ["19a", "fund_distribution_interest"], ["19b", "fund_line_24_interest"], ["19c", "fund_interest"],
+        ["20", "employment_and_remaining_taxes"], ["21", "other_taxes"]
+      ]
     }
   }
 }

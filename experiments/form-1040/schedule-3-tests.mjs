@@ -1,4 +1,4 @@
-// Transcribed from Schedule 3 (2023 pages 1–2, 2024 and 2025 page 1).
+// Transcribed from Schedule 3 (2023 pages 1–2, 2024–2026 page 1).
 // The elective payment comes from a different Form 3800 column starting in 2024.
 const common = `1 foreign_tax_credit, 2 dependent_care_credit, 3 education_credits, 4 savers_credit,
   5a residential_clean_energy, 5b home_improvement_credit, 6a general_business_credit,
@@ -14,6 +14,8 @@ export const inventory = {
   2023: `${common}, 13c elective_payment, ${end}`,
   2024: net,
   2025: net,
+  // 2026 reserves 5b and adds 13e.
+  2026: net.replace(' 5b home_improvement_credit,', '').replace('13z ', '13e section_1062_liability, 13z '),
 }
 export const totals = ['7', '8', '14', '15']
 
@@ -109,5 +111,30 @@ export const cases = [
     inputs: { tax: 10000, additional_deductions: 0 },
     schedule: { 7: 13, 8: 19, 14: 5, 15: 9 },
     expect: { 16: 100, 18: 100, 20: 19, 21: 19, 22: 81, 24: 81, 31: 9, 32: 9, 33: 9, 37: 72 },
+  },
+  {
+    year: 2026,
+    description: 'Line 8 adds 2 of foreign tax credit, 3 on 5a and 1 on 6b for 6. Line 14 adds 1 on 13c and 8 on 13e for 9, and line 15 adds 4 on 10 for 13. ' +
+      'Tax of 20 less 6 leaves 14 on 24a. The first installment of 2 on 24b makes 16, and 13 of payments leave 3 due.',
+    inputs: { additional_deductions: 0, tax: 2000, section_1062_installment: 200, foreign_tax_credit: 200,
+      residential_clean_energy: 300, prior_minimum_tax_credit: 100, extension_payment: 400,
+      net_elective_payment: 100, section_1062_liability: 800 },
+    schedule: { 1: 2, '5a': 3, '6b': 1, 7: 1, 8: 6, 10: 4, '13c': 1, '13e': 8, 14: 9, 15: 13 },
+    expect: { 16: 20, 18: 20, 20: 6, 21: 6, 22: 14, '24a': 14, '24b': 2, '24c': 16, 31: 13, '32a': 13, '32c': 13, 33: 13, 37: 3 },
+  },
+  {
+    year: 2026,
+    each: 100,
+    description: 'One dollar on every line. Line 7 adds the 13 lines from 6a through 6z, leaving out reserved 6e. ' +
+      'Line 8 adds 1 through 4, 5a and 7, so 5+13 = 18. Line 14 adds the 6 lines from 13a through 13z, and line 15 adds ' +
+      '9 through 12 for 10. Tax of 100 less 18 and 10 leaves 72 due.',
+    inputs: { tax: 10000, additional_deductions: 0 },
+    schedule: { 7: 13, 8: 18, 14: 6, 15: 10 },
+    expect: { 16: 100, 18: 100, 20: 18, 21: 18, 22: 82, '24a': 82, '24c': 82, 31: 10, '32a': 10, '32c': 10, 33: 10, 37: 72 },
+  },
+  {
+    year: 2026,
+    description: 'Line 5b is reserved in 2026.',
+    inputs: { additional_deductions: 0, home_improvement_credit: 100 }, expectError: 'unexpected_input',
   },
 ]

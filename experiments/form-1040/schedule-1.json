@@ -3,7 +3,8 @@
   "editions": [
     {"year": 2023, "revision": "2023", "layout": "original", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2023.pdf"},
     {"year": 2024, "revision": "2024", "layout": "digital", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2024.pdf"},
-    {"year": 2025, "revision": "2025", "layout": "digital", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf"}
+    {"year": 2025, "revision": "2025", "layout": "digital", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf"},
+    {"year": 2026, "revision": "2026", "layout": "digital", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2026.pdf"}
   ],
   "transfers": [
     {"from": "10", "to": "8"},
@@ -43,7 +44,7 @@
     "educator_expenses": "Eligible teaching expenses",
     "employee_expenses": "Form 2106 expenses",
     "hsa_deduction": "Form 8889 deduction",
-    "moving_expenses": "Form 3903 military moving expenses",
+    "moving_expenses": "Form 3903 moving expenses",
     "se_tax_deduction": "Deductible self-employment tax from Schedule SE",
     "self_employed_retirement": "Self-employed plan deduction",
     "self_employed_health": "Self-employed health coverage deduction",
