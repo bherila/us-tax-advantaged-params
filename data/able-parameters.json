@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "package": "us-tax-advantaged-params",
-  "generatedThroughTaxYear": 2026,
+  "generatedThroughTaxYear": 2027,
   "supportedTaxYears": {
     "minimum": 2015,
-    "maximum": 2026
+    "maximum": 2027
   },
   "moneyUnit": "USD",
   "historicalCoveragePolicy": {
     "description": "The table starts at 2015 because Pub. L. 113-295 div. B section 102(f)(1) applies IRC 529A to taxable years beginning after December 31, 2014. A year below the minimum is unavailable by absence. No future year is extrapolated.",
-    "decouplingFrom2503b": "Through 2025 the IRC 529A(b)(2)(B)(i) limit is the IRC 2503(b) gift exclusion for the calendar year. Pub. L. 119-21 section 70115(a)(1) adjusts it for taxable years beginning after 2025 by substituting 1996 for 1997 in the IRC 2503(b)(2)(B) base, so the two separate: Rev. Proc. 2025-32 states $20,000 for ABLE in section 4.34 against a $19,000 gift exclusion in section 4.42(1). equalsSection2503bExclusion records which rule a year follows; deriving the ABLE limit from the gift exclusion is wrong from 2026.",
+    "decouplingFrom2503b": "Through 2025 the IRC 529A(b)(2)(B)(i) limit is the IRC 2503(b) gift exclusion for the calendar year. Pub. L. 119-21 section 70115(a)(1) adjusts it for taxable years beginning after 2025 by substituting 1996 for 1997 in the IRC 2503(b)(2)(B) base, so the two are indexed separately: Rev. Proc. 2025-32 states $20,000 for ABLE in section 4.34 against a $19,000 gift exclusion in section 4.42(1). For 2027 Rev. Proc. 2026-35 states $20,000 for each, in sections 3.36 and 3.46(1), because each amount rounds down to $1,000. equalsSection2503bExclusion compares the two amounts for the year; it does not say which rule the year follows, and deriving the ABLE limit from the gift exclusion is unsound from 2026 even in a year when they coincide.",
     "ableToWorkNotComputed": "IRC 529A(b)(2)(B)(ii) lets an employed designated beneficiary with no employer-plan contribution add the lesser of compensation and the prior year's one-person poverty line. The flag records only whether the provision applies; the amount depends on the beneficiary's compensation and the poverty guideline, neither of which this table carries.",
     "disabilityOnsetAge": "IRC 529A(e)(1)(A) requires blindness or disability to have occurred before the stated age: 26 as enacted, 46 for taxable years beginning after December 31, 2025 under Pub. L. 117-328 div. T section 124."
   },
@@ -108,6 +108,12 @@
       "id": "irs-rev-proc-2025-32",
       "title": "Rev. Proc. 2025-32, 2026 inflation adjusted items",
       "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "authority": "IRS"
+    },
+    {
+      "id": "irs-rev-proc-2026-35",
+      "title": "Rev. Proc. 2026-35, 2027 inflation adjusted items",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
       "authority": "IRS"
     }
   ],
@@ -240,6 +246,17 @@
         "annualContributionLimit": 20000,
         "section2503bExclusion": 19000,
         "equalsSection2503bExclusion": false,
+        "ableToWorkContributionAvailable": true,
+        "disabilityOnsetAgeLimit": 46
+      }
+    },
+    "2027": {
+      "year": 2027,
+      "ableAccount": {
+        "state": "statutory_dollar_limit",
+        "annualContributionLimit": 20000,
+        "section2503bExclusion": 20000,
+        "equalsSection2503bExclusion": true,
         "ableToWorkContributionAvailable": true,
         "disabilityOnsetAgeLimit": 46
       }

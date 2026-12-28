@@ -39,7 +39,8 @@
     "rp-22-38": "Rev. Proc. 2022-38, inflation adjusted items",
     "rp-23-34": "Rev. Proc. 2023-34, inflation adjusted items",
     "rp-24-40": "Rev. Proc. 2024-40, inflation adjusted items",
-    "rp-25-32": "Rev. Proc. 2025-32, inflation adjusted items"
+    "rp-25-32": "Rev. Proc. 2025-32, inflation adjusted items",
+    "rp-26-35": "Rev. Proc. 2026-35, inflation adjusted items"
   },
   "planYears": {
     "1999": {
@@ -345,6 +346,16 @@
       "transitMonthly_132f2A": 340,
       "parkingMonthly_132f2B": 340,
       "amounts_source": "rp-25-32, Qualified Transportation Fringe item for 2026",
+      "bicycle_source": "pl-119-21 section 70112(a) strikes IRC 132(f)(1)(D), (2)(C), (5)(F) and (8) for taxable years beginning after December 31, 2025: the benefit is repealed, not suspended"
+    },
+    "2027": {
+      "source": "rp-26-35",
+      "transitState": "statutory_dollar_limit",
+      "parkingState": "statutory_dollar_limit",
+      "bicycleState": "unavailable",
+      "transitMonthly_132f2A": 350,
+      "parkingMonthly_132f2B": 350,
+      "amounts_source": "rp-26-35, Qualified Transportation Fringe item for 2027",
       "bicycle_source": "pl-119-21 section 70112(a) strikes IRC 132(f)(1)(D), (2)(C), (5)(F) and (8) for taxable years beginning after December 31, 2025: the benefit is repealed, not suspended"
     }
   }

@@ -41,7 +41,7 @@ USTaxAdvantagedParams.supportedHsaTaxYears();
 // { minimum: 2004, maximum: 2027 }
 ```
 
-Flexible spending arrangements have their own range, **1982 through 2026**. It starts at
+Flexible spending arrangements have their own range, **1982 through 2027**. It starts at
 1982 because Pub. L. 97-34 §124 added §129 for taxable years beginning after December 31,
 1981. Each program carries a state for each year. Dependent care has no statutory dollar
 limit until 1987, when the Tax Reform Act of 1986 §1163 added the §129(a)(2)(A)
@@ -51,12 +51,12 @@ limit returns the `available_without_statutory_dollar_limit` state with a null a
 
 ```ts
 USTaxAdvantagedParams.supportedFsaTaxYears();
-// { minimum: 1982, maximum: 2026 }
+// { minimum: 1982, maximum: 2027 }
 USTaxAdvantagedParams.fsaParametersForYear(2012)?.healthFsa;
 // { state: "available_without_statutory_dollar_limit", salaryReductionLimit: null, carryoverLimit: null }
 ```
 
-Education parameters have their own range, **1996 through 2026**. It starts at 1996 because
+Education parameters have their own range, **1996 through 2027**. It starts at 1996 because
 §529 applies to taxable years ending after August 20, 1996. A year lookup cannot say whether a
 1996 taxable year ended after that date, so §529 is `indeterminate` for 1996 and applies from
 1997. §530 Coverdell accounts are `unavailable` for 1996 and 1997, and §127 educational
@@ -66,44 +66,44 @@ These figures are reported, not applied; see
 
 ```ts
 USTaxAdvantagedParams.supportedEducationTaxYears();
-// { minimum: 1996, maximum: 2026 }
+// { minimum: 1996, maximum: 2027 }
 ```
 
-ABLE accounts have their own range, **2015 through 2026**, because the ABLE Act of 2014
+ABLE accounts have their own range, **2015 through 2027**, because the ABLE Act of 2014
 applies §529A to taxable years beginning after December 31, 2014. See
 [ABLE account parameters](#able-account-parameters).
 
 ```ts
 USTaxAdvantagedParams.supportedAbleTaxYears();
-// { minimum: 2015, maximum: 2026 }
+// { minimum: 2015, maximum: 2027 }
 ```
 
-Adoption parameters have their own range, **1997 through 2026**, because the Small Business Job
+Adoption parameters have their own range, **1997 through 2027**, because the Small Business Job
 Protection Act of 1996 added the §23 credit and the §137 exclusion for taxable years beginning
 after December 31, 1996. See [Adoption parameters](#adoption-parameters).
 
 ```ts
 USTaxAdvantagedParams.supportedAdoptionTaxYears();
-// { minimum: 1997, maximum: 2026 }
+// { minimum: 1997, maximum: 2027 }
 ```
 
-HRA parameters have their own range, **2017 through 2026**, because the 21st Century Cures Act
+HRA parameters have their own range, **2017 through 2027**, because the 21st Century Cures Act
 added the §9831(d) qualified small employer HRA for years beginning after December 31, 2016.
 See [HRA parameters](#hra-parameters).
 
 ```ts
 USTaxAdvantagedParams.supportedHraTaxYears();
-// { minimum: 2017, maximum: 2026 }
+// { minimum: 2017, maximum: 2027 }
 ```
 
-Commuter parameters have their own range, **1999 through 2026**. It starts at the first year of
+Commuter parameters have their own range, **1999 through 2027**. It starts at the first year of
 the §132(f)(2) amounts set by the Transportation Equity Act for the 21st Century. §132(f) itself
 is older, so in this table alone a year before 1999 is not encoded, rather than unavailable. See
 [Commuter parameters](#commuter-parameters).
 
 ```ts
 USTaxAdvantagedParams.supportedCommuterTaxYears();
-// { minimum: 1999, maximum: 2026 }
+// { minimum: 1999, maximum: 2027 }
 ```
 
 ## Installation
@@ -1883,7 +1883,7 @@ See [DESIGN.md](DESIGN.md), [SOURCES.md](SOURCES.md), and [CONTRIBUTING.md](CONT
 | Program | Field | Amounts |
 |---|---|---|
 | §530 Coverdell education savings account | `coverdellEducationSavingsAccount` | `unavailable` for 1996–1997. The §530(b)(1)(A)(iii) limit is $500 for 1998–2001 and $2,000 from 2002. The §530(c)(1) phase-out runs from $95,000 to $110,000, and on a joint return from $150,000 to $160,000 before 2002 and from $190,000 to $220,000 after. |
-| §127 educational assistance program | `educationalAssistanceProgram` | $5,250 per calendar year under §127(a)(2). |
+| §127 educational assistance program | `educationalAssistanceProgram` | $5,250 per calendar year under §127(a)(2) through 2026, then indexed: $5,400 for 2027. |
 | §529 qualified tuition program | `qualifiedTuitionProgram` | No federal contribution limit. `indeterminate` for 1996 (see below). Three distribution caps: the §529(e)(3) limit on elementary and secondary expenses ($10,000 for 2018–2025, $20,000 from 2026), the §529(c)(9)(B) lifetime loan-repayment limit ($10,000 from 2019), and the §529(c)(3)(E) lifetime Roth IRA rollover limit ($35,000 from 2024). |
 
 The §529 `annualContributionLimit` is `null` in every year because no federal limit exists, not because a figure is missing. §529(b)(6) requires a program to have safeguards against contributions beyond what the beneficiary's education needs, and each state program sets that ceiling. The three §529 caps are `null` before the provisions that created them took effect.
@@ -1899,7 +1899,7 @@ The §529 `annualContributionLimit` is `null` in every year because no federal l
 
 **§529 is `indeterminate` for 1996.** Pub. L. 104-188 §1806(c)(1) applies §529 to taxable years *ending* after August 20, 1996. A 1996 taxable year can end on either side of that date, for example a short year, and a year lookup cannot say which. Every taxable year from 1997 ends after it.
 
-§127 is not carried back before 1996, because it lapsed and was retroactively reinstated several times before then; from 1996 it applies without a gap. It also stops being a flat amount after 2026: Pub. L. 119-21 §70412(b) indexes the $5,250 for taxable years beginning after 2026, so a 2027 row will carry the published figure, and the data validator rejects a copied $5,250.
+§127 is not carried back before 1996, because it lapsed and was retroactively reinstated several times before then; from 1996 it applies without a gap. It also stops being a flat amount after 2026: Pub. L. 119-21 §70412(b) indexes the $5,250 for taxable years beginning after 2026. The 2027 row carries the $5,400 that Rev. Proc. 2026-35 §3.17 publishes, and the data validator rejects a copied $5,250 in any later row.
 
 The effective date behind each change is in [SOURCES.md](SOURCES.md) and `evidence/education-limits/`.
 
@@ -1907,8 +1907,8 @@ The effective date behind each change is in [SOURCES.md](SOURCES.md) and `eviden
 
 `ableParametersForYear(taxYear)` returns the §529A figures for a year. No calculation applies them, and no account type exists for them.
 
-- `annualContributionLimit` is the §529A(b)(2)(B)(i) limit on contributions from all contributors for the taxable year: $14,000 for 2015, $19,000 for 2025 and $20,000 for 2026.
-- `section2503bExclusion` is the §2503(b) gift exclusion for the calendar year, and `equalsSection2503bExclusion` records whether the ABLE limit equals it. **Through 2025 it always does; from 2026 it need not.** Pub. L. 119-21 §70115(a)(1) indexes the ABLE limit from a 1996 base instead of the gift exclusion's 1997 base, so Rev. Proc. 2025-32 states $20,000 for ABLE against a $19,000 exclusion. Deriving the ABLE limit from the gift exclusion is right through 2025 and wrong for 2026, which is why both figures are carried. Each amount rounds down to $1,000, so the two can still coincide in a later year; the flag is recorded per year, not assumed.
+- `annualContributionLimit` is the §529A(b)(2)(B)(i) limit on contributions from all contributors for the taxable year: $14,000 for 2015, $19,000 for 2025, and $20,000 for 2026 and 2027.
+- `section2503bExclusion` is the §2503(b) gift exclusion for the calendar year, and `equalsSection2503bExclusion` records whether the ABLE limit equals it. **Through 2025 it always does; from 2026 it need not.** Pub. L. 119-21 §70115(a)(1) indexes the ABLE limit from a 1996 base instead of the gift exclusion's 1997 base, so Rev. Proc. 2025-32 states $20,000 for ABLE against a $19,000 exclusion. Deriving the ABLE limit from the gift exclusion is right through 2025 and wrong for 2026, which is why both figures are carried. Each amount rounds down to $1,000, so the two can still coincide: Rev. Proc. 2026-35 states $20,000 for each in 2027, and the flag is `true` again. It compares the two amounts for the year and does not say that one is derived from the other.
 - `ableToWorkContributionAvailable` is whether §529A(b)(2)(B)(ii) lets an employed beneficiary with no employer-plan contribution add up to the lesser of their compensation and the prior year's one-person poverty line. Pub. L. 115-97 §11024 added it for taxable years beginning after December 22, 2017, and Pub. L. 119-21 §70115(a)(2) removed its 2026 end date. The additional amount itself is not encoded, because it depends on the beneficiary's compensation and the poverty guideline.
 - `disabilityOnsetAgeLimit` is the age before which §529A(e)(1)(A) requires blindness or disability to have occurred: 26, or 46 for taxable years beginning after December 31, 2025 under SECURE 2.0 (Pub. L. 117-328 div. T) §124.
 
@@ -1925,7 +1925,7 @@ Both provisions carry a `dollarLimit` per adoption, a `specialNeedsDollarLimit`,
 | 2003–2009 | indexed, $10,160 → $12,150 | indexed | flat special-needs amount equals the limit |
 | 2010–2011 | $13,170, $13,360 | indexed | §36C and fully refundable under the Affordable Care Act §10909 |
 | 2012–2024 | indexed, $12,650 → $16,810 | indexed | nonrefundable §23 again, after Pub. L. 111-312 §101(b) |
-| 2025–2026 | $17,280, $17,670 | $259,190, $265,080 | up to $5,000, then $5,120, refundable under §23(a)(4) |
+| 2025–2027 | $17,280, $17,670, $18,250 | $259,190, $265,080, $273,680 | up to $5,000, then $5,120 and $5,280, refundable under §23(a)(4) |
 
 The $40,000 phase-out width has never been indexed, and the data validator enforces it for every year.
 
@@ -1937,13 +1937,13 @@ The $40,000 phase-out width has never been indexed, and the data validator enfor
 
 | Arrangement | Field | Figures |
 |---|---|---|
-| §9831(d) qualified small employer HRA | `qualifiedSmallEmployerHra` | `selfOnlyLimit` and `familyLimit`: $4,950 and **$10,050** for 2017, rising to $6,450 and $13,100 for 2026. |
-| 26 CFR 54.9831-1(c)(3)(viii) excepted benefit HRA | `exceptedBenefitHra` | `unavailable` before 2020 plan years; `annualLimit` of $1,800 for 2020–2022, then $1,950, $2,100, $2,150 and $2,200 for 2026. |
+| §9831(d) qualified small employer HRA | `qualifiedSmallEmployerHra` | `selfOnlyLimit` and `familyLimit`: $4,950 and **$10,050** for 2017, rising to $6,700 and $13,550 for 2027. |
+| 26 CFR 54.9831-1(c)(3)(viii) excepted benefit HRA | `exceptedBenefitHra` | `unavailable` before 2020 plan years; `annualLimit` of $1,800 for 2020–2022, then $1,950, $2,100, $2,150, $2,200 and $2,250 for 2027. |
 | 26 CFR 54.9802-4 individual coverage HRA | `individualCoverageHra` | `unavailable` before 2020 plan years; then available with no dollar limit, so `annualLimit` is `null`. |
 
 **2017's family limit is $10,050, not $10,000.** The statute indexes both limits for years after 2016, and Notice 2017-67 says that raised the family figure for 2017 while leaving $4,950 unchanged. Rev. Proc. 2017-58 recites only the unindexed statutory amounts.
 
-The 2027 excepted benefit HRA limit of $2,250 is published (Rev. Proc. 2026-24), but the table ends at 2026 until the 2027 QSEHRA figures are published, rather than carrying a row with a missing amount.
+The two amounts come from different documents. The spring HSA procedure states the excepted benefit HRA limit (Rev. Proc. 2026-24 for 2027), and the autumn inflation-adjustment procedure states the QSEHRA limits (Rev. Proc. 2026-35). A year is added once both are published, rather than carrying a row with a missing amount.
 
 ## Commuter parameters
 
@@ -1963,7 +1963,7 @@ From 2010 the transit limit equals the parking limit in every year, and the data
 
 `bicycleCommuting` is $20 per qualified bicycle commuting month for 2009–2017 under §132(f)(1)(D), and it was never indexed. It is `unavailable` before 2009, for 2018–2025, when Pub. L. 115-97 §11047 suspended it, and from 2026, when Pub. L. 119-21 §70112(a) repealed it.
 
-Pub. L. 119-21 §70112(b) also moves the §132(f)(6) indexing base year from 1998 to 1997 for taxable years beginning after 2025. A 2027 figure therefore cannot be projected from the earlier indexing.
+Pub. L. 119-21 §70112(b) also moves the §132(f)(6) indexing base year from 1998 to 1997 for taxable years beginning after 2025. A later figure therefore cannot be projected from the earlier indexing; the $350 for 2027 is the amount Rev. Proc. 2026-35 §3.18 publishes.
 
 ## Deliberate exclusions
 

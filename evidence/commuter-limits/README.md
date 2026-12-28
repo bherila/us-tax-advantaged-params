@@ -20,7 +20,7 @@ npm run validate:evidence:commuter    # this corpus alone
 
 ## What is compared
 
-For every year 1999–2026:
+For every year 1999–2027:
 - the transit, parking and bicycle states;
 - the transit limit as printed;
 - the parking limit;
@@ -48,8 +48,8 @@ also transcribed and compared on its own.
 
 ## Sources
 
-Thirty-nine documents:
-- Rev. Procs. 99-42 through 2025-32;
+Forty documents:
+- Rev. Procs. 99-42 through 2026-35;
 - Pub. L. 105-178, 110-343, 111-5, 111-312, 112-240, 113-295, 114-113, 115-97 and 119-21;
 - Notice 2016-6;
 - the 2024 edition of 26 U.S.C. §132.

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "package": "us-tax-advantaged-params",
-  "generatedThroughTaxYear": 2026,
+  "generatedThroughTaxYear": 2027,
   "supportedTaxYears": {
     "minimum": 1999,
-    "maximum": 2026
+    "maximum": 2027
   },
   "moneyUnit": "USD",
   "historicalCoveragePolicy": {
@@ -248,6 +248,12 @@
       "id": "irs-rev-proc-2025-32",
       "title": "Rev. Proc. 2025-32",
       "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "authority": "IRS"
+    },
+    {
+      "id": "irs-rev-proc-2026-35",
+      "title": "Rev. Proc. 2026-35",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
       "authority": "IRS"
     }
   ],
@@ -707,6 +713,22 @@
       "parking": {
         "state": "statutory_dollar_limit",
         "monthlyLimit": 340
+      },
+      "bicycleCommuting": {
+        "state": "unavailable",
+        "monthlyAmount": null
+      }
+    },
+    "2027": {
+      "year": 2027,
+      "transitAndVanpool": {
+        "state": "statutory_dollar_limit",
+        "monthlyLimit": 350,
+        "monthlyLimitsByMonth": null
+      },
+      "parking": {
+        "state": "statutory_dollar_limit",
+        "monthlyLimit": 350
       },
       "bicycleCommuting": {
         "state": "unavailable",

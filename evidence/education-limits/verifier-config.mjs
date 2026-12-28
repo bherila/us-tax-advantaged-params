@@ -2,9 +2,11 @@
  * Declarative mapping from evidence/education-limits/primary-values.json onto
  * data/education-parameters.json, consumed by scripts/verify-evidence.mjs.
  *
- * Every figure here is statutory rather than inflation adjusted, so the
+ * Every figure here is statutory rather than inflation adjusted, except the
+ * IRC 127(a)(2) amount from 2027 (Pub. L. 119-21 sec. 70412(b)). So the
  * documents are the enacted laws and the Code with its amendment and
- * effective-date notes, not an annual Revenue Procedure. The comparison
+ * effective-date notes, plus the annual Revenue Procedure for that one amount
+ * from 2027. The comparison
  * engine, the UNCOVERED gap detection, the report format and the exit
  * convention are shared with the other corpora.
  *

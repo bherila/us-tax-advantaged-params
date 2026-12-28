@@ -21,7 +21,7 @@ npm run validate:evidence        # every corpus under evidence/
 npm run validate:evidence:fsa    # this corpus alone
 ```
 
-**116 comparisons over 1986–2026, 0 mismatches, 29 source documents
+**120 comparisons over 1986–2027, 0 mismatches, 30 source documents
 hash-verified.**
 
 ## What is compared
@@ -65,12 +65,12 @@ by reference to IRC 21(e)(3) and (4), so the considered-unmarried rule the
 engine applies to a married-separate return is IRC 21's text rather than
 IRC 129's. The same document contains the IRC 21(d)(2) deemed-earned-income
 schedule, which is deliberately **not** encoded: it is not static across
-1987-2026 and this package does not derive income. Its presence here attests
+1987-2027 and this package does not derive income. Its presence here attests
 the marital-status rule only.
 
 
 
-Twenty-eight documents, fixed by `SHA256SUMS.txt`, which
+Thirty documents, fixed by `SHA256SUMS.txt`, which
 `npm run validate:evidence` verifies on every run — a listed file that is
 missing or has changed fails, and so does a file in `sources/` that nothing
 attests to. The manual form must run from inside `sources/`, since the manifest

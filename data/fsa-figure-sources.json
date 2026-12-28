@@ -32,7 +32,9 @@
     "Rev. Proc. 2024-40 section 3.16 (Cafeteria Plans).",
     "Pub. L. 119-21, section 70404(a), striking \"$5,000 ($2,500\" from IRC 129(a)(2)(A) and inserting \"$7,500 ($3,750\"; section 70404(b) applies the amendment to taxable years beginning after December 31, 2025. A fixed-dollar substitution with no indexing mechanism, so no revenue procedure carries it. usc-26-129 is the 2024 edition of the Code and still prints $5,000/$2,500.",
     "Rev. Proc. section stated above, \"If the cafeteria plan permits the carryover of unused amounts, the maximum carryover amount is $680\" for taxable years beginning in 2026; the 20-percent rule itself is Notice 2020-33 (20 percent of $3400).",
-    "Rev. Proc. 2025-32 section 3.15 (Cafeteria Plans)."
+    "Rev. Proc. 2025-32 section 3.15 (Cafeteria Plans).",
+    "Rev. Proc. section stated above, \"If the cafeteria plan permits the carryover of unused amounts, the maximum carryover amount is $700\" for taxable years beginning in 2027; the 20-percent rule itself is Notice 2020-33 (20 percent of $3500).",
+    "Rev. Proc. 2026-35 section 3.16 (Cafeteria Plans)."
   ],
   "figureSets": [
     [
@@ -833,6 +835,32 @@
             "irs-rev-proc-2025-32"
           ],
           "note": 24
+        }
+      }
+    },
+    "2027": {
+      "sources": [
+        "pl-119-21"
+      ],
+      "figures": 1,
+      "exceptions": {
+        "dependentCare.exclusionLimit": {
+          "note": 22
+        },
+        "dependentCare.marriedFilingSeparatelyExclusionLimit": {
+          "note": 22
+        },
+        "healthFsa.carryoverLimit": {
+          "sources": [
+            "irs-rev-proc-2026-35"
+          ],
+          "note": 25
+        },
+        "healthFsa.salaryReductionLimit": {
+          "sources": [
+            "irs-rev-proc-2026-35"
+          ],
+          "note": 26
         }
       }
     }

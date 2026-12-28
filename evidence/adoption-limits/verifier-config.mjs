@@ -41,7 +41,7 @@ export default {
    */
   sources: {
     groups: [
-      // 2025-2026 only; the §23(a)(4) portion and the resulting 'partially_refundable' status, which the pre-enactment Rev. Proc. 2024-40 cannot fix.
+      // From 2025; the §23(a)(4) portion and the resulting 'partially_refundable' status, which the pre-enactment Rev. Proc. 2024-40 cannot fix.
       ["refundablePortion_source", /^creditRefundab(?:lePortion_23a4|ility)$/],
       // 2010-2012 only; the §36C redesignation, its refundability and the 2012 return to §23.
       ["codeSection_source", /^credit(?:CodeSection|Refundability)$/],

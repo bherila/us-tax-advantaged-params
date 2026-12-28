@@ -11,7 +11,8 @@
     "rp-22-38": "irs-rev-proc-2022-38",
     "rp-23-34": "irs-rev-proc-2023-34",
     "rp-24-40": "irs-rev-proc-2024-40",
-    "rp-25-32": "irs-rev-proc-2025-32"
+    "rp-25-32": "irs-rev-proc-2025-32",
+    "rp-26-35": "irs-rev-proc-2026-35"
   },
   "notes": {
     "14a4e2afc2": {
@@ -173,6 +174,25 @@
         "usc-26-2503"
       ],
       "why": "Rev. Proc. 2025-32 publishes the 2026 gift exclusion."
+    },
+    "26239d751c": {
+      "cites": [
+        "rp-26-35"
+      ],
+      "negated": [
+        "usc-26-2503"
+      ],
+      "why": "Rev. Proc. 2026-35 publishes the 2027 gift exclusion."
+    },
+    "412ec6d847": {
+      "cites": [
+        "rp-26-35",
+        "pl-119-21"
+      ],
+      "negated": [
+        "usc-26-529A"
+      ],
+      "why": "Rev. Proc. 2026-35 §3.36 states $20,000 under the Pub. L. 119-21 §70115 base; the 2024 edition of §529A still ties the limit to the gift exclusion, which only happens to be the same amount for 2027."
     }
   }
 }

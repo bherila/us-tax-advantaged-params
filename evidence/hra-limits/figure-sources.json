@@ -15,7 +15,9 @@
     "rp-24-25": "irs-rev-proc-2024-25",
     "rp-24-40": "irs-rev-proc-2024-40",
     "rp-25-19": "irs-rev-proc-2025-19",
-    "rp-25-32": "irs-rev-proc-2025-32"
+    "rp-25-32": "irs-rev-proc-2025-32",
+    "rp-26-35": "irs-rev-proc-2026-35",
+    "rp-26-24": "irs-rev-proc-2026-24"
   },
   "notes": {
     "027ce73ab9": {
@@ -132,6 +134,18 @@
         "rp-17-58"
       ],
       "why": "Rev. Proc. 2017-58 publishes the 2018 QSEHRA limits."
+    },
+    "2a4654db20": {
+      "cites": [
+        "rp-26-35"
+      ],
+      "why": "Rev. Proc. 2026-35 publishes the 2027 QSEHRA limits."
+    },
+    "23c5ace6f1": {
+      "cites": [
+        "rp-26-24"
+      ],
+      "why": "Rev. Proc. 2026-24 publishes the 2027 EBHRA limit."
     }
   }
 }

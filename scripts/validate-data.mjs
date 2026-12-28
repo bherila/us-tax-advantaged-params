@@ -559,6 +559,9 @@ if (education) {
     || row(2026)?.qualifiedTuitionProgram?.elementarySecondaryExpenseAnnualLimit !== 20000) {
     fail("IRC 529(e)(3) must be null through 2017, $10,000 from 2018 and $20,000 from 2026.");
   }
+  if (row(2027)?.educationalAssistanceProgram?.annualExclusionLimit !== 5400) {
+    fail("The 2027 IRC 127(a)(2) amount must be the $5,400 of Rev. Proc. 2026-35 section 3.17, the first indexed figure.");
+  }
 }
 
 if (able) {
@@ -607,6 +610,9 @@ if (able) {
   }
   if (account(2026)?.annualContributionLimit !== 20000 || account(2026)?.section2503bExclusion !== 19000) {
     fail("The 2026 ABLE limit must be the $20,000 of Rev. Proc. 2025-32 section 4.34, against the $19,000 gift exclusion of section 4.42(1).");
+  }
+  if (account(2027)?.annualContributionLimit !== 20000 || account(2027)?.section2503bExclusion !== 20000) {
+    fail("The 2027 ABLE limit and gift exclusion must each be the $20,000 Rev. Proc. 2026-35 states in sections 3.36 and 3.46(1).");
   }
 }
 
@@ -676,8 +682,8 @@ if (adoption) {
   if (credit(2010)?.dollarLimit !== 13170) {
     fail("The 2010 adoption credit must be Rev. Proc. 2010-35's $13,170, not the $12,170 Rev. Proc. 2009-50 published before Pub. L. 111-148.");
   }
-  if (credit(2025)?.refundablePortionLimit !== 5000 || credit(2026)?.refundablePortionLimit !== 5120) {
-    fail("The IRC 23(a)(4) refundable portion must be $5,000 for 2025 and $5,120 for 2026.");
+  if (credit(2025)?.refundablePortionLimit !== 5000 || credit(2026)?.refundablePortionLimit !== 5120 || credit(2027)?.refundablePortionLimit !== 5280) {
+    fail("The IRC 23(a)(4) refundable portion must be $5,000 for 2025, $5,120 for 2026 and $5,280 for 2027.");
   }
 }
 

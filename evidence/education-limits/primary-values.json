@@ -1,5 +1,5 @@
 {
-  "_comment": "Figures and rules transcribed from the documents in sources/ for data/education-parameters.json. Every amount in this corpus is statutory; none is inflation adjusted through 2026, so the documents are the enacted laws and the 2024 edition of the Code with its amendment and effective-date notes.",
+  "_comment": "Figures and rules transcribed from the documents in sources/ for data/education-parameters.json. Every amount through 2026 is statutory, so the documents are the enacted laws and the 2024 edition of the Code with its amendment and effective-date notes. From 2027 the IRC 127(a)(2) amount is indexed and is read from the annual inflation-adjustment Revenue Procedure; the IRC 529 and 530 amounts remain statutory.",
   "_sources": {
     "usc-26-530": "26 U.S.C. 530 (2024 edition of the United States Code), including the Pub. L. 107-16 amendment notes",
     "usc-26-127": "26 U.S.C. 127 (2024 edition of the United States Code), including the Pub. L. 106-170, 107-16, 116-136 and 116-260 amendment notes",
@@ -9,7 +9,8 @@
     "pl-107-16": "Economic Growth and Tax Relief Reconciliation Act of 2001, Pub. L. 107-16, sections 401 (IRC 530) and 411 (IRC 127)",
     "pl-111-312": "Tax Relief, Unemployment Insurance Reauthorization, and Job Creation Act of 2010, Pub. L. 111-312, section 101(a)(1) (EGTRRA sunset moved to December 31, 2012)",
     "pl-112-240": "American Taxpayer Relief Act of 2012, Pub. L. 112-240, section 101(a) (EGTRRA title IX struck)",
-    "pl-119-21": "Pub. L. 119-21, sections 70412 (IRC 127 indexing after 2026) and 70413(b) (IRC 529 elementary and secondary limit to $20,000)"
+    "pl-119-21": "Pub. L. 119-21, sections 70412 (IRC 127 indexing after 2026) and 70413(b) (IRC 529 elementary and secondary limit to $20,000)",
+    "rp-26-35": "Rev. Proc. 2026-35, inflation adjusted items for 2027, section 3.17 (first indexed IRC 127 amount)"
   },
   "planYears": {
     "1996": {
@@ -675,6 +676,35 @@
       "educationalAssistanceExclusion_127a2": 5250,
       "educationalAssistanceState": "statutory_dollar_limit",
       "educationalAssistance_source": "pl-112-240 section 101(a) strikes EGTRRA title IX for taxable years beginning after December 31, 2012; the $5,250 is IRC 127(a)(2), usc-26-127",
+      "qualifiedTuitionProgramState": "available_without_statutory_dollar_limit",
+      "qualifiedTuitionProgram_source": "IRC 529(b)(6) requires only safeguards against contributions in excess of those necessary for qualified higher education expenses and states no dollar limit; pl-104-188 section 1806(c)(1) applies IRC 529 to taxable years ending after August 20, 1996. See usc-26-529.",
+      "coverdellState": "statutory_dollar_limit",
+      "coverdellContributionLimit_530b1Aiii": 2000,
+      "coverdellPhaseout_530c1": {
+        "jointReturn": {
+          "start": 190000,
+          "end": 220000
+        },
+        "otherReturns": {
+          "start": 95000,
+          "end": 110000
+        }
+      },
+      "coverdell_source": "pl-107-16 section 401(a)(1) substitutes $2,000 for $500 and section 401(b) substitutes $190,000 and $30,000 in IRC 530(c)(1), for taxable years beginning after December 31, 2001; continued past the EGTRRA sunset by pl-111-312 section 101(a)(1) and pl-112-240 section 101(a); usc-26-530",
+      "qtpElementarySecondaryExpense_529e3": 20000,
+      "qtpElementarySecondaryExpense_source": "pl-119-21 section 70413(b) substitutes $20,000 for $10,000 in the last sentence of IRC 529(e)(3), for taxable years beginning after December 31, 2025",
+      "qtpElementarySecondaryExpenseScope_529c7": "tuition_and_other_school_expenses",
+      "qtpElementarySecondaryExpenseScope_source": "pl-119-21 section 70413(a)(1) rewrites IRC 529(c)(7) to (A) tuition, (B) curriculum and curricular materials, (C) books or other instructional materials, (D) online educational materials, (E) qualifying tutoring or classes outside the home, (F) examination fees, (G) dual enrollment fees and (H) educational therapies for students with disabilities; IRC 529(e)(3) caps \"expenses described in subsection (c)(7)\"",
+      "qtpQualifiedEducationLoanLifetime_529c9B": 10000,
+      "qtpQualifiedEducationLoanLifetime_source": "IRC 529(c)(9)(B), added by Pub. L. 116-94 div. O section 302(b)(1), applicable to distributions made after December 31, 2018 per the usc-26-529 effective-date note",
+      "qtpRothIraRolloverLifetime_529c3EiiII": 35000,
+      "qtpRothIraRolloverLifetime_source": "IRC 529(c)(3)(E)(ii)(II), added by Pub. L. 117-328 div. T section 126(a), applicable to distributions after December 31, 2023 per the usc-26-529 effective-date note"
+    },
+    "2027": {
+      "source": "usc-26-127",
+      "educationalAssistanceExclusion_127a2": 5400,
+      "educationalAssistanceState": "statutory_dollar_limit",
+      "educationalAssistance_source": "rp-26-35 section 3.17: \"For taxable years beginning in 2027, the amount that can be excluded from an employee's gross income under § 127(a) for educational assistance is $5,400\"; pl-119-21 section 70412(b) indexes the IRC 127(a)(2) amount for taxable years beginning after 2026",
       "qualifiedTuitionProgramState": "available_without_statutory_dollar_limit",
       "qualifiedTuitionProgram_source": "IRC 529(b)(6) requires only safeguards against contributions in excess of those necessary for qualified higher education expenses and states no dollar limit; pl-104-188 section 1806(c)(1) applies IRC 529 to taxable years ending after August 20, 1996. See usc-26-529.",
       "coverdellState": "statutory_dollar_limit",

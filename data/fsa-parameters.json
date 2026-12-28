@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "package": "us-tax-advantaged-params",
-  "generatedThroughTaxYear": 2026,
+  "generatedThroughTaxYear": 2027,
   "supportedTaxYears": {
     "minimum": 1982,
-    "maximum": 2026
+    "maximum": 2027
   },
   "moneyUnit": "USD",
   "historicalCoveragePolicy": {
@@ -182,6 +182,12 @@
       "id": "irs-rev-proc-2025-32",
       "title": "Rev. Proc. 2025-32, section 3.15, 2026 cafeteria plan amount and maximum carryover",
       "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "authority": "IRS"
+    },
+    {
+      "id": "irs-rev-proc-2026-35",
+      "title": "Rev. Proc. 2026-35, section 3.16, 2027 cafeteria plan amount and maximum carryover",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
       "authority": "IRS"
     },
     {
@@ -778,6 +784,19 @@
         "state": "statutory_dollar_limit",
         "salaryReductionLimit": 3400,
         "carryoverLimit": 680
+      },
+      "dependentCare": {
+        "state": "statutory_dollar_limit",
+        "exclusionLimit": 7500,
+        "marriedFilingSeparatelyExclusionLimit": 3750
+      }
+    },
+    "2027": {
+      "year": 2027,
+      "healthFsa": {
+        "state": "statutory_dollar_limit",
+        "salaryReductionLimit": 3500,
+        "carryoverLimit": 700
       },
       "dependentCare": {
         "state": "statutory_dollar_limit",

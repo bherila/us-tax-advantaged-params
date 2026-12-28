@@ -32,7 +32,8 @@
     "rp-22-38": "Rev. Proc. 2022-38, inflation adjusted items",
     "rp-23-34": "Rev. Proc. 2023-34, inflation adjusted items",
     "rp-24-40": "Rev. Proc. 2024-40, inflation adjusted items",
-    "rp-25-32": "Rev. Proc. 2025-32, inflation adjusted items"
+    "rp-25-32": "Rev. Proc. 2025-32, inflation adjusted items",
+    "rp-26-35": "Rev. Proc. 2026-35, inflation adjusted items"
   },
   "planYears": {
     "1997": {
@@ -809,6 +810,34 @@
       "creditRefundablePortion_23a4": 5120,
       "amounts_source": "rp-25-32, Adoption Credit and Adoption Assistance Programs sections for taxable years beginning in 2026; the end of each phase-out is the published \"completely phased out\" amount, $40,000 above the start",
       "refundablePortion_source": "rp-25-32 section 4.04(3): \"the amount used in § 23(a)(4) to determine the amount of the credit under § 23 that may be refundable is $5,120\""
+    },
+    "2027": {
+      "source": "rp-26-35",
+      "adoptionCreditState": "statutory_dollar_limit",
+      "adoptionAssistanceState": "statutory_dollar_limit",
+      "creditCodeSection": "23",
+      "creditRefundability": "partially_refundable",
+      "creditDollarLimit_23b1": 18250,
+      "creditSpecialNeedsDollarLimit_23b1": 18250,
+      "creditPhaseout_23b2A": {
+        "phaseout": {
+          "start": 273680,
+          "end": 313680
+        }
+      },
+      "exclusionDollarLimit_137b1": 18250,
+      "exclusionSpecialNeedsDollarLimit_137b1": 18250,
+      "exclusionPhaseout_137b2A": {
+        "phaseout": {
+          "start": 273680,
+          "end": 313680
+        }
+      },
+      "creditSpecialNeedsAmount_23a3": 18250,
+      "exclusionSpecialNeedsAmount_137a2": 18250,
+      "creditRefundablePortion_23a4": 5280,
+      "amounts_source": "rp-26-35, Adoption Credit and Adoption Assistance Programs sections for taxable years beginning in 2027; the end of each phase-out is the published \"completely phased out\" amount, $40,000 above the start",
+      "refundablePortion_source": "rp-26-35 section 3.04(3): \"the amount used in § 23(a)(4) to determine the amount of the credit under § 23 that may be refundable is $5,280\""
     }
   }
 }

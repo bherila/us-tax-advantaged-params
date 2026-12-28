@@ -4,7 +4,8 @@ The IRC §530, §127 and §529 figures are statutory. None of them was inflation
 adjusted through 2026, so no annual notice or Revenue Procedure publishes them.
 This corpus therefore holds the enacted laws that set and changed each amount,
 and the 2024 edition of the Code, whose amendment and effective-date notes
-record the rest.
+record the rest. From 2027 the §127(a)(2) amount alone is indexed, so the corpus
+also holds the annual inflation-adjustment Revenue Procedure that states it.
 
 `primary-values.json` transcribes the figures and rules from the documents in
 `sources/`, and `verifier-config.mjs` declares how each recorded field maps onto
@@ -20,7 +21,7 @@ npm run validate:evidence:education    # this corpus alone
 
 ## What is compared
 
-For every year 1996–2026:
+For every year 1996–2027:
 
 - **§530 Coverdell education savings accounts:** the state, the
   §530(b)(1)(A)(iii) contribution limit, and both ends of the §530(c)(1)
@@ -50,16 +51,17 @@ recorded in the Code's notes, and Pub. L. 107-16 §411, whose sunset
 Pub. L. 111-312 §101(a)(1) moved and Pub. L. 112-240 §101(a) removed.
 
 **§127 stops being flat in 2027.** Pub. L. 119-21 §70412(b) indexes the $5,250
-for taxable years beginning after 2026. A 2027 row takes the published amount,
-not a copy of 2026.
+for taxable years beginning after 2026. Each row from 2027 takes the published
+amount ($5,400 for 2027, Rev. Proc. 2026-35 §3.17), not a copy of the year before.
 
 ## Sources
 
-Nine documents:
+Ten documents:
 - the 2024 edition of 26 U.S.C. §§127, 529 and 530;
-- Pub. L. 104-188, 105-34, 107-16, 111-312, 112-240 and 119-21.
+- Pub. L. 104-188, 105-34, 107-16, 111-312, 112-240 and 119-21;
+- Rev. Proc. 2026-35, for the 2027 §127 amount.
 
-The last three public laws are also committed in other corpora. They are
+Pub. L. 111-312, 112-240 and 119-21 and the Revenue Procedure are also committed in other corpora. They are
 repeated here so that this corpus's manifest is self-contained.
 
 `SHA256SUMS.txt` fixes every file, and `npm run validate:evidence` verifies it in

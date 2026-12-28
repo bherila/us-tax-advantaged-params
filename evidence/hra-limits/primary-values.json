@@ -13,12 +13,14 @@
     "rp-23-34": "Rev. Proc. 2023-34, inflation adjusted items",
     "rp-24-40": "Rev. Proc. 2024-40, inflation adjusted items",
     "rp-25-32": "Rev. Proc. 2025-32, inflation adjusted items",
+    "rp-26-35": "Rev. Proc. 2026-35, inflation adjusted items",
     "rp-20-43": "Rev. Proc. 2020-43, inflation adjusted items",
     "rp-21-25": "Rev. Proc. 2021-25, inflation adjusted items",
     "rp-22-24": "Rev. Proc. 2022-24, inflation adjusted items",
     "rp-23-23": "Rev. Proc. 2023-23, inflation adjusted items",
     "rp-24-25": "Rev. Proc. 2024-25, inflation adjusted items",
-    "rp-25-19": "Rev. Proc. 2025-19, inflation adjusted items"
+    "rp-25-19": "Rev. Proc. 2025-19, inflation adjusted items",
+    "rp-26-24": "Rev. Proc. 2026-24, inflation adjusted items"
   },
   "planYears": {
     "2017": {
@@ -134,6 +136,18 @@
       "planYearHra_source": "td-9867: 26 CFR 54.9802-4 applies to plan years beginning on or after January 1, 2020 and states no dollar limit outside its examples",
       "ebhraAnnualLimit_549831c3viiiB1": 2200,
       "ebhra_source": "rp-25-19 section 2.02 or 3.02: \"For plan years beginning in 2026, the maximum amount that may be made newly available for the plan year for an excepted benefit HRA under § 54.9831-1(c)(3)(viii) is $2,200\""
+    },
+    "2027": {
+      "source": "rp-26-35",
+      "qsehraState": "statutory_dollar_limit",
+      "qsehraSelfOnly_9831d2Biii": 6700,
+      "qsehraFamily_9831d2Biii": 13550,
+      "qsehra_source": "rp-26-35 section 3.68, Qualified Small Employer Health Reimbursement Arrangement: the arrangement \"cannot exceed $6,700 ($13,550 for family coverage)\" for 2027",
+      "ebhraState": "statutory_dollar_limit",
+      "ichraState": "available_without_statutory_dollar_limit",
+      "planYearHra_source": "td-9867: 26 CFR 54.9802-4 applies to plan years beginning on or after January 1, 2020 and states no dollar limit outside its examples",
+      "ebhraAnnualLimit_549831c3viiiB1": 2250,
+      "ebhra_source": "rp-26-24 section 3.02: \"For plan years beginning in 2027, the maximum amount that may be made newly available for the plan year for an excepted benefit HRA under § 54.9831-1(c)(3)(viii) is $2,250\""
     }
   }
 }

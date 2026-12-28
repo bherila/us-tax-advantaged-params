@@ -20,7 +20,7 @@ npm run validate:evidence:hra    # this corpus alone
 
 ## What is compared
 
-For every year 2017–2026:
+For every year 2017–2027:
 - **QSEHRA:** the state, and the self-only and family limits;
 - **Excepted benefit HRA:** the state and, from 2020, the annual limit;
 - **Individual coverage HRA:** the state.
@@ -44,9 +44,9 @@ committed so that the unchanged $1,800 is sourced rather than assumed.
 
 ## Sources
 
-Eighteen documents:
-- Rev. Procs. 2017-58 through 2025-32, for QSEHRA;
-- Rev. Procs. 2020-43 and 2021-25 through 2025-19, for the excepted benefit HRA;
+Twenty documents:
+- Rev. Procs. 2017-58 through 2026-35, for QSEHRA;
+- Rev. Procs. 2020-43 and 2021-25 through 2026-24, for the excepted benefit HRA;
 - Notice 2017-67;
 - T.D. 9867;
 - the 2024 edition of 26 U.S.C. §9831.

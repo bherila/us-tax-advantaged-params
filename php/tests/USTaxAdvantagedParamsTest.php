@@ -696,7 +696,7 @@ test('exposes the IRC 125 and IRC 129 parameter table without extrapolating it',
     // The table starts where IRC 129 does, not where its dollar ceiling does: a
     // year can exist with no statutory ceiling, and that is a state rather than
     // an absence. Absence now means only "the program did not exist".
-    assertSameValue(['minimum' => 1982, 'maximum' => 2026], U::supportedFsaTaxYears());
+    assertSameValue(['minimum' => 1982, 'maximum' => 2027], U::supportedFsaTaxYears());
     assertSameValue('statutory_dollar_limit', U::fsaParametersForYear(2026)['healthFsa']['state']);
     assertSameValue(3400, U::fsaParametersForYear(2026)['healthFsa']['salaryReductionLimit']);
     assertSameValue(7500, U::fsaParametersForYear(2026)['dependentCare']['exclusionLimit']);
@@ -720,7 +720,7 @@ test('exposes the IRC 530, IRC 127 and IRC 529 parameter table from the statutes
     // after August 20, 1996. A 1996 taxable year can end on either side of that
     // date and a year lookup cannot say which, so 1996 is indeterminate; every
     // taxable year from 1997 ends after it.
-    assertSameValue(['minimum' => 1996, 'maximum' => 2026], U::supportedEducationTaxYears());
+    assertSameValue(['minimum' => 1996, 'maximum' => 2027], U::supportedEducationTaxYears());
     assertSameValue(null, U::educationParametersForYear(1995));
     assertSameValue('indeterminate', U::educationParametersForYear(1996)['qualifiedTuitionProgram']['state']);
     assertSameValue('available_without_statutory_dollar_limit', U::educationParametersForYear(1997)['qualifiedTuitionProgram']['state']);
@@ -775,7 +775,7 @@ test('exposes the IRC 530, IRC 127 and IRC 529 parameter table from the statutes
 
 test('exposes the IRC 529A ABLE table and its 2026 separation from the IRC 2503(b) exclusion', function (): void {
     // Pub. L. 113-295 div. B section 102(f)(1): taxable years beginning after December 31, 2014.
-    assertSameValue(['minimum' => 2015, 'maximum' => 2026], U::supportedAbleTaxYears());
+    assertSameValue(['minimum' => 2015, 'maximum' => 2027], U::supportedAbleTaxYears());
     assertSameValue(null, U::ableParametersForYear(2014));
     // Rev. Proc. 2014-61: "the first $14,000 of gifts" for 2015, which IRC
     // 529A(b)(2)(B)(i) adopts. Age 26 under IRC 529A(e)(1)(A) as enacted, and no
@@ -812,7 +812,7 @@ test('exposes the IRC 529A ABLE table and its 2026 separation from the IRC 2503(
 test('exposes the IRC 23 and IRC 137 adoption table through each statutory change', function (): void {
     // Pub. L. 104-188 section 1807: taxable years beginning after December 31, 1996,
     // $5,000 ($6,000 for a child with special needs), reduced above $75,000 over $40,000.
-    assertSameValue(['minimum' => 1997, 'maximum' => 2026], U::supportedAdoptionTaxYears());
+    assertSameValue(['minimum' => 1997, 'maximum' => 2027], U::supportedAdoptionTaxYears());
     assertSameValue(null, U::adoptionParametersForYear(1996));
     assertSameValue([
         'state' => 'statutory_dollar_limit',
@@ -867,7 +867,7 @@ test('exposes the IRC 23 and IRC 137 adoption table through each statutory chang
 
 test('exposes the QSEHRA, excepted benefit HRA and individual coverage HRA table', function (): void {
     // Pub. L. 114-255 section 18001: IRC 9831(d) for years beginning after December 31, 2016.
-    assertSameValue(['minimum' => 2017, 'maximum' => 2026], U::supportedHraTaxYears());
+    assertSameValue(['minimum' => 2017, 'maximum' => 2027], U::supportedHraTaxYears());
     assertSameValue(null, U::hraParametersForYear(2016));
     // Notice 2017-67 footnote 5: indexing raised the $10,000 family limit to $10,050
     // for 2017 and left $4,950 unchanged. T.D. 9867's rules start with 2020 plan years.
@@ -898,7 +898,7 @@ test('exposes the QSEHRA, excepted benefit HRA and individual coverage HRA table
 
 test('exposes the IRC 132(f) commuter table with every retroactive correction applied', function (): void {
     // Pub. L. 105-178 section 9010(b): $65 and $175 for taxable years beginning after 1998.
-    assertSameValue(['minimum' => 1999, 'maximum' => 2026], U::supportedCommuterTaxYears());
+    assertSameValue(['minimum' => 1999, 'maximum' => 2027], U::supportedCommuterTaxYears());
     assertSameValue(null, U::commuterParametersForYear(1998));
     assertSameValue([
         'year' => 1999,
@@ -933,6 +933,68 @@ test('exposes the IRC 132(f) commuter table with every retroactive correction ap
     ], U::commuterParametersForYear(2026));
     $ids = array_column(U::commuterSourceMetadata(), 'id');
     assertTrue(in_array('pl-114-113', $ids, true), 'Pub. L. 114-113 must be listed as a commuter source');
+});
+
+test('exposes the 2027 rows Rev. Proc. 2026-35 publishes, and no later year', function (): void {
+    // Rev. Proc. 2026-35 section 3.16: $3,500, carryover $700. IRC 129(a)(2)(A) is not indexed.
+    assertSameValue([
+        'year' => 2027,
+        'healthFsa' => ['state' => 'statutory_dollar_limit', 'salaryReductionLimit' => 3500, 'carryoverLimit' => 700],
+        'dependentCare' => ['state' => 'statutory_dollar_limit', 'exclusionLimit' => 7500, 'marriedFilingSeparatelyExclusionLimit' => 3750],
+    ], U::fsaParametersForYear(2027));
+    // Section 3.17: $5,400, the first IRC 127(a)(2) amount indexed under Pub. L. 119-21
+    // section 70412(b). The IRC 529 and IRC 530 amounts are not indexed.
+    $education = U::educationParametersForYear(2026);
+    $education['year'] = 2027;
+    $education['educationalAssistanceProgram'] = ['state' => 'statutory_dollar_limit', 'annualExclusionLimit' => 5400];
+    assertSameValue($education, U::educationParametersForYear(2027));
+    // Section 3.36 states $20,000 for ABLE and section 3.46(1) a $20,000 gift exclusion.
+    assertSameValue([
+        'state' => 'statutory_dollar_limit',
+        'annualContributionLimit' => 20000,
+        'section2503bExclusion' => 20000,
+        'equalsSection2503bExclusion' => true,
+        'ableToWorkContributionAvailable' => true,
+        'disabilityOnsetAgeLimit' => 46,
+    ], U::ableParametersForYear(2027)['ableAccount']);
+    // Sections 3.04 and 3.20: $18,250, phase-out from $273,680 to $313,680, $5,280 refundable.
+    assertSameValue([
+        'year' => 2027,
+        'adoptionCredit' => [
+            'state' => 'statutory_dollar_limit',
+            'codeSection' => '23',
+            'dollarLimit' => 18250,
+            'specialNeedsDollarLimit' => 18250,
+            'specialNeedsCreditAmount' => 18250,
+            'phaseout' => [273680, 313680],
+            'refundability' => 'partially_refundable',
+            'refundablePortionLimit' => 5280,
+        ],
+        'adoptionAssistanceExclusion' => [
+            'state' => 'statutory_dollar_limit',
+            'dollarLimit' => 18250,
+            'specialNeedsDollarLimit' => 18250,
+            'specialNeedsExclusionAmount' => 18250,
+            'phaseout' => [273680, 313680],
+        ],
+    ], U::adoptionParametersForYear(2027));
+    // Section 3.68: $6,700 ($13,550 for family coverage). Rev. Proc. 2026-24 section 3.02: $2,250.
+    assertSameValue([
+        'year' => 2027,
+        'qualifiedSmallEmployerHra' => ['state' => 'statutory_dollar_limit', 'yearBasis' => 'calendar_year', 'selfOnlyLimit' => 6700, 'familyLimit' => 13550],
+        'exceptedBenefitHra' => ['state' => 'statutory_dollar_limit', 'yearBasis' => 'plan_year', 'annualLimit' => 2250],
+        'individualCoverageHra' => ['state' => 'available_without_statutory_dollar_limit', 'yearBasis' => 'plan_year', 'annualLimit' => null],
+    ], U::hraParametersForYear(2027));
+    // Section 3.18: $350 for both; bicycle commuting stays repealed.
+    assertSameValue([
+        'year' => 2027,
+        'transitAndVanpool' => ['state' => 'statutory_dollar_limit', 'monthlyLimit' => 350, 'monthlyLimitsByMonth' => null],
+        'parking' => ['state' => 'statutory_dollar_limit', 'monthlyLimit' => 350],
+        'bicycleCommuting' => ['state' => 'unavailable', 'monthlyAmount' => null],
+    ], U::commuterParametersForYear(2027));
+    foreach (['fsa', 'education', 'able', 'adoption', 'hra', 'commuter'] as $table) {
+        assertSameValue(null, U::{$table.'ParametersForYear'}(2028));
+    }
 });
 
 test('rejects a bare FSA account type but accepts each unambiguous spelling', function (): void {

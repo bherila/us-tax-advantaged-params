@@ -26,7 +26,9 @@
     "rp-24-25 section 2.02 or 3.02: \"For plan years beginning in 2025, the maximum amount that may be made newly available for the plan year for an excepted benefit HRA under § 54.9831-1(c)(3)(viii) is $2,150\"",
     "rp-24-40, Qualified Small Employer Health Reimbursement Arrangement: the arrangement \"cannot exceed $6,350 ($12,800 for family coverage)\" for 2025",
     "rp-25-19 section 2.02 or 3.02: \"For plan years beginning in 2026, the maximum amount that may be made newly available for the plan year for an excepted benefit HRA under § 54.9831-1(c)(3)(viii) is $2,200\"",
-    "rp-25-32, Qualified Small Employer Health Reimbursement Arrangement: the arrangement \"cannot exceed $6,450 ($13,100 for family coverage)\" for 2026"
+    "rp-25-32, Qualified Small Employer Health Reimbursement Arrangement: the arrangement \"cannot exceed $6,450 ($13,100 for family coverage)\" for 2026",
+    "rp-26-24 section 3.02: \"For plan years beginning in 2027, the maximum amount that may be made newly available for the plan year for an excepted benefit HRA under § 54.9831-1(c)(3)(viii) is $2,250\"",
+    "rp-26-35 section 3.68, Qualified Small Employer Health Reimbursement Arrangement: the arrangement \"cannot exceed $6,700 ($13,550 for family coverage)\" for 2027"
   ],
   "figureSets": [
     []
@@ -362,6 +364,41 @@
         },
         "qualifiedSmallEmployerHra.state": {
           "note": 18
+        }
+      }
+    },
+    "2027": {
+      "sources": [
+        "irs-rev-proc-2026-35"
+      ],
+      "figures": 0,
+      "exceptions": {
+        "exceptedBenefitHra.annualLimit": {
+          "sources": [
+            "irs-rev-proc-2026-24"
+          ],
+          "note": 19
+        },
+        "exceptedBenefitHra.state": {
+          "sources": [
+            "irs-rev-proc-2026-24"
+          ],
+          "note": 19
+        },
+        "individualCoverageHra.state": {
+          "sources": [
+            "td-9867"
+          ],
+          "note": 5
+        },
+        "qualifiedSmallEmployerHra.familyLimit": {
+          "note": 20
+        },
+        "qualifiedSmallEmployerHra.selfOnlyLimit": {
+          "note": 20
+        },
+        "qualifiedSmallEmployerHra.state": {
+          "note": 20
         }
       }
     }

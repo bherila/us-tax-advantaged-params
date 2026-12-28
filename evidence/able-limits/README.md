@@ -3,7 +3,7 @@
 The IRC §529A(b)(2)(B)(i) contribution limit was the IRC §2503(b) gift exclusion
 through 2025, so no document published it separately before 2026. This corpus
 therefore holds each year's inflation-adjustment Revenue Procedure for the gift
-exclusion, Rev. Proc. 2025-32 for the first separately stated ABLE amount, the
+exclusion and, from Rev. Proc. 2025-32, the separately stated ABLE amount, the
 ABLE Act and Pub. L. 119-21 for the rule, and the Code for the amendment notes.
 
 `primary-values.json` transcribes the figures and rules from the documents in
@@ -20,7 +20,7 @@ npm run validate:evidence:able    # this corpus alone
 
 ## What is compared
 
-For every year 2015–2026:
+For every year 2015–2027:
 - the state;
 - the §529A(b)(2)(B)(i) contribution limit;
 - the §2503(b) gift exclusion, from its own Revenue Procedure sentence;
@@ -38,14 +38,16 @@ Rev. Proc. 2025-32 states $20,000 in §4.34 and $19,000 in §4.42(1). Deriving t
 ABLE figure from the gift exclusion reproduces every year through 2025 and gets
 2026 wrong.
 
-**A later year may show the two equal again.** Each amount rounds down to a
-multiple of $1,000, so the different bases can still land on the same figure.
-Equality is recorded per year rather than asserted as a rule.
+**2027 shows the two equal again, and that is not a return to the old rule.**
+Rev. Proc. 2026-35 states $20,000 in §3.36 for ABLE and $20,000 in §3.46(1) for
+gifts. Each amount rounds down to a multiple of $1,000, so the different bases
+can land on the same figure. Equality is recorded per year rather than asserted
+as a rule.
 
 ## Sources
 
-Sixteen documents:
-- Rev. Procs. 2014-61 through 2025-32, one for each year;
+Seventeen documents:
+- Rev. Procs. 2014-61 through 2026-35, one for each year;
 - the Stephen Beck, Jr., ABLE Act of 2014 (Pub. L. 113-295);
 - Pub. L. 119-21;
 - the 2024 edition of 26 U.S.C. §§529A and 2503.

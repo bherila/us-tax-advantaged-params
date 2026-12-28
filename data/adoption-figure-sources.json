@@ -45,7 +45,9 @@
     "rp-24-40, Adoption Credit and Adoption Assistance Programs sections for taxable years beginning in 2025; the end of each phase-out is the published \"completely phased out\" amount, $40,000 above the start",
     "pl-119-21 section 70402(a) adds IRC 23(a)(4): so much of the credit as does not exceed $5,000 is refundable, for taxable years beginning after December 31, 2024 (section 70402(d))",
     "rp-25-32, Adoption Credit and Adoption Assistance Programs sections for taxable years beginning in 2026; the end of each phase-out is the published \"completely phased out\" amount, $40,000 above the start",
-    "rp-25-32 section 4.04(3): \"the amount used in § 23(a)(4) to determine the amount of the credit under § 23 that may be refundable is $5,120\""
+    "rp-25-32 section 4.04(3): \"the amount used in § 23(a)(4) to determine the amount of the credit under § 23 that may be refundable is $5,120\"",
+    "rp-26-35, Adoption Credit and Adoption Assistance Programs sections for taxable years beginning in 2027; the end of each phase-out is the published \"completely phased out\" amount, $40,000 above the start",
+    "rp-26-35 section 3.04(3): \"the amount used in § 23(a)(4) to determine the amount of the credit under § 23 that may be refundable is $5,280\""
   ],
   "figureSets": [
     [
@@ -1060,6 +1062,44 @@
         },
         "adoptionCredit.specialNeedsDollarLimit": {
           "note": 29
+        }
+      }
+    },
+    "2027": {
+      "sources": [
+        "irs-rev-proc-2026-35"
+      ],
+      "figures": 2,
+      "exceptions": {
+        "adoptionAssistanceExclusion.dollarLimit": {
+          "note": 31
+        },
+        "adoptionAssistanceExclusion.phaseout": {
+          "note": 31
+        },
+        "adoptionAssistanceExclusion.specialNeedsDollarLimit": {
+          "note": 31
+        },
+        "adoptionAssistanceExclusion.specialNeedsExclusionAmount": {
+          "note": 31
+        },
+        "adoptionCredit.dollarLimit": {
+          "note": 31
+        },
+        "adoptionCredit.phaseout": {
+          "note": 31
+        },
+        "adoptionCredit.refundability": {
+          "note": 32
+        },
+        "adoptionCredit.refundablePortionLimit": {
+          "note": 32
+        },
+        "adoptionCredit.specialNeedsCreditAmount": {
+          "note": 31
+        },
+        "adoptionCredit.specialNeedsDollarLimit": {
+          "note": 31
         }
       }
     }
