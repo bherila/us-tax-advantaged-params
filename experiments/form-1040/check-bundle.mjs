@@ -45,6 +45,9 @@ try {
 
   execFileSync(process.env.PDF_TEST_PYTHON || 'python3', [join(root, 'pdf_fixtures.py'), dir])
   execFileSync(process.env.PDF_TEST_PYTHON || 'python3', ['-B', join(root, 'historical_fixtures.py'), dir])
+  for (const script of ['combined_2018_fixtures.py', 'whole_dollar_fixtures.py']) {
+    execFileSync(process.env.PDF_TEST_PYTHON || 'python3', ['-B', join(root, script), dir])
+  }
   const reader = join(dir, 'reader.mjs')
   symlinkSync(join(bundle, 'review-pdf.mjs'), reader)
   function run(code, ...args) {
@@ -59,7 +62,9 @@ try {
     assert.equal(result.stderr, '')
     return JSON.parse(result.stdout)
   }
-  assert.deepEqual(run(0, '--json', 'split.pdf'), review(extract(join(dir, 'split.pdf'))))
+  for (const name of ['split.pdf', 'combined-2018.pdf', 'whole-dollar.pdf']) {
+    assert.deepEqual(run(0, '--json', name), review(extract(join(dir, name))))
+  }
   const expected = review(extract(join(dir, 'mixed.pdf')))
   assert.equal(expected.reportVersion, first.reportVersion)
   assert.equal(expected.catalogDigest, first.catalogDigest)
