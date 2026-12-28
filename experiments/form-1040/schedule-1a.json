@@ -1,0 +1,81 @@
+{
+  "form": "schedule_1a",
+  "editions": [
+    {"year": 2025, "revision": "2025", "layout": "deductions", "source": "https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf"}
+  ],
+  "imports": [{"from": "11b", "to": "1"}],
+  "transfers": [{"from": "38", "to": "13b"}],
+  "inputs": {
+    "adjusted_gross_income": "Form 1040 line 11b",
+    "pr_income_addback": "Excluded Puerto Rico income",
+    "foreign_income_addback": "Form 2555 line 45",
+    "foreign_housing_addback": "Form 2555 line 50",
+    "territory_income_addback": "Form 4563 line 15",
+    "w2_tips": "Eligible W-2 tips after adjustments",
+    "form_4137_tips": "Eligible Form 4137 tips",
+    "employee_tips": "Completed employee tip calculation",
+    "business_tips": "Eligible business tips after profit limits",
+    "capped_tips": "Supplied line 6 after limit",
+    "tips_threshold": "Supplied filing status threshold",
+    "tips_reduction": "Supplied tip phaseout from line 11",
+    "w2_overtime": "Eligible employee overtime",
+    "other_overtime": "Eligible overtime reported on Form 1099",
+    "capped_overtime": "Supplied line 14c after filing status limit",
+    "overtime_threshold": "Supplied filing status threshold",
+    "overtime_reduction": "Supplied overtime phaseout from line 19",
+    "vehicle_a_interest": "Line 22a column (iii) after business use",
+    "vehicle_b_interest": "Line 22b column (iii) after business use",
+    "capped_vehicle_interest": "Supplied line 23 after limit",
+    "vehicle_threshold": "Supplied filing status threshold",
+    "vehicle_reduction": "Supplied interest phaseout from line 28",
+    "senior_threshold": "Supplied filing status threshold",
+    "senior_reduction": "Supplied senior phaseout from line 33",
+    "senior_amount": "Supplied per-person amount after phaseout",
+    "senior_taxpayer": "Supplied eligible taxpayer share of line 35",
+    "senior_spouse": "Supplied eligible spouse share of line 35"
+  },
+  "nonnegative": [
+    "w2_tips", "form_4137_tips", "employee_tips", "business_tips", "capped_tips", "tips_threshold",
+    "tips_reduction", "w2_overtime", "other_overtime", "capped_overtime", "overtime_threshold",
+    "overtime_reduction", "vehicle_a_interest", "vehicle_b_interest", "capped_vehicle_interest",
+    "vehicle_threshold", "vehicle_reduction", "senior_threshold", "senior_reduction", "senior_amount",
+    "senior_taxpayer", "senior_spouse"
+  ],
+  "rules": {
+    "schedule_1a_addbacks": ["sum", "pr_income_addback", "foreign_income_addback", "foreign_housing_addback", "territory_income_addback"],
+    "schedule_1a_magi": ["sum", "adjusted_gross_income", "schedule_1a_addbacks"],
+    "qualified_tips": ["sum", "employee_tips", "business_tips"],
+    "tips_difference": ["subtract", "schedule_1a_magi", "tips_threshold"],
+    "tips_deduction": ["positive_difference", "capped_tips", "tips_reduction"],
+    "qualified_overtime": ["sum", "w2_overtime", "other_overtime"],
+    "overtime_difference": ["subtract", "schedule_1a_magi", "overtime_threshold"],
+    "overtime_deduction": ["positive_difference", "capped_overtime", "overtime_reduction"],
+    "qualified_vehicle_interest": ["sum", "vehicle_a_interest", "vehicle_b_interest"],
+    "vehicle_difference": ["subtract", "schedule_1a_magi", "vehicle_threshold"],
+    "vehicle_deduction": ["positive_difference", "capped_vehicle_interest", "vehicle_reduction"],
+    "senior_difference": ["subtract", "schedule_1a_magi", "senior_threshold"],
+    "senior_deduction": ["sum", "senior_taxpayer", "senior_spouse"],
+    "additional_deductions": ["sum", "tips_deduction", "overtime_deduction", "vehicle_deduction", "senior_deduction"]
+  },
+  "sections": {},
+  "layouts": {
+    "deductions": {
+      "rules": {},
+      "lines": [
+        ["1", "adjusted_gross_income"], ["2a", "pr_income_addback"], ["2b", "foreign_income_addback"],
+        ["2c", "foreign_housing_addback"], ["2d", "territory_income_addback"], ["2e", "schedule_1a_addbacks"],
+        ["3", "schedule_1a_magi"], ["4a", "w2_tips"], ["4b", "form_4137_tips"], ["4c", "employee_tips"],
+        ["5", "business_tips"], ["6", "qualified_tips"], ["7", "capped_tips"], ["8", "schedule_1a_magi", "copy"],
+        ["9", "tips_threshold"], ["10", "tips_difference"], ["12", "tips_reduction"], ["13", "tips_deduction"],
+        ["14a", "w2_overtime"], ["14b", "other_overtime"], ["14c", "qualified_overtime"], ["15", "capped_overtime"],
+        ["16", "schedule_1a_magi", "copy"], ["17", "overtime_threshold"], ["18", "overtime_difference"],
+        ["20", "overtime_reduction"], ["21", "overtime_deduction"], ["22a", "vehicle_a_interest"],
+        ["22b", "vehicle_b_interest"], ["23", "qualified_vehicle_interest"], ["24", "capped_vehicle_interest"],
+        ["25", "schedule_1a_magi", "copy"], ["26", "vehicle_threshold"], ["27", "vehicle_difference"],
+        ["29", "vehicle_reduction"], ["30", "vehicle_deduction"], ["31", "schedule_1a_magi", "copy"],
+        ["32", "senior_threshold"], ["33", "senior_difference"], ["34", "senior_reduction"], ["35", "senior_amount"],
+        ["36a", "senior_taxpayer"], ["36b", "senior_spouse"], ["37", "senior_deduction"], ["38", "additional_deductions"]
+      ]
+    }
+  }
+}

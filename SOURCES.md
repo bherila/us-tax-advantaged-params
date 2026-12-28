@@ -756,3 +756,89 @@ shows 14.8 in that cell. The data follows the regulation, checked against the
 [2025 CFR](https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol6/pdf/CFR-2025-title26-vol6-sec1-401a9-9.pdf)
 and T.D. 9930. The joint and uniform transcription checks cover the represented
 cells only. Medicare uses the [CMS 2026 full coverage tables](https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles).
+
+## Experimental Form 1040 inventory
+
+The source-only catalog under `experiments/form-1040/` uses the following IRS editions.
+Each form supplies the printed monetary dependencies on pages 1–2, lines 1–38. The instructions
+on page 23 describe whole-dollar reporting and rounding after aggregation of a line's items.
+For settlement, the line 38 instructions describe reducing the amount available for refund or
+carryforward and adding any uncovered penalty to the amount owed. See [2023 pp. 62–63](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=62),
+[2024 p. 61](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=61) and
+[2025 p. 65](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=65).
+
+| Year | Form and instructions | Verified mapping |
+| --- | --- | --- |
+| 2023 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2023.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=23) | AGI on 11, deductions on 12 and 13, line 30 reserved |
+| 2024 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2024.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=23) | Same printed amount dependencies as 2023 in this range |
+| 2025 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23) | AGI on 11a and 11b, deductions on 12e, 13a and 13b, earned income credit on 27a, refundable adoption credit on 30 |
+| 2026 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2026.pdf) | Unsupported edition test only. Page 2 adds 12f and exchanges the 2025 meanings of 13a and 13b. |
+
+### Schedule 1 transfers
+
+The [2023 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2023.pdf),
+[2024 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2024.pdf) and
+[2025 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf) supply the
+numbered input lines, printed signs and dependencies for `experiments/form-1040/schedule-1.json`.
+Page 1 totals the 8-series on line 9 and transfers line 10 to Form 1040 line 8.
+The 2024 and 2025 editions add digital asset income on 8v. Parentheses on 8a, 8d
+and 8s indicate reductions. Page 2 reserves 22, totals the 24-series on 25 and
+transfers line 26 to Form 1040 line 10. The example uses completed line amounts.
+It does not calculate eligibility or derive them from supporting documents.
+
+### Schedule 1-A transfers
+
+The [2025 Schedule 1-A](https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf)
+copies Form 1040 line 11b to line 1. Lines 2e and 3 combine supplied addbacks
+with that amount. Lines 8, 16, 25 and 31 repeat line 3. Lines 10, 18, 27 and 33
+show signed differences from supplied thresholds. Line 38 adds 13, 21, 30
+and 37 and transfers the result to Form 1040 line 13b.
+
+The pilot represents dollar amounts only. It uses column (iii) on 22a and
+22b, excludes column (ii) and vehicle identifiers, and omits the counts on
+11, 19 and 28. The caller supplies eligibility decisions, completed tips on
+4c and 5, capped amounts on 7, 15 and 24, filing status thresholds, reductions
+on 12, 20, 29 and 34, and the amounts on 35 and 36a–b. Revisit these inputs
+after changing income or eligibility. Changes to AGI update the differences
+but do not recompute the caps, phaseouts or eligible shares.
+
+### Schedule 2 transfers
+
+The [2023 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2023.pdf),
+[2024 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf) and
+[2025 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf) transfer
+line 3 to Form 1040 line 17 before credits and line 21 to line 23 after credits.
+In 2024 the premium repayment moved to 1a, the alternative minimum tax moved
+to 2, and lines 1z and 19 entered the totals. The 2023 form reserves line 19.
+The 2025 form reserves line 10. In all three editions, line 21 includes lines 5
+and 6 through 7 and the 17-series through 18. It excludes the installment on
+20. The caller supplies completed amounts from other forms, including any
+negative Form 8978 adjustment on 17z. See the Form 1040 instructions for
+[2023 p. 101](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=101),
+[2024 p. 100](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=100)
+and [2025 p. 114](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=114).
+
+### Schedule 3 transfers
+
+The [2023 Schedule 3](https://www.irs.gov/pub/irs-prior/f1040s3--2023.pdf) uses two
+pages. The [2024](https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf) and
+[2025](https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf) editions fit on one.
+Line 7 totals the 6-series, excluding reserved 6e. Line 8 combines that subtotal
+with lines 1–4, 5a and 5b and transfers to Form 1040 line 20. Line 14 totals
+the 13-series. Line 15 adds lines 9–12 and 14 and transfers to Form 1040 line 31.
+Line 13c changes from Form 3800 column (i) to the net amount in column (j) in 2024.
+The caller supplies completed credits and payments, including the worksheet result
+for 6l and the edition-specific amount on 13z. Eligibility, source worksheets and
+free-text descriptions are outside the catalog. See the Form 1040 instructions
+for [2023 pp. 103–104](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=103),
+[2024 pp. 102–103](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=102) and
+[2025 pp. 116–117](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=116).
+
+### Experimental PDF layout measurements
+
+`experiments/form-1040/pdf-layouts.json` records the amount boxes from the blank
+IRS editions linked above. Each page groups printed line identifiers by the left
+edge of the entry column. Values are vertical centers in points measured from
+the top of a 612 × 792 point page. The measurements use the form field rectangles
+and their adjacent printed labels. Header and label tolerances and the visible
+ink test are reader heuristics. They do not define calculation rules.

@@ -1,0 +1,10 @@
+{
+  "name": "example/form-catalog-test",
+  "description": "Isolated workbook verification for the experimental form catalog",
+  "type": "project",
+  "license": "MIT",
+  "require-dev": {
+    "phpoffice/phpspreadsheet": "5.14.0"
+  },
+  "config": { "allow-plugins": false }
+}

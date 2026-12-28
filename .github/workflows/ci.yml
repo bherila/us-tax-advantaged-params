@@ -86,6 +86,34 @@ jobs:
       - run: npm run test:457-invariants
       - run: node scripts/fuzz-parity.mjs
 
+  form-pilot:
+    name: Experimental 1040 parity and workbook
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: gd, zip, mbstring, xml
+          tools: composer
+          coverage: none
+      - run: npm ci --ignore-scripts
+      - run: composer install --working-dir=experiments/form-1040 --no-plugins --no-scripts --no-interaction --no-progress
+      - run: node experiments/form-1040/check.mjs
+      - name: Verify synthetic PDF packets
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-reportlab
+          PDF_TEST_PYTHON=/usr/bin/python3 node experiments/form-1040/check-pdf.mjs
+      - name: Verify distribution boundaries
+        run: |
+          git archive HEAD | tar -tf - > "$RUNNER_TEMP/archive-files"
+          if grep -q '^experiments/' "$RUNNER_TEMP/archive-files"; then exit 1; fi
+
   release-validation:
     name: Publication gate
     runs-on: ubuntu-24.04-arm
