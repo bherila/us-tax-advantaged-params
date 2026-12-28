@@ -132,6 +132,27 @@ composer require bherila/us-tax-advantaged-params
 
 The PHP package requires PHP 8.4 or later and loads the native single-file implementation through Composer.
 
+## Upgrading to 0.9.0
+
+0.9.0 adds tax year 2027 to the FSA, education, adoption, commuter, ABLE and HRA tables, so all nine
+tax-advantaged and payroll tables now run through 2027. The optional federal reference tables are
+unchanged. No result for 2026 or an earlier year changes.
+
+**Additions:**
+
+- The 2027 rows come from Rev. Proc. 2026-35, except the excepted benefit HRA limit, which is in
+  Rev. Proc. 2026-24. Among them: a $3,500 health FSA limit with a $700 carryover, $5,400 of
+  educational assistance under §127, an $18,250 adoption credit, $350 a month each for transit and
+  parking, a $20,000 ABLE limit, and QSEHRA limits of $6,700 and $13,550.
+- The dependent care limits stay at the $7,500 and $3,750 the statute sets.
+
+**Check before upgrading:**
+
+- Code that treated 2027 as unsupported in these tables now gets a row. 2028 is the first
+  unsupported year for all nine.
+- `equalsSection2503bExclusion` in the ABLE table is `true` for 2027 and was `false` for 2026. The
+  2027 ABLE limit and gift tax exclusion are both $20,000.
+
 ## Upgrading to 0.8.0
 
 0.8.0 adds optional federal income, retirement and Medicare reference tables. Existing
