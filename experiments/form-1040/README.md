@@ -43,8 +43,8 @@ print. It can replace a shared rule or add a subtotal of its own. Only an explic
 concept. Operand indices refer to earlier rows of the same edition. In 2025 line 15 therefore
 uses the repeated AGI on 11b. Rules cannot form cycles or evaluate arbitrary code.
 
-A new edition is a data change. Add its layout and edition to `catalog.json`, then transcribe its
-lines in `check.mjs` and derive a vector from the published form. The check fails for an edition
+A new edition is a data change. Add its layout and edition to `catalog.json`, then transcribe
+its lines and their meanings in `check.mjs` and derive a vector from the published form. The check fails for an edition
 without both. It also adds 2021 (whose line 12c is its own subtotal) and 2026 to a temporary catalog
 and runs them in all three languages. That exercises the design. Neither year is supported here.
 
