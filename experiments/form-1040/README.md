@@ -110,6 +110,9 @@ skipped pages and unresolved copies.
   The lower half needs its own header, all 27 labels and matching horizontal
   rules. Both sides then share one physical page number. An additional reverse
   still counts as a duplicate.
+  The alternate 2021 layout moves the front grid and shifts the reverse
+  below line 27a. The reader verifies the printed labels, column dividers
+  and row boundaries before accepting this layout.
   On 2023–2026 pages, a small vertical
   shift can also be verified against the printed horizontal rules.
   State returns, software instructions, worksheets,

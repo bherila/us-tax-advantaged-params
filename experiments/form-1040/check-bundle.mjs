@@ -45,7 +45,7 @@ try {
 
   execFileSync(process.env.PDF_TEST_PYTHON || 'python3', [join(root, 'pdf_fixtures.py'), dir])
   execFileSync(process.env.PDF_TEST_PYTHON || 'python3', ['-B', join(root, 'historical_fixtures.py'), dir])
-  for (const script of ['combined_2018_fixtures.py', 'whole_dollar_fixtures.py']) {
+  for (const script of ['combined_2018_fixtures.py', 'whole_dollar_fixtures.py', 'alternate_2021_fixtures.py']) {
     execFileSync(process.env.PDF_TEST_PYTHON || 'python3', ['-B', join(root, script), dir])
   }
   const reader = join(dir, 'reader.mjs')
@@ -62,7 +62,7 @@ try {
     assert.equal(result.stderr, '')
     return JSON.parse(result.stdout)
   }
-  for (const name of ['split.pdf', 'combined-2018.pdf', 'whole-dollar.pdf']) {
+  for (const name of ['split.pdf', 'combined-2018.pdf', 'whole-dollar.pdf', 'alternate-2021.pdf']) {
     assert.deepEqual(run(0, '--json', name), review(extract(join(dir, name))))
   }
   const expected = review(extract(join(dir, 'mixed.pdf')))

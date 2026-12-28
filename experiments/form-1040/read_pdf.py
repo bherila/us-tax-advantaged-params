@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from threading import Timer
 
+from alternate_2021 import alternate_2021, alternate_amount
 from historical_pdf import historical_amount, historical_candidates, whole_dollar_columns
 
 # Literal C0 controls forbidden by XML 1.0. Tabs, newlines and carriage returns are valid.
@@ -185,6 +186,7 @@ def read_pages(path, pages):
             return pixels
 
         candidates = list(historical_candidates(words, number, boundaries, page_pixels))
+        candidates.extend(alternate_2021(words, number, boundaries, page_pixels))
         years = {text.strip("()") for text, _, y in words if y < 75}
         for year, forms in LAYOUTS.items():
             if year not in years:
@@ -221,6 +223,8 @@ def read_pages(path, pages):
             for key, left, right, y, anchored in boxes:
                 if not anchored:
                     values[key] = "unknown"
+                elif year == "2021" and isinstance(right, tuple):
+                    values[key] = alternate_amount(words, pixels, left, right, y, amount)
                 elif int(year) < 2023:
                     values[key] = historical_amount(words, pixels, left, right, y, amount, whole)
                 else:

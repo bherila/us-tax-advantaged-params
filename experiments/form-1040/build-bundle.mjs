@@ -26,7 +26,7 @@ export function buildBundle(dir) {
     const catalogDigest = buildBindings(bindings)
     for (const file of ['evaluate.php', 'evaluate.rs']) copyFileSync(join(root, file), join(bindings, file))
     const reader = ['review-pdf.mjs', 'report.mjs', 'read_pdf.py', 'pdf-layouts.json',
-      'historical_pdf.py', 'historical-layouts.json']
+      'historical_pdf.py', 'historical-layouts.json', 'alternate_2021.py']
     for (const file of reader) copyFileSync(join(root, file), join(dir, file))
     copyFileSync(join(root, '../../LICENSE'), join(dir, 'LICENSE'))
     copyFileSync(join(root, 'bundled-runtime.mjs'), join(dir, 'pdf-runtime.mjs'))
