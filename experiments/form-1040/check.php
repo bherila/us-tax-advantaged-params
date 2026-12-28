@@ -20,9 +20,8 @@ function check(bool $ok, string $message): void
     }
 }
 
-$sources = json_decode(file_get_contents(__DIR__.'/catalog.json'), true, flags: JSON_THROW_ON_ERROR)['inputs'];
-$sources += json_decode(file_get_contents(__DIR__.'/schedule-1.json'), true, flags: JSON_THROW_ON_ERROR)['inputs'];
-['requests' => $cases, 'comparisons' => $comparisons] = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+['requests' => $cases, 'comparisons' => $comparisons, 'sources' => $sources, 'demos' => $demos]
+    = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
 foreach ($comparisons as [$a, $b, $status]) {
     check(compare($a, $b) === $status, 'Unexpected comparison');
 }
@@ -31,15 +30,19 @@ $book = new Spreadsheet();
 $book->removeSheetByIndex(0);
 $expected = [];
 $examples = [];
+$full = [];
 $reported = ['8' => 12, '10' => 5, 'schedule_1:10' => 10, 'schedule_1:26' => 5];
-foreach ($cases as $request) {
+foreach ($cases as $n => $request) {
     [$year, , , $attachment] = $request + [3 => null];
     $result = evaluate(...$request);
     $answers[] = $result;
     if (is_array($result)) {
         $observed = $attachment ? $reported + ['schedule_1:8a' => 'blank'] : [];
         $sheets = addSheets($book, $sources, ...$request, reported: $observed);
-        if ($attachment) {
+        if (in_array($n, $demos, true)) {
+            $full[$year] = count($expected);
+        }
+        if (($attachment[0] ?? null) === 'schedule_1') {
             $examples[$year] ??= [$request, count($expected)];
         }
         foreach ($sheets as $tab) {
@@ -188,16 +191,54 @@ $at('schedule_1:24z', 'C')->setValue(null);
 $engine->clearCalculationCache();
 check($at('8')->getCalculatedValue() == 12 && $at('10')->getCalculatedValue() === 'unknown', 'Missing 24z treated as zero');
 check($at('15')->getCalculatedValue() === 'unknown' && $at('8', 'I')->getValue() == 12, 'Lost reported income');
+// In the combined example, follow both sides of the 1040 / 1-A link, then
+// turn a $2 refund into an amount due and back with independent tax and credit edits.
+$cells = [];
+for ($index = $full[2025]; $index < count($expected); ++$index) {
+    foreach ($expected[$index] as $i => [$line]) {
+        $cells[$line] = [$index, $i + 3];
+    }
+    if (isset($cells['38'])) {
+        break;
+    }
+}
+$live = function (string $line, string $column = 'D') use ($cells, $book) {
+    [$tab, $row] = $cells[$line];
+    return $book->getSheet($tab)->getCell($column.$row);
+};
+$edit = function (string $line, ?int $cents, array $amounts) use ($live, $engine) {
+    $live($line, 'C')->setValue($cents);
+    $engine->clearCalculationCache();
+    foreach ($amounts as $dest => $amount) {
+        $actual = $live((string) $dest)->getCalculatedValue();
+        check(is_int($amount) ? is_numeric($actual) && (float) $actual === (float) $amount : $actual === $amount,
+            "Edit on $line failed on $dest, got $actual instead of $amount");
+    }
+};
+check(str_contains($live('schedule_1a:1')->getValue(), 'Form 1040'), 'Missing parent reference');
+check(str_contains($live('13b')->getValue(), 'Schedule 1-A'), 'Missing deduction reference');
+$edit('schedule_1:3', 600, ['11b' => 107, 'schedule_1a:1' => 107, 'schedule_1a:3' => 108,
+    'schedule_1a:31' => 108, '13b' => 9, '15' => 78]);
+$edit('schedule_1a:5', 200, ['schedule_1a:6' => 5, 'schedule_1a:7' => 3, '13b' => 9]);
+$edit('schedule_1a:7', 500, ['schedule_1a:38' => 11, '13b' => 11, '14' => 31, '15' => 76, '11b' => 107]);
+$edit('schedule_2:2', 500, ['17' => 10, '24' => 20, '35a' => 0, '37' => 2]);
+$edit('schedule_3:1', 500, ['20' => 8, '24' => 16, '35a' => 2, '37' => 0]);
+$edit('schedule_3:13z', null, ['31' => 'unknown', '24' => 16, '35a' => 'unknown', '37' => 'unknown']);
+$edit('schedule_2:4', null, ['17' => 10, '23' => 'unknown', '24' => 'unknown', '15' => 76]);
+$edit('schedule_1a:7', null, ['13b' => 'unknown', '15' => 'unknown', '11b' => 107]);
 $book->disconnectWorksheets();
 
 if (isset($argv[2])) {
     $demo = new Spreadsheet();
     $demo->removeSheetByIndex(0);
-    foreach ($examples as $year => [$request, $start]) {
+    foreach ($demos as $n) {
+        $request = $cases[$n];
+        $year = $request[0];
         $readings = $year === 2025 ? $reported : [];
         addSheets($demo, $sources, ...$request, reported: $readings);
     }
-    addSheets($demo, $sources, 2025, '2025', [], snapshot: $expected[$examples[2025][1] + 1]);
+    $parent = array_filter($answers[end($demos)], fn ($row) => !str_contains($row[0], ':'));
+    addSheets($demo, $sources, 2025, '2025', [], snapshot: array_values($parent));
     $demo->setActiveSheetIndexByName('2025 Form 1040');
     (new Xlsx($demo))->save($argv[2]);
 }

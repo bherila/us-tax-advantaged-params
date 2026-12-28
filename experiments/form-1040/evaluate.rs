@@ -4,13 +4,14 @@ pub type Value = Result<i64, &'static str>;
 type Printed = (&'static str, &'static str, Value);
 
 /// Input amounts are integer cents. Output amounts are whole dollars.
-pub fn evaluate(
+pub fn evaluate<'a>(
     year: u16,
     revision: &str,
     inputs: &[(&str, Value)],
-    attachment: Option<Attachment<'_>>,
+    attachments: impl IntoIterator<Item = Attachment<'a>>,
 ) -> Result<Vec<Printed>, &'static str> {
-    let rows = lookup(year, revision, attachment).ok_or("unsupported_edition")?;
+    let selected: Vec<_> = attachments.into_iter().collect();
+    let (rows, order) = lookup(year, revision, &selected).ok_or("unsupported_edition")?;
     let mut result: Vec<Printed> = rows
         .iter()
         .map(|row| (row.0, row.1, Err("unknown")))
@@ -37,10 +38,8 @@ pub fn evaluate(
             _ => return Err("invalid_input"),
         };
     }
-    for (i, Row(_, _, op, refs)) in rows.iter().enumerate() {
-        if refs.is_empty() {
-            continue;
-        }
+    for &i in order {
+        let Row(_, _, op, refs) = rows[i];
         if matches!(op, Op::Copy) {
             result[i].2 = result[refs[0]].2;
             continue;

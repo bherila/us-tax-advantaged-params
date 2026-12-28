@@ -1,0 +1,99 @@
+{
+  "form": "schedule_3",
+  "editions": [
+    {"year": 2023, "revision": "2023", "layout": "elective", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2023.pdf"},
+    {"year": 2024, "revision": "2024", "layout": "net", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf"},
+    {"year": 2025, "revision": "2025", "layout": "net", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf"}
+  ],
+  "transfers": [
+    {"from": "8", "to": "20"},
+    {"from": "15", "to": "31"}
+  ],
+  "inputs": {
+    "foreign_tax_credit": "Foreign tax credit, Form 1116 if required",
+    "dependent_care_credit": "Form 2441 line 11",
+    "education_credits": "Form 8863 line 19",
+    "savers_credit": "Form 8880",
+    "residential_clean_energy": "Form 5695 line 15",
+    "home_improvement_credit": "Form 5695 line 32",
+    "general_business_credit": "Form 3800 business credit",
+    "prior_minimum_tax_credit": "Form 8801",
+    "nonrefundable_adoption_credit": "Form 8839 nonrefundable portion",
+    "elderly_disabled_credit": "Schedule R",
+    "clean_vehicle_credit": "Form 8936 new vehicle credit",
+    "mortgage_interest_credit": "Form 8396",
+    "dc_homebuyer_credit": "Form 8859",
+    "qualified_electric_vehicle": "Form 8834",
+    "refueling_credit": "Form 8911",
+    "tax_credit_bonds": "Form 8912",
+    "partner_audit_credit": "Completed Form 8978 adjustment worksheet credit",
+    "used_clean_vehicle_credit": "Form 8936 previously owned vehicle credit",
+    "remaining_nonrefundable_credits": "Remaining line 6z credits",
+    "net_premium_credit": "Form 8962 net credit",
+    "extension_payment": "Payment with filing extension request",
+    "excess_social_security_rrta": "Excess Social Security and tier 1 withholding",
+    "fuel_tax_credit": "Form 4136",
+    "undistributed_gains_credit": "Form 2439",
+    "repayment_credit": "Credit for repayment of prior income",
+    "elective_payment": "Form 3800 Part III line 6 column (i)",
+    "net_elective_payment": "Form 3800 Part III line 6 column (j)",
+    "deferred_section_965": "Deferred net section 965 liability",
+    "other_refundable_amounts": "Completed line 13z under this edition's rules"
+  },
+  "nonnegative": ["partner_audit_credit"],
+  "rules": {
+    "other_credit_subtotal": ["sum", "general_business_credit", "prior_minimum_tax_credit",
+      "nonrefundable_adoption_credit", "elderly_disabled_credit", "clean_vehicle_credit", "mortgage_interest_credit",
+      "dc_homebuyer_credit", "qualified_electric_vehicle", "refueling_credit", "tax_credit_bonds", "partner_audit_credit",
+      "used_clean_vehicle_credit", "remaining_nonrefundable_credits"],
+    "other_nonrefundable_credits": ["sum", "foreign_tax_credit", "dependent_care_credit", "education_credits",
+      "savers_credit", "residential_clean_energy", "home_improvement_credit", "other_credit_subtotal"],
+    "other_payments": ["sum", "net_premium_credit", "extension_payment", "excess_social_security_rrta",
+      "fuel_tax_credit", "other_payment_subtotal"]
+  },
+  "sections": {
+    "credits": {
+      "rules": {},
+      "lines": [
+        ["1", "foreign_tax_credit"], ["2", "dependent_care_credit"], ["3", "education_credits"],
+        ["4", "savers_credit"], ["5a", "residential_clean_energy"], ["5b", "home_improvement_credit"],
+        ["6a", "general_business_credit"], ["6b", "prior_minimum_tax_credit"],
+        ["6c", "nonrefundable_adoption_credit"], ["6d", "elderly_disabled_credit"],
+        ["6f", "clean_vehicle_credit"], ["6g", "mortgage_interest_credit"], ["6h", "dc_homebuyer_credit"],
+        ["6i", "qualified_electric_vehicle"], ["6j", "refueling_credit"], ["6k", "tax_credit_bonds"],
+        ["6l", "partner_audit_credit"], ["6m", "used_clean_vehicle_credit"], ["6z", "remaining_nonrefundable_credits"],
+        ["7", "other_credit_subtotal"], ["8", "other_nonrefundable_credits"]
+      ]
+    },
+    "payments": {
+      "rules": {},
+      "lines": [
+        ["9", "net_premium_credit"], ["10", "extension_payment"], ["11", "excess_social_security_rrta"],
+        ["12", "fuel_tax_credit"], ["13a", "undistributed_gains_credit"], ["13b", "repayment_credit"]
+      ]
+    },
+    "remaining": {
+      "rules": {},
+      "lines": [
+        ["13d", "deferred_section_965"], ["13z", "other_refundable_amounts"],
+        ["14", "other_payment_subtotal"], ["15", "other_payments"]
+      ]
+    }
+  },
+  "layouts": {
+    "elective": {
+      "rules": {
+        "other_payment_subtotal": ["sum", "undistributed_gains_credit", "repayment_credit",
+          "elective_payment", "deferred_section_965", "other_refundable_amounts"]
+      },
+      "lines": ["credits", "payments", ["13c", "elective_payment"], "remaining"]
+    },
+    "net": {
+      "rules": {
+        "other_payment_subtotal": ["sum", "undistributed_gains_credit", "repayment_credit",
+          "net_elective_payment", "deferred_section_965", "other_refundable_amounts"]
+      },
+      "lines": ["credits", "payments", ["13c", "net_elective_payment"], "remaining"]
+    }
+  }
+}

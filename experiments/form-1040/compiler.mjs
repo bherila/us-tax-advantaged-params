@@ -4,7 +4,10 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url)))
-export const catalog = { ...read('catalog.json'), attachments: [read('schedule-1.json')] }
+export const catalog = {
+  ...read('catalog.json'),
+  attachments: ['1', '1a', '2', '3'].map(number => read(`schedule-${number}.json`)),
+}
 const requireThat = (test, message) => { if (!test) throw new Error(message) }
 const id = value => typeof value === 'string' && /^[a-z][a-z0-9_]*$/.test(value)
 
@@ -81,70 +84,101 @@ function compileForm(data, document) {
   return layouts
 }
 
-// Resolve transfers once. Supporting rows precede the parent and cannot reference it.
-// The destination becomes a copy in whole dollars, never a second editable cents input.
-function link(parent, support, { form, transfers }) {
-  const linked = support.map(row => ({ ...row, line: form + ':' + row.line }))
-  const destinations = new Map()
-  requireThat(transfers.length > 0, 'missing transfers')
-  for (const {from, to} of transfers) {
-    const index = support.findIndex(row => row.line === from)
-    const target = parent.find(row => row.line === to)
-    requireThat(index >= 0 && support[index].refs.length && target?.op === 'input' &&
-      target.key === support[index].key && !destinations.has(to), 'invalid transfer')
-    destinations.set(to, index)
-  }
-  const keys = new Set(support.map(row => row.key))
-  for (const row of parent) {
-    if (destinations.has(row.line)) {
-      linked.push({ ...row, op: 'copy', refs: [destinations.get(row.line)] })
-    } else {
-      requireThat(!keys.has(row.key), 'unlinked concept collision')
-      linked.push({ ...row, refs: row.refs.map(i => i + support.length) })
+// Keep result rows in printed order. A form may read a parent subtotal and
+// return a deduction to a later parent line, so calculation order is separate.
+function link(parent, selected) {
+  const rows = []
+  function append(block, prefix) {
+    const start = rows.length
+    for (const row of block) {
+      rows.push({ ...row, line: prefix + row.line, refs: row.refs.map(i => start + i) })
     }
   }
-  return linked
+  for (const {form, support} of selected) append(support, form + ':')
+  append(parent, '')
+  const indices = new Map(rows.map((row, i) => [row.line, i]))
+  function copy(from, to) {
+    const index = indices.get(from)
+    const source = rows[index]
+    const target = rows[indices.get(to)]
+    requireThat(source?.refs.length && target?.op === 'input' && target.key === source.key, 'invalid transfer')
+    target.op = 'copy'
+    target.refs = [index]
+  }
+  for (const {form, transfers, imports = []} of selected) {
+    requireThat(transfers.length > 0, 'missing transfers')
+    for (const {from, to} of imports) copy(from, form + ':' + to)
+    for (const {from, to} of transfers) copy(form + ':' + from, to)
+  }
+  const keys = rows.filter(row => row.op !== 'copy').map(row => row.key)
+  requireThat(new Set(keys).size === keys.length, 'unlinked concept collision')
+
+  const order = []
+  const active = new Set()
+  const done = new Set()
+  function visit(i) {
+    if (done.has(i) || !rows[i].refs.length) return
+    requireThat(!active.has(i), 'cyclic form dependency')
+    active.add(i)
+    rows[i].refs.forEach(visit)
+    active.delete(i)
+    done.add(i)
+    order.push(i)
+  }
+  rows.forEach((_, i) => visit(i))
+  return { rows, order }
 }
 
 export function compile(data) {
-  requireThat(data.schemaVersion === 3 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
+  requireThat(data.schemaVersion === 4 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
   requireThat(data.inputUnit === 'integer_cents' && data.outputUnit === 'whole_dollars' &&
     data.rounding === 'completed_line_half_away_from_zero', 'unsupported units or rounding')
   const layouts = compileForm(data, 'f1040')
-  const programs = data.editions.map(({year, revision, layout}) => ({year, revision, layout}))
+  const names = new Set()
+  const available = new Map(data.editions.map(e => [e.year, []]))
   for (const attachment of data.attachments) {
     const { form } = attachment
-    const schedule = typeof form === 'string' && /^schedule_([1-9][0-9]*)$/.exec(form)
+    const schedule = typeof form === 'string' && /^schedule_([1-9][0-9]*[a-z]?)$/.exec(form)
     requireThat(schedule, 'invalid attachment')
+    requireThat(!names.has(form), 'duplicate attachment')
+    names.add(form)
     const forms = compileForm(attachment, 'f1040s' + schedule[1])
     for (const {year, revision, layout} of attachment.editions) {
-      const parent = data.editions.find(e => e.year === year)
-      requireThat(parent, 'missing parent edition')
-      const name = `linked_${form}_${year}`
-      requireThat(!Object.hasOwn(layouts, name), 'duplicate linked layout')
-      layouts[name] = link(layouts[parent.layout], forms[layout], attachment)
-      programs.push({ ...parent, layout: name, attachment: [form, year, revision] })
+      requireThat(available.has(year), 'missing parent edition')
+      available.get(year).push({ ...attachment, revision, support: forms[layout] })
     }
   }
-  return { layouts, programs, editions: data.editions, digest: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
+  // Compile each supported combination once. The four schedules in this pilot
+  // give at most 16 plans per edition. Intern identical rows during generation.
+  const programs = []
+  for (const {year, revision, layout} of data.editions) {
+    const sets = [[]]
+    for (const form of available.get(year)) sets.push(...sets.map(set => [...set, form]))
+    for (const selected of sets) {
+      const attachments = selected.map(a => [a.form, year, a.revision])
+      programs.push({ year, revision, attachments, ...link(layouts[layout], selected) })
+    }
+  }
+  return { programs, editions: data.editions, digest: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
 
-// Emit data only. The native consumers do not require a JSON parser, filesystem or JS runtime.
+// Emit data only. Native consumers need no JSON parser, filesystem or JS runtime.
 export function generate(dir, data = catalog) {
-  const { layouts, programs, digest } = compile(data)
+  const { programs, digest } = compile(data)
   const write = (file, text) => writeFileSync(join(dir, file), text + '\n')
-  const entries = Object.entries(layouts)
-  const ts = entries.map(([name, rows]) => '  ' + name + ': [\n' +
-    rows.map(row => '    ' + JSON.stringify(row) + ',').join('\n') + '\n  ],').join('\n')
-  const php = entries.map(([name, rows]) => '    "' + name + '" => [\n' +
-    rows.map(({line, key, op, refs}) => '        ' + JSON.stringify([line, key, op, refs]) + ',').join('\n') +
-    '\n    ],').join('\n')
-  const rs = entries.map(([name, rows]) => 'const ' + name.toUpperCase() + ': &[Row] = &[\n' +
-    rows.map(({line, key, op, refs}) => {
-      const variant = op.split('_').map(word => word[0].toUpperCase() + word.slice(1)).join('')
-      return '    Row("' + line + '", "' + key + '", Op::' + variant + ', &' + JSON.stringify(refs) + '),'
-    }).join('\n') + '\n];').join('\n')
-  const cases = format => programs.map(({year, revision, layout, attachment}) => format(year, revision, layout, attachment)).join('\n')
+  const unique = new Map()
+  const pool = []
+  function intern(row) {
+    const key = JSON.stringify(row)
+    if (!unique.has(key)) {
+      unique.set(key, pool.length)
+      pool.push(row)
+    }
+    return unique.get(key)
+  }
+  const plans = programs.map(({year, revision, attachments, rows, order}) =>
+    [year, revision, attachments, rows.map(intern), order])
+  const lines = values => values.map(v => '    ' + JSON.stringify(v) + ',').join('\n')
   write('catalog.ts', `export const digest = "${digest}"
 export type Row = {
   line: string
@@ -152,40 +186,80 @@ export type Row = {
   op: 'input' | 'nonnegative_input' | 'nonpositive_input' | 'allocated_remainder' | 'copy' | 'sum' | 'subtract' | 'positive_difference'
   refs: number[]
 }
-const rows: Record<string, Row[]> = {
-${ts}
-}
 export type Attachment = readonly [form: string, year: number, revision: string]
-export function lookup(year: number, revision: string, attachment?: Attachment): Row[] | undefined {
-${cases((y, r, l, a) => {
-  const matches = a ? `Array.isArray(attachment) && attachment.length === 3 && attachment[0] === "${a[0]}" && attachment[1] === ${a[1]} && attachment[2] === "${a[2]}"` : 'attachment === undefined'
-  return `  if (year === ${y} && revision === "${r}" && ${matches}) return rows.${l}`
-})}
+const pool: Row[] = [
+${lines(pool)}
+]
+const plans: [number, string, Attachment[], number[], number[]][] = [
+${lines(plans)}
+]
+export function lookup(year: number, revision: string, attachments: readonly Attachment[]) {
+  for (const [y, r, required, indices, order] of plans) {
+    if (year === y && revision === r && required.length === attachments.length &&
+      required.every(item => attachments.some(a => Array.isArray(a) && a.length === 3 && item.every((v,i) => v === a[i])))) {
+      return { rows: indices.map(i => pool[i]), order }
+    }
+  }
   return undefined
 }`)
   write('catalog.php', `<?php
 declare(strict_types=1);
 namespace FormPilot;
 const DIGEST = "${digest}";
-const LAYOUTS = [
-${php}
+const ROWS = [
+${lines(pool.map(({line, key, op, refs}) => [line, key, op, refs]))}
 ];
-function lookup(int $year, string $revision, ?array $attachment = null): ?array {
-    return match ([$year, $revision, $attachment]) {
-${cases((y, r, l, a) => `        [${y}, "${r}", ${JSON.stringify(a ?? null)}] => LAYOUTS["${l}"],`)}
-        default => null,
-    };
+const PLANS = [
+${lines(plans)}
+];
+function lookup(int $year, string $revision, ?array $attachments = null): ?array {
+    $attachments ??= [];
+    if (is_string($attachments[0] ?? null)) {
+        $attachments = [$attachments];
+    }
+    if (!array_is_list($attachments)) {
+        return null;
+    }
+    foreach (PLANS as [$y, $r, $required, $indices, $order]) {
+        if ($year !== $y || $revision !== $r || count($required) !== count($attachments)) {
+            continue;
+        }
+        foreach ($required as $item) {
+            if (!in_array($item, $attachments, true)) {
+                continue 2;
+            }
+        }
+        return [array_map(fn ($i) => ROWS[$i], $indices), $order];
+    }
+    return null;
 }`)
+  const rs = pool.map(({line, key, op, refs}) => {
+    const variant = op.split('_').map(word => word[0].toUpperCase() + word.slice(1)).join('')
+    return `    Row("${line}", "${key}", Op::${variant}, &${JSON.stringify(refs)}),`
+  }).join('\n')
+  const rustPlans = plans.map(([year, revision, required, indices, order]) => {
+    const links = required.map(([f,y,r]) => `("${f}",${y},"${r}")`)
+    return `    (${year}, "${revision}", &[${links}], &${JSON.stringify(indices)}, &${JSON.stringify(order)}),`
+  }).join('\n')
   write('catalog.rs', `pub const DIGEST: &str = "${digest}";
 pub enum Op { Input, NonnegativeInput, NonpositiveInput, AllocatedRemainder, Copy, Sum, Subtract, PositiveDifference }
 pub struct Row(pub &'static str, pub &'static str, pub Op, pub &'static [usize]);
-${rs}
 pub type Attachment<'a> = (&'a str, u16, &'a str);
-pub fn lookup(year: u16, revision: &str, attachment: Option<Attachment<'_>>) -> Option<&'static [Row]> {
-    match (year, revision, attachment) {
-${cases((y, r, l, a) => `        (${y}, "${r}", ${a ? `Some(("${a[0]}", ${a[1]}, "${a[2]}"))` : 'None'}) => Some(${l.toUpperCase()}),`)}
-        _ => None,
+type Plan = (u16, &'static str, &'static [Attachment<'static>], &'static [usize], &'static [usize]);
+static ROWS: &[Row] = &[
+${rs}
+];
+static PLANS: &[Plan] = &[
+${rustPlans}
+];
+pub fn lookup(year: u16, revision: &str, attachments: &[Attachment<'_>]) -> Option<(Vec<&'static Row>, &'static [usize])> {
+    for &(y, r, required, indices, order) in PLANS {
+        if year == y && revision == r && attachments.len() == required.len()
+            && required.iter().all(|item| attachments.contains(item)) {
+            return Some((indices.iter().map(|&i| &ROWS[i]).collect(), order));
+        }
     }
+    None
 }`)
 }
 

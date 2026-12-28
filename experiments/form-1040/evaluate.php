@@ -6,10 +6,11 @@ namespace FormPilot;
 /** Input amounts are integer cents. Results are [printed line, concept, dollars or status]. */
 function evaluate(int $year, string $revision, array $inputs, ?array $attachment = null): array|string
 {
-    $rows = lookup($year, $revision, $attachment);
-    if ($rows === null) {
+    $plan = lookup($year, $revision, $attachment);
+    if ($plan === null) {
         return 'unsupported_edition';
     }
+    [$rows, $order] = $plan;
     $result = [];
     $positions = [];
     foreach ($rows as $i => [$line, $key, $op, $refs]) {
@@ -36,10 +37,8 @@ function evaluate(int $year, string $revision, array $inputs, ?array $attachment
             return 'invalid_input';
         }
     }
-    foreach ($rows as $i => [, , $op, $refs]) {
-        if ($refs === []) {
-            continue;
-        }
+    foreach ($order as $i) {
+        [, , $op, $refs] = $rows[$i];
         $args = array_map(fn ($ref) => $result[$ref][2] === 'blank' ? 0 : $result[$ref][2], $refs);
         $result[$i][2] = match (true) {
             $op === 'copy' => $result[$refs[0]][2],

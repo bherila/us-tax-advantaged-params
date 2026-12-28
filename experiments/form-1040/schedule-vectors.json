@@ -42,5 +42,5 @@
   {"year": 2024, "description": "A positive cent on parenthesized 8s must fail before rounding.", "inputs": {"medicaid_exclusion": 1}, "expectError": "invalid_input"},
   {"year": 2025, "description": "A schedule with a different year cannot feed this return.", "attachment": ["schedule_1", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"},
   {"year": 2023, "description": "Do not guess a schedule revision.", "attachment": ["schedule_1", 2023, "draft"], "inputs": {}, "expectError": "unsupported_edition"},
-  {"year": 2024, "description": "Unrecognized attachments cannot reuse this schedule.", "attachment": ["schedule_2", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"}
+  {"year": 2024, "description": "Unrecognized attachments cannot reuse this schedule.", "attachment": ["schedule_99", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"}
 ]

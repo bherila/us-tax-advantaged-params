@@ -6,6 +6,9 @@ import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { catalog, compile, generate } from './compiler.mjs'
+import * as deductions from './schedule-1a-tests.mjs'
+import * as taxes from './schedule-2-tests.mjs'
+import * as credits from './schedule-3-tests.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const require = createRequire(import.meta.url)
@@ -78,27 +81,98 @@ const rest = `8z other_income, 9 total_other_income, 10 additional_income,
 const digital = `${first}, 8v digital_assets, ${rest}`
 const schedules = { 2023: `${first}, ${rest}`, 2024: digital, 2025: digital }
 const linked = JSON.parse(readFileSync(join(root, 'schedule-vectors.json')))
-for (const c of linked) {
-  const { requests: [request], golden: [output] } = fixtures([{ ...c, inputs: {} }], transcribed)
-  const inputs = request[2]
-  delete inputs.additional_income
-  delete inputs.adjustments
-  const rows = schedules[c.year].split(',').map(row => row.trim().split(' '))
+const suites = {
+  schedule_1: { inventory: schedules, totals: ['9', '10', '25', '26'], cases: linked },
+  schedule_1a: deductions,
+  schedule_2: taxes,
+  schedule_3: credits,
+}
+// These are supplied directly only when the corresponding schedule is absent.
+const destinations = {
+  schedule_1: ['additional_income', 'adjustments'],
+  schedule_1a: ['additional_deductions'],
+  schedule_2: ['additional_tax', 'other_taxes'],
+  schedule_3: ['other_nonrefundable_credits', 'other_payments'],
+}
+function scheduleRows(form, c, inputs) {
+  const { inventory, totals } = suites[form]
+  const rows = inventory[c.year].split(',').map(row => row.trim().split(' '))
+  for (const key of destinations[form]) delete inputs[key]
   for (const [line, key] of rows) {
-    if (!c.missing && !['9', '10', '25', '26'].includes(line)) inputs[key] = 0
+    if (!c.missing && !totals.includes(line)) inputs[key] = c.inputs[key] ?? 0
   }
-  for (const key of c.omit ?? []) delete inputs[key]
-  Object.assign(inputs, c.inputs)
-  requests.push([...request, c.attachment ?? ['schedule_1', c.year, String(c.year)]])
-  if (c.expectError) golden.push(output)
-  else {
-    const schedule = fixtures([{ ...c, expect: c.schedule }], schedules).golden[0]
-    golden.push([...schedule.map(([line, key, v]) => ['schedule_1:' + line, key, c.missing ? 'unknown' : v]), ...output])
+  if (c.expectError) return []
+  const schedule = fixtures([{ ...c, expect: c.schedule }], inventory).golden[0]
+  return schedule.map(([line, key, v]) => [form + ':' + line, key, c.missing ? 'unknown' : v])
+}
+for (const [form, suite] of Object.entries(suites)) {
+  for (const c of suite.cases) {
+    const { requests: [request], golden: [output] } = fixtures([{ ...c, inputs: {} }], transcribed)
+    const inputs = request[2]
+    const schedule = scheduleRows(form, c, inputs)
+    for (const key of c.omit ?? []) delete inputs[key]
+    Object.assign(inputs, c.inputs)
+    requests.push([...request, c.attachment ?? [form, c.year, String(c.year)]])
+    golden.push(c.expectError ?? [...schedule, ...output])
   }
 }
 
+// Use the same independently derived parent amounts for every subset. An omitted
+// schedule supplies its totals directly. An attached one must reproduce them.
+// Each schedule's first example for the year supplies its own printed amounts.
+const combinations = [
+  {
+    year: 2023, description: 'AGI 101. Tax 10+5 less 7 plus 7 gives 15. Payments of 5 leave 10 due.',
+    inputs: { wages_w2: 10000, additional_income: 800, adjustments: 700, tax: 1000,
+      additional_tax: 500, other_taxes: 700, other_nonrefundable_credits: 700, other_payments: 500 },
+    expect: { '1a': 100, '1z': 100, 8: 8, 9: 108, 10: 7, 11: 101, 15: 101, 16: 10, 17: 5,
+      18: 15, 20: 7, 21: 7, 22: 8, 23: 7, 24: 15, 31: 5, 32: 5, 33: 5, 37: 10 },
+  },
+  {
+    year: 2024, description: 'AGI -3−2. Tax 10+9 less 6 plus 8 gives 21. Payments of 3 leave 18 due.',
+    inputs: { additional_income: -300, adjustments: 200, tax: 1000,
+      additional_tax: 900, other_taxes: 800, other_nonrefundable_credits: 600, other_payments: 300 },
+    expect: { 8: -3, 9: -3, 10: 2, 11: -5, 16: 10, 17: 9, 18: 19, 20: 6, 21: 6,
+      22: 13, 23: 8, 24: 21, 31: 3, 32: 3, 33: 3, 37: 18 },
+  },
+  {
+    year: 2025, description: 'AGI 100+10−5 = 105. Deductions 20+9 leave 76. Tax 10+6−4+4 = 16. Payments 10+8 leave 2 to refund.',
+    inputs: { wages_w2: 10000, additional_income: 1000, adjustments: 500, tax: 1000, withheld_w2: 1000,
+      deduction: 2000, additional_deductions: 900, additional_tax: 600, other_taxes: 400,
+      other_nonrefundable_credits: 400, other_payments: 800 },
+    expect: { '1a': 100, '1z': 100, 8: 10, 9: 110, 10: 5, '11a': 105, '11b': 105, '12e': 20,
+      '13b': 9, 14: 29, 15: 76, 16: 10, 17: 6, 18: 16, 20: 4, 21: 4, 22: 12, 23: 4,
+      24: 16, '25a': 10, '25d': 10, 31: 8, 32: 8, 33: 18, 34: 2, '35a': 2 },
+  },
+]
+const demos = []
+for (const example of combinations) {
+  const { year } = example
+  const forms = Object.keys(suites).filter(form => suites[form].inventory[year])
+  for (let mask = 0; mask < 2 ** forms.length; mask++) {
+    const { requests: [request], golden: [output] } = fixtures([example], transcribed)
+    const selected = forms.filter((_, i) => mask & (1 << i))
+    const rows = selected.flatMap(form => {
+      const c = suites[form].cases.find(c => c.year === year && c.schedule && !c.missing)
+      return scheduleRows(form, c, request[2])
+    })
+    if (selected.length === forms.length) demos.push(requests.length)
+    // Request forms in reverse to check that evaluation and output order are stable.
+    requests.push([...request, selected.reverse().map(form => [form, year, String(year)])])
+    golden.push([...rows, ...output])
+  }
+}
+
+for (const selected of [
+  [['schedule_1', 2025, '2025'], ['schedule_1', 2025, '2025']],
+  [['schedule_1', 2024, '2024'], ['schedule_1a', 2024, '2024']],
+  [['schedule_1', 2024, '2024'], ['schedule_3', 2025, '2025']],
+]) {
+  requests.push([selected[0][1], selected[0][2], {}, selected])
+  golden.push('unsupported_edition')
+}
+
 // The schedule reports 10 while the return reports 12 for the same concept.
-// A missing amount cannot agree or disagree, even with a reported blank.
 const comparisons = [
   [10, 12, 'difference'], [10, 10, 'match'], ['unknown', 'blank', 'review'],
   ['blank', 0, 'match'], [0, 'blank', 'match'], ['blank', 5, 'difference'],
@@ -110,7 +184,9 @@ const tscOptions = ['--strict', '--skipLibCheck', '--target', 'es2022', '--modul
 function checkRust(dir, digest, requests, golden) {
   const value = v => typeof v === 'number' ? `Ok(${v})` : `Err(${JSON.stringify(v)})`
   const tests = requests.map(([year, revision, inputs, attachment], i) => {
-    const link = attachment ? `Some(("${attachment[0]}", ${attachment[1]}, "${attachment[2]}"))` : 'None'
+    const tuple = ([form, y, rev]) => `("${form}", ${y}, "${rev}")`
+    const link = !attachment ? 'None' : !attachment.length || Array.isArray(attachment[0])
+      ? `[${attachment.map(tuple)}]` : `Some(${tuple(attachment)})`
     const args = Object.entries(inputs).map(([k, v]) => `("${k}",${value(v)})`)
     const expected = golden[i]
     const output = typeof expected === 'string' ? `Err("${expected}")` :
@@ -132,6 +208,15 @@ function checkValidation() {
     edit(data)
     assert.throws(() => compile(data), reason)
   }
+  rejects(d => d.attachments[1].imports[0].from = '9', /invalid transfer/)
+  rejects(d => {
+    const a = d.attachments[1]
+    a.rules.additional_deductions = ['sum', 'senior_deduction', 'schedule_1a_magi']
+    d.layouts.split.rules.adjusted_gross_income = ['subtract', 'total_income', 'additional_deductions']
+  }, /cyclic form dependency/)
+  rejects(d => d.schemaVersion = 3, /unknown schema/)
+  rejects(d => d.attachments[0].imports = [{ from: '9', to: '1' }], /invalid transfer/)
+  rejects(d => d.attachments.push(d.attachments[0]), /duplicate attachment/)
   rejects(d => d.schemaVersion = 2, /unknown schema/)
   rejects(d => d.attachments[0].transfers[0].to = '10', /invalid transfer/)
   rejects(d => d.attachments[0].transfers[0].from = '99', /invalid transfer/)
@@ -287,9 +372,13 @@ try {
   // An edition is supported only once its lines are transcribed above and a vector calculates it.
   assert.deepEqual(editions.map(e => String(e.year)), Object.keys(transcribed))
   for (const { year } of editions) assert.ok(cases.some(c => c.year === year && c.expect), `No vector for ${year}`)
-  assert.deepEqual(catalog.attachments[0].editions.map(e => String(e.year)), Object.keys(schedules))
-  for (const year of Object.keys(schedules)) {
-    assert.ok(linked.some(c => String(c.year) === year && c.schedule && !c.missing), `No schedule vector for ${year}`)
+  assert.deepEqual(catalog.attachments.map(a => a.form), Object.keys(suites))
+  for (const {form, editions} of catalog.attachments) {
+    const suite = suites[form]
+    assert.deepEqual(editions.map(e => String(e.year)), Object.keys(suite.inventory))
+    for (const {year} of editions) {
+      assert.ok(suite.cases.some(c => c.year === year && c.schedule && !c.missing), `No ${form} vector for ${year}`)
+    }
   }
   generate(work)
   for (const file of ['evaluate.ts', 'evaluate.rs']) copyFileSync(join(root, file), join(work, file))
@@ -300,7 +389,7 @@ try {
   if (output.length) {
     assert.ok(output[0].endsWith('.xlsx') && !existsSync(output[0]), 'Choose a new .xlsx path')
   }
-  const php = run('php', [join(root, 'check.php'), work, ...output], JSON.stringify({ requests, comparisons }))
+  const php = run('php', [join(root, 'check.php'), work, ...output], JSON.stringify({ requests, comparisons, demos, sources: Object.assign({}, catalog.inputs, ...catalog.attachments.map(a => a.inputs)) }))
   assert.deepEqual(JSON.parse(php), [digest, golden])
   console.log(`PASS: ${requests.length} vectors in TypeScript, PHP and Rust. XLSX round-trip, edits and snapshot passed.`)
 } finally {

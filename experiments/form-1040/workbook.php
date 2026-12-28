@@ -87,7 +87,7 @@ function addSheets(
     Spreadsheet $book, array $sources, int $year, string $revision, array $inputs,
     ?array $attachment = null, ?array $snapshot = null, array $reported = [],
 ): array {
-    $rows = lookup($year, $revision, $attachment) ?? throw new \InvalidArgumentException('unsupported_edition');
+    [$rows] = lookup($year, $revision, $attachment) ?? throw new \InvalidArgumentException('unsupported_edition');
     $result = $snapshot ?? evaluate($year, $revision, $inputs, $attachment);
     if (is_string($result)) {
         throw new \InvalidArgumentException($result);
@@ -95,41 +95,62 @@ function addSheets(
     if (count($rows) !== count($result)) {
         throw new \InvalidArgumentException('invalid_snapshot');
     }
+    // Allocate every tab before writing links. A supporting form can depend on
+    // the parent even when its tab precedes the parent in the exported book.
+    $groups = [];
+    $locations = [];
+    foreach ($rows as $i => [$line]) {
+        $form = str_contains($line, ':') ? explode(':', $line)[0] : 1040;
+        $groups[$form][] = $i;
+        $locations[$i] = [$form, count($groups[$form]) - 1];
+    }
     $sheets = [];
-    $offset = 0;
-    if ($attachment !== null) {
-        $prefix = $attachment[0].':';
-        while (isset($rows[$offset]) && str_starts_with($rows[$offset][0], $prefix)) {
-            ++$offset;
+    $names = [];
+    foreach ($groups as $form => $indices) {
+        $name = $form === 1040 ? 'Form 1040' : 'Schedule '.strtoupper(substr($form, strlen('schedule_')));
+        if ($name === 'Schedule 1A') {
+            $name = 'Schedule 1-A';
         }
-        $name = ucwords(str_replace('_', ' ', $attachment[0]));
-        $sheets[] = renderSheet($book, $sources, $year, $name, $inputs, array_slice($rows, 0, $offset),
-            array_slice($result, 0, $offset), $snapshot !== null, [], $reported);
+        $names[$form] = $name;
+        $title = "$year $name".($snapshot !== null ? ' Snapshot' : '');
+        $sheet = $book->createSheet();
+        $sheet->setTitle($book->sheetNameExists($title) ? $title.' '.$book->getSheetCount() : $title);
+        $sheets[$form] = $sheet;
     }
-    $main = array_slice($rows, $offset);
-    $links = [];
-    foreach ($main as $i => [$line, , $op, $refs]) {
-        if ($op === 'copy' && $refs[0] < $offset) {
-            $ref = $refs[0];
-            $links[$line] = [$sheets[0]->getTitle(), $ref + 3, $rows[$ref][0]];
-        } else {
-            $main[$i][3] = array_map(fn ($ref) => $ref - $offset, $refs);
+    foreach ($groups as $form => $indices) {
+        $local = $values = $links = [];
+        foreach ($indices as $i) {
+            [$line, $key, $op, $refs] = $rows[$i];
+            foreach ($refs as $j => $ref) {
+                [$source, $position] = $locations[$ref];
+                if ($source !== $form) {
+                    if ($op !== 'copy') {
+                        throw new \LogicException('invalid transfer');
+                    }
+                    $label = explode(':', $rows[$ref][0], 2)[1] ?? $rows[$ref][0];
+                    $links[$line] = [$sheets[$source]->getTitle(), $position + 3, $label];
+                }
+                $refs[$j] = $position;
+            }
+            $local[] = [$line, $key, $op, $refs];
+            $values[] = $result[$i];
         }
+        renderSheet($sheets[$form], $sources, $year, $names[$form], $inputs, $local,
+            $values, $snapshot !== null, $links, $reported);
     }
-    $sheets[] = renderSheet($book, $sources, $year, 'Form 1040', $inputs, $main,
-        array_slice($result, $offset), $snapshot !== null, $links, $reported);
-    return $sheets;
+    return array_values($sheets);
 }
 
 function renderSheet(
-    Spreadsheet $book, array $sources, int $year, string $name, array $inputs,
+    Worksheet $sheet, array $sources, int $year, string $name, array $inputs,
     array $rows, array $result, bool $frozen, array $links, array $reported,
-): Worksheet {
+): void {
     $labels = array_map(fn ($row) => explode(':', $row[0], 2)[1] ?? $row[0], $rows);
-    $sheet = $book->createSheet();
-    $title = "$year $name".($frozen ? ' Snapshot' : '');
-    $sheet->setTitle($book->sheetNameExists($title) ? $title.' '.$book->getSheetCount() : $title);
+    $reported = array_intersect_key($reported, array_flip(array_column($rows, 0)));
     $sheet->mergeCells('A1:H1')->setCellValue('A1', "$year   /   $name   •   Synthetic ".($frozen ? 'snapshot' : 'example   •   Blue cells take cents   •   Type blank for no entry   •   Clear for unknown'));
+    if (!$frozen && $name === 'Schedule 1-A') {
+        $sheet->setCellValue('A1', "$year   /   $name   •   Synthetic   •   Blue cells take cents   •   Supply caps, eligibility and phaseouts separately when inputs change");
+    }
     $sheet->fromArray(['Line', 'Concept', 'Input (¢)', 'Amount ($)', 'Baseline ($)', 'Change ($)', 'Check', 'Source or printed lines'], null, 'A2');
     $sheet->getStyle('A1:H2')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
     $sheet->getStyle('A1:H2')->getFill()->setFillType('solid')->getStartColor()->setRGB('145656');
@@ -158,7 +179,7 @@ function renderSheet(
         $sheet->setCellValueExplicit("A$row", $labels[$i], 's');
         $sheet->setCellValue("B$row", ucfirst(str_replace('_', ' ', $key)));
         $link = $links[$line] ?? null;
-        $note = $link ? "From $link[0] • line ".explode(':', $link[2])[1]
+        $note = $link ? "From $link[0] • line $link[2]"
             : ($refs ? explain($labels, $op, $refs) : $sources[$key]);
         $sheet->setCellValueExplicit("H$row", $note, 's');
         if ($refs) {
@@ -212,5 +233,4 @@ function renderSheet(
         $sheet->getStyle("G3:G$end")->setConditionalStyles([$attention]);
     }
     $sheet->getStyle('C3:F'.$sheet->getHighestRow())->getNumberFormat()->setFormatCode('#,##0;[Red](#,##0);0');
-    return $sheet;
 }

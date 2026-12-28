@@ -9,9 +9,13 @@ const amount = (value: Result[2]): number | undefined =>
   typeof value === 'number' ? value : value === 'blank' ? 0 : undefined
 
 /** Supply completed line totals in cents. Return printed occurrences in whole dollars. */
-export function evaluate(year: number, revision: string, inputs: Record<string, Value>, attachment?: Attachment): Result[] | string {
-  const rows = lookup(year, revision, attachment)
-  if (!rows) return 'unsupported_edition'
+export function evaluate(year: number, revision: string, inputs: Record<string, Value>, attachments: Attachment | readonly Attachment[] = []): Result[] | string {
+  const single = (value: Attachment | readonly Attachment[]): value is Attachment => typeof value[0] === 'string'
+  if (!Array.isArray(attachments)) return 'unsupported_edition'
+  const selected = single(attachments) ? [attachments] : attachments
+  const plan = lookup(year, revision, selected)
+  if (!plan) return 'unsupported_edition'
+  const { rows, order } = plan
   // Load inputs first. The earlier settlement lines depend on printed lines 36 and 38.
   const result: Result[] = rows.map(row => [row.line, row.key, 'unknown'])
   for (const [key, value] of Object.entries(inputs)) {
@@ -26,8 +30,8 @@ export function evaluate(year: number, revision: string, inputs: Record<string, 
       result[i][2] = value
     } else return 'invalid_input'
   }
-  for (const [i, {op, refs}] of rows.entries()) {
-    if (!refs.length) continue
+  for (const i of order) {
+    const {op, refs} = rows[i]
     const args = refs.map(j => amount(result[j][2]))
     if (op === 'copy') {
       result[i][2] = result[refs[0]][2]

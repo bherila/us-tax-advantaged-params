@@ -785,3 +785,51 @@ The 2024 and 2025 editions add digital asset income on 8v. Parentheses on 8a, 8d
 and 8s indicate reductions. Page 2 reserves 22, totals the 24-series on 25 and
 transfers line 26 to Form 1040 line 10. The example uses completed line amounts.
 It does not calculate eligibility or derive them from supporting documents.
+
+### Schedule 1-A transfers
+
+The [2025 Schedule 1-A](https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf)
+copies Form 1040 line 11b to line 1. Lines 2e and 3 combine supplied addbacks
+with that amount. Lines 8, 16, 25 and 31 repeat line 3. Lines 10, 18, 27 and 33
+show signed differences from supplied thresholds. Line 38 adds 13, 21, 30
+and 37 and transfers the result to Form 1040 line 13b.
+
+The pilot represents dollar amounts only. It uses column (iii) on 22a and
+22b, excludes column (ii) and vehicle identifiers, and omits the counts on
+11, 19 and 28. The caller supplies eligibility decisions, completed tips on
+4c and 5, capped amounts on 7, 15 and 24, filing status thresholds, reductions
+on 12, 20, 29 and 34, and the amounts on 35 and 36a–b. Revisit these inputs
+after changing income or eligibility. Changes to AGI update the differences
+but do not recompute the caps, phaseouts or eligible shares.
+
+### Schedule 2 transfers
+
+The [2023 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2023.pdf),
+[2024 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2024.pdf) and
+[2025 Schedule 2](https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf) transfer
+line 3 to Form 1040 line 17 before credits and line 21 to line 23 after credits.
+In 2024 the premium repayment moved to 1a, the alternative minimum tax moved
+to 2, and lines 1z and 19 entered the totals. The 2023 form reserves line 19.
+The 2025 form reserves line 10. In all three editions, line 21 includes lines 5
+and 6 through 7 and the 17-series through 18. It excludes the installment on
+20. The caller supplies completed amounts from other forms, including any
+negative Form 8978 adjustment on 17z. See the Form 1040 instructions for
+[2023 p. 101](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=101),
+[2024 p. 100](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=100)
+and [2025 p. 114](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=114).
+
+### Schedule 3 transfers
+
+The [2023 Schedule 3](https://www.irs.gov/pub/irs-prior/f1040s3--2023.pdf) uses two
+pages. The [2024](https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf) and
+[2025](https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf) editions fit on one.
+Line 7 totals the 6-series, excluding reserved 6e. Line 8 combines that subtotal
+with lines 1–4, 5a and 5b and transfers to Form 1040 line 20. Line 14 totals
+the 13-series. Line 15 adds lines 9–12 and 14 and transfers to Form 1040 line 31.
+Line 13c changes from Form 3800 column (i) to the net amount in column (j) in 2024.
+The caller supplies completed credits and payments, including the worksheet result
+for 6l and the edition-specific amount on 13z. Eligibility, source worksheets and
+free-text descriptions are outside the catalog. See the Form 1040 instructions
+for [2023 pp. 103–104](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=103),
+[2024 pp. 102–103](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=102) and
+[2025 pp. 116–117](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=116).
