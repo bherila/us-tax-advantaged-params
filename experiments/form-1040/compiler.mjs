@@ -146,7 +146,7 @@ function link(parent, selected) {
 }
 
 export function compile(data) {
-  requireThat(data.schemaVersion === 5 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
+  requireThat(data.schemaVersion === 6 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
   requireThat(data.inputUnit === 'integer_cents' && data.outputUnit === 'whole_dollars' &&
     data.rounding === 'completed_line_half_away_from_zero', 'unsupported units or rounding')
   // Each family owns its input/rule namespace. A reported total in one edition
@@ -172,7 +172,9 @@ export function compile(data) {
     const forms = compileForm(attachment, 'f1040s' + schedule[1])
     for (const {year, revision, layout} of attachment.editions) {
       requireThat(available.has(year), 'missing parent edition')
-      available.get(year).push({ ...attachment, revision, support: forms[layout] })
+      // An edition can renumber the lines that a schedule exchanges with its parent.
+      const transfers = attachment.layouts[layout].transfers ?? attachment.transfers
+      available.get(year).push({ ...attachment, transfers, revision, support: forms[layout] })
     }
   }
   // Compile each supported combination once. The four schedules in this pilot

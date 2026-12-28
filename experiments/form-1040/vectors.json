@@ -39,7 +39,10 @@
     "other_payments": 0,
     "applied_to_next_year": 0,
     "estimated_penalty": 0,
-    "refundable_adoption_credit": 0
+    "refundable_adoption_credit": 0,
+    "nonitemizer_charitable_deduction": 0,
+    "section_1062_installment": 0,
+    "federal_public_benefit": 0
   },
   "cases": [
     {
@@ -97,8 +100,8 @@
       "expect": {"1a": 10000000000, "1z": 10000000000, "2b": 10000000000, "3b": 10000000000, "4b": 10000000000, "5b": 10000000000, "6b": 10000000000, "7": 10000000000, "8": 10000000000, "9": 80000000000, "10": 0, "11": 80000000000, "12": 10000000000, "13": 10000000000, "14": 20000000000, "15": 60000000000}
     },
     {
-      "description": "The 2026 edition adds 12f and reverses the meanings of 13a and 13b. Never fall back to 2025.",
-      "year": 2026,
+      "description": "The 2027 edition is not supported. Lines are renumbered often, so never fall back to 2026.",
+      "year": 2027,
       "inputs": {},
       "expectError": "unsupported_edition"
     },
@@ -218,6 +221,36 @@
       "description": "Lines 7 and 8 may be losses. 10−4−3 = 3 on line 9. A negative line 6a is not part of any total.",
       "inputs": {"wages_w2": 1000, "social_security": -200, "capital_gain_loss": -400, "additional_income": -300},
       "expect": {"1a": 10, "1z": 10, "6a": -2, "7": -4, "8": -3, "9": 3, "11": 3, "15": 3}
+    },
+    {
+      "year": 2026,
+      "description": "2026 lines 9–15. Wages 120 less 20 leave 100 on both AGI lines. Line 14 adds 12e, 12f, 13a and 13b as 30+10+6+4 = 50, so 50 is taxable.",
+      "inputs": {"wages_w2": 12000, "adjustments": 2000, "deduction": 3000, "nonitemizer_charitable_deduction": 1000, "additional_deductions": 600, "qualified_business_income_deduction": 400},
+      "expect": {"1a": 120, "1z": 120, "9": 120, "10": 20, "11a": 100, "11b": 100, "12e": 30, "12f": 10, "13a": 6, "13b": 4, "14": 50, "15": 50}
+    },
+    {
+      "year": 2026,
+      "description": "2026 page 2. Each amount is a different power of two. Line 24a is 512+1024 = 1536 and 24c adds 2048 of installment for 3584. Line 32a adds 27a through 31, 16+32+64+128+256 = 496, and 32c takes off 48 for 448. Line 33 adds 7, 8 and 448 = 463. With a penalty of 4096, line 37 is 3584+4096−463 = 7217.",
+      "inputs": {"additional_deductions": 0, "tax": 51200, "other_taxes": 102400, "section_1062_installment": 204800, "withheld_w2": 100, "withheld_1099": 200, "other_withholding": 400, "estimated_payments": 800, "earned_income_credit": 1600, "additional_child_credit": 3200, "opportunity_credit": 6400, "refundable_adoption_credit": 12800, "other_payments": 25600, "federal_public_benefit": 4800, "estimated_penalty": 409600},
+      "expect": {"16": 512, "18": 512, "22": 512, "23": 1024, "24a": 1536, "24b": 2048, "24c": 3584, "25a": 1, "25b": 2, "25c": 4, "25d": 7, "26": 8, "27a": 16, "28": 32, "29": 64, "30": 128, "31": 256, "32a": 496, "32b": 48, "32c": 448, "33": 463, "37": 7217, "38": 4096}
+    },
+    {
+      "year": 2026,
+      "description": "Line 34 compares payments with 24c, not 24a. Payments of 20 less 5+7 leave 8. After a penalty of 1 and 3 carried to 2027, 4 is refunded.",
+      "inputs": {"additional_deductions": 0, "tax": 500, "section_1062_installment": 700, "estimated_payments": 2000, "estimated_penalty": 100, "applied_to_next_year": 300},
+      "expect": {"16": 5, "18": 5, "22": 5, "24a": 5, "24b": 7, "24c": 12, "26": 20, "33": 20, "34": 8, "35a": 4, "36": 3, "38": 1}
+    },
+    {
+      "year": 2026,
+      "description": "An unread 32b blocks 32c, payments and settlement. Total tax of 6 and the 9 of credits on 32a remain available.",
+      "inputs": {"additional_deductions": 0, "tax": 600, "earned_income_credit": 900, "federal_public_benefit": "unknown"},
+      "expect": {"16": 6, "18": 6, "22": 6, "24a": 6, "24c": 6, "27a": 9, "32a": 9, "32b": "unknown", "32c": "unknown", "33": "unknown", "34": "unknown", "35a": "unknown", "37": "unknown"}
+    },
+    {
+      "year": 2025,
+      "description": "Lines 12f, 24b and 32b do not exist in 2025.",
+      "inputs": {"section_1062_installment": 100},
+      "expectError": "unexpected_input"
     }
   ]
 }

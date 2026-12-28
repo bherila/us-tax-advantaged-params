@@ -65,7 +65,7 @@ def header(words, year, form, side):
 
     if form == "1040":
         if side == 1:
-            y = 36 if year == "2025" else 47
+            y = 36 if int(year) >= 2025 else 47
             return near("1040", 67, y) and near("individual", 149, y+5) and near(year, 324, y)
         return near("1040", 62, 30) and near(year, 81, 30) and near("2", 573, 29)
     number = form.split("_")[1].replace("1a", "1-a")
@@ -73,17 +73,19 @@ def header(words, year, form, side):
         return (near("schedule", 64, 41) and near(number, 98, 41)
                 and near("1040", 77, 52) and near(year, 533, 58))
     return (near("schedule", 51, 41) and near(number, 69, 41) and near("1040", 105, 41)
-            and near(year, 125, 41) and near("2", 573, 41))
+            and near(year, 125, 41) and near(str(side), 573, 41))
 
 
 def locate(words, columns):
     for column, labels in columns.items():
-        left = int(column)
+        # Schedule 1-A labels the rows of its tables at the left. "504@53" is the amount
+        # box at 504 with its label centered at 53. 2025 prints only the row's letter.
+        box, _, row = column.partition("@")
+        left = int(box)
         anchor, right = COLUMNS[left]
         for line, y in labels.items():
-            # Schedule 1-A line 22 has its row letters at the left of the table.
-            tag, x = (line[-1], 53) if line in ("22a", "22b") else (line, anchor)
-            matches = [cy for text, cx, cy in words if text == tag and abs(cx-x) <= 4 and abs(cy-y) <= 3]
+            tags, x = ((line, line[-1]), int(row)) if row else ((line,), anchor)
+            matches = [cy for text, cx, cy in words if text in tags and abs(cx-x) <= 4 and abs(cy-y) <= 3]
             yield line, left, right, y, len(matches) == 1
 
 
@@ -149,7 +151,8 @@ def extract(path):
 def translated_offset(pixels, columns):
     # Require a unique alignment of the printed rules as well as the text.
     # At 144 dpi a thin lower border can occupy either adjacent pixel.
-    centers = columns.get("504", {}).values()
+    centers = [y for column, labels in columns.items() if column.partition("@")[0] == "504"
+               for y in labels.values()]
     if len(centers) < 2:
         return None
 

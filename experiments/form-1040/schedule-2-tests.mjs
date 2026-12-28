@@ -18,8 +18,21 @@ export const inventory = {
     ${employment}, 10 homebuyer_repayment, ${other}, ${end}`,
   2024: `${additions}, ${employment}, 10 homebuyer_repayment, ${other}, 19 epe_recapture_part_two, ${end}`,
   2025: `${additions}, ${employment}, ${other}, 19 epe_recapture_part_two, ${end}`,
+  // Part II is regrouped in 2026. Section A holds income taxes, Section B employment and other taxes.
+  2026: `${additions}, 4 self_employment_tax, 5 tax_favored_distribution_tax, 6 net_investment_tax,
+    7 timeshare_interest, 8 deferred_installment_interest, 9 housing_credit_recapture, 10 epe_recapture_part_two,
+    11 self_employment_medicare_tax, 12 section_965_installment, 13a other_credit_recapture,
+    13b mortgage_subsidy_recapture, 13c hsa_distribution_tax, 13d hsa_eligibility_tax, 13e archer_msa_tax,
+    13f medicare_msa_tax, 13g charity_recapture, 13h section_409a_tax, 13i section_457a_tax,
+    13j excess_benefits_tax, 13k parachute_tax, 13l trust_distribution_tax, 13m insider_stock_tax,
+    13n lookback_interest, 13o nonresident_tax, 13z remaining_taxes, 14 total_line_13_taxes,
+    15 additional_income_taxes, 16a tips_payroll_tax, 16b wages_payroll_tax, 16c extra_payroll_tax,
+    17a household_employment_tax, 17b wage_medicare_tax, 17c uncollected_payroll_tax, 17d other_employment_taxes,
+    18 excess_contribution_tax, 19a fund_distribution_interest, 19b fund_line_24_interest, 19c fund_interest,
+    20 employment_and_remaining_taxes, 21 other_taxes`,
 }
-export const totals = ['1z', '3', '7', '18', '21']
+export const totals = year => year === 2026
+  ? ['1z', '3', '14', '15', '16c', '17d', '19c', '20', '21'] : ['1z', '3', '7', '18', '21']
 
 export const cases = [
   {
@@ -123,5 +136,39 @@ export const cases = [
     inputs: { additional_deductions: 0 },
     schedule: { '1z': 7, 3: 8, 7: 2, 18: 18, 21: 30 },
     expect: { 17: 8, 18: 8, 22: 8, 23: 30, 24: 38, 37: 38 },
+  },
+  {
+    year: 2026,
+    description: 'AMT of 3 and a premium repayment of 2 give 5 on line 3. Section A adds 10 of self-employment tax, ' +
+      '4 on 5, 6 of investment tax, 2 on 11 and the 7 on 13c for 29 on 15. Line 12 is left out. Section B adds 1+2 on 16c, ' +
+      '8 on 17b, 5 on 18 and 3 on 19b for 19 on 20. Form 1040 takes 5 before credits and 48 after for 53.',
+    inputs: { additional_deductions: 0, alternative_minimum_tax: 300, advance_premium_repayment: 200,
+      self_employment_tax: 1000, tax_favored_distribution_tax: 400, net_investment_tax: 600,
+      self_employment_medicare_tax: 200, section_965_installment: 90000, hsa_distribution_tax: 700,
+      tips_payroll_tax: 100, wages_payroll_tax: 200, wage_medicare_tax: 800, excess_contribution_tax: 500,
+      fund_line_24_interest: 300 },
+    schedule: { '1a': 2, '1z': 2, 2: 3, 3: 5, 4: 10, 5: 4, 6: 6, 11: 2, 12: 900, '13c': 7, 14: 7, 15: 29,
+      '16a': 1, '16b': 2, '16c': 3, '17b': 8, '17d': 8, 18: 5, '19b': 3, '19c': 3, 20: 19, 21: 48 },
+    expect: { 17: 5, 18: 5, 22: 5, 23: 48, '24a': 53, '24c': 53, 37: 53 },
+  },
+  {
+    year: 2026,
+    each: 100,
+    description: 'One dollar on every line. Line 14 adds the 16 lines from 13a through 13o and 13z. Line 15 adds ' +
+      '4 through 11 and 14, so 8+16 = 24. Line 16c adds 2, 17d adds 3 and 19c adds 2. Line 20 adds 2+3+1+2 = 8 ' +
+      'and line 21 is 32. Line 12 is left out.',
+    inputs: { additional_deductions: 0 },
+    schedule: { '1z': 7, 3: 8, 14: 16, 15: 24, '16c': 2, '17d': 3, '19c': 2, 20: 8, 21: 32 },
+    expect: { 17: 8, 18: 8, 22: 8, 23: 32, '24a': 40, '24c': 40, 37: 40 },
+  },
+  {
+    year: 2026,
+    description: 'The 2026 form splits Form 5329 between lines 5 and 18. Reject the combined amount from line 8 of earlier editions.',
+    inputs: { additional_deductions: 0, tax_favored_account_tax: 100 }, expectError: 'unexpected_input',
+  },
+  {
+    year: 2026,
+    description: 'The 2026 form splits Form 8959 between lines 11 and 17b. Reject the combined amount from line 11 of earlier editions.',
+    inputs: { additional_deductions: 0, additional_medicare_tax: 100 }, expectError: 'unexpected_input',
   },
 ]

@@ -74,5 +74,13 @@
     "inputs": {"wages_w2": 10000, "net_operating_loss": -100, "foreign_income_exclusion": -100, "medicaid_exclusion": -100, "additional_deductions": 0},
     "schedule": {"8a": -1, "8d": -1, "8s": -1, "9": 17, "10": 24, "25": 12, "26": 24},
     "expect": {"1a": 100, "1z": 100, "8": 24, "9": 124, "10": 24, "11a": 100, "11b": 100, "15": 100}
+  },
+  {
+    "year": 2026,
+    "each": 100,
+    "description": "One dollar on every line, with 8a, 8d and 8s as reductions. The 2026 lines are those of 2025. Line 9 is 20-3 = 17, and line 10 adds 7 lines for 24. Line 25 adds 12 lines, and 26 adds 12 more for 24. Wages of 100 give AGI of 100+24-24 = 100.",
+    "inputs": {"wages_w2": 10000, "net_operating_loss": -100, "foreign_income_exclusion": -100, "medicaid_exclusion": -100, "additional_deductions": 0},
+    "schedule": {"8a": -1, "8d": -1, "8s": -1, "9": 17, "10": 24, "25": 12, "26": 24},
+    "expect": {"1a": 100, "1z": 100, "8": 24, "9": 124, "10": 24, "11a": 100, "11b": 100, "15": 100}
   }
 ]

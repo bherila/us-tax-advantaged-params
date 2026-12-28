@@ -24,10 +24,10 @@ def page(year="2025", form="1040", side=1, mode="normal"):
     if mode != "state":
         if form == "1040":
             if side == 1:
-                y = 36 if year == "2025" else 47
+                y = 36 if int(year) >= 2025 else 47
                 text(67, y, "1040")
                 text(149, y+5, "Individual")
-                text(324, y, "2026" if mode == "unsupported" else year)
+                text(324, y, "2027" if mode == "unsupported" else year)
             else:
                 text(62, 30, "1040")
                 text(81, 30, year)
@@ -44,7 +44,7 @@ def page(year="2025", form="1040", side=1, mode="normal"):
                 text(69, 41, name)
                 text(105, 41, "1040")
                 text(125, 41, year)
-                text(573, 41, "2")
+                text(573, 41, str(side))
     else:
         text(200, 45, "2025 State Individual Income Tax Return")
     if mode == "instructions":
@@ -53,15 +53,16 @@ def page(year="2025", form="1040", side=1, mode="normal"):
         pdf.showPage()
         return
     for column, labels in layouts[year][form][side-1].items():
+        box, _, row = column.partition("@")
         for line, y in labels.items():
             if mode == "damaged" and y < 600:
                 continue
             if mode == "unclear" and line == "1d":
                 continue
-            if line in ("22a", "22b"):
-                text(53, y, line[-1])
+            if row:
+                text(int(row), y, line[-1] if year == "2025" else line)
             else:
-                text({"252": 241, "410": 400, "414": 400, "504": 493}[column], y, line)
+                text({"252": 241, "410": 400, "414": 400, "504": 493}[box], y, line)
     if mode in ("first", "changed"):
         for y, value in [(456, "1,200." if mode == "first" else "1201"),
                          (564, "1200"), (696, "(10)"), (720, "8"),

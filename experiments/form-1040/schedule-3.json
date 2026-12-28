@@ -3,7 +3,8 @@
   "editions": [
     {"year": 2023, "revision": "2023", "layout": "elective", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2023.pdf"},
     {"year": 2024, "revision": "2024", "layout": "net", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2024.pdf"},
-    {"year": 2025, "revision": "2025", "layout": "net", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf"}
+    {"year": 2025, "revision": "2025", "layout": "net", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2025.pdf"},
+    {"year": 2026, "revision": "2026", "layout": "farmland", "source": "https://www.irs.gov/pub/irs-prior/f1040s3--2026.pdf"}
   ],
   "transfers": [
     {"from": "8", "to": "20"},
@@ -14,8 +15,8 @@
     "dependent_care_credit": "Form 2441 line 11",
     "education_credits": "Form 8863 line 19",
     "savers_credit": "Form 8880",
-    "residential_clean_energy": "Form 5695 line 15",
-    "home_improvement_credit": "Form 5695 line 32",
+    "residential_clean_energy": "Form 5695 line 15 (2023–2025) or line 3 (2026)",
+    "home_improvement_credit": "Form 5695 line 32 (2023–2025)",
     "general_business_credit": "Form 3800 business credit",
     "prior_minimum_tax_credit": "Form 8801",
     "nonrefundable_adoption_credit": "Form 8839 nonrefundable portion",
@@ -38,6 +39,7 @@
     "elective_payment": "Form 3800 Part III line 6 column (i)",
     "net_elective_payment": "Form 3800 Part III line 6 column (j)",
     "deferred_section_965": "Deferred net section 965 liability",
+    "section_1062_liability": "Form 1062 line 14 (2026)",
     "other_refundable_amounts": "Completed line 13z under this edition's rules"
   },
   "nonnegative": [
@@ -49,7 +51,7 @@
     "used_clean_vehicle_credit", "remaining_nonrefundable_credits", "net_premium_credit",
     "extension_payment", "excess_social_security_rrta", "fuel_tax_credit", "undistributed_gains_credit",
     "repayment_credit", "elective_payment", "net_elective_payment", "deferred_section_965",
-    "other_refundable_amounts"
+    "section_1062_liability", "other_refundable_amounts"
   ],
   "rules": {
     "other_credit_subtotal": ["sum", "general_business_credit", "prior_minimum_tax_credit",
@@ -66,7 +68,12 @@
       "rules": {},
       "lines": [
         ["1", "foreign_tax_credit"], ["2", "dependent_care_credit"], ["3", "education_credits"],
-        ["4", "savers_credit"], ["5a", "residential_clean_energy"], ["5b", "home_improvement_credit"],
+        ["4", "savers_credit"], ["5a", "residential_clean_energy"]
+      ]
+    },
+    "more_credits": {
+      "rules": {},
+      "lines": [
         ["6a", "general_business_credit"], ["6b", "prior_minimum_tax_credit"],
         ["6c", "nonrefundable_adoption_credit"], ["6d", "elderly_disabled_credit"],
         ["6f", "clean_vehicle_credit"], ["6g", "mortgage_interest_credit"], ["6h", "dc_homebuyer_credit"],
@@ -85,7 +92,7 @@
     "remaining": {
       "rules": {},
       "lines": [
-        ["13d", "deferred_section_965"], ["13z", "other_refundable_amounts"],
+        ["13z", "other_refundable_amounts"],
         ["14", "other_payment_subtotal"], ["15", "other_payments"]
       ]
     }
@@ -96,14 +103,32 @@
         "other_payment_subtotal": ["sum", "undistributed_gains_credit", "repayment_credit",
           "elective_payment", "deferred_section_965", "other_refundable_amounts"]
       },
-      "lines": ["credits", "payments", ["13c", "elective_payment"], "remaining"]
+      "lines": [
+        "credits", ["5b", "home_improvement_credit"], "more_credits", "payments",
+        ["13c", "elective_payment"], ["13d", "deferred_section_965"], "remaining"
+      ]
     },
     "net": {
       "rules": {
         "other_payment_subtotal": ["sum", "undistributed_gains_credit", "repayment_credit",
           "net_elective_payment", "deferred_section_965", "other_refundable_amounts"]
       },
-      "lines": ["credits", "payments", ["13c", "net_elective_payment"], "remaining"]
+      "lines": [
+        "credits", ["5b", "home_improvement_credit"], "more_credits", "payments",
+        ["13c", "net_elective_payment"], ["13d", "deferred_section_965"], "remaining"
+      ]
+    },
+    "farmland": {
+      "rules": {
+        "other_nonrefundable_credits": ["sum", "foreign_tax_credit", "dependent_care_credit", "education_credits",
+          "savers_credit", "residential_clean_energy", "other_credit_subtotal"],
+        "other_payment_subtotal": ["sum", "undistributed_gains_credit", "repayment_credit", "net_elective_payment",
+          "deferred_section_965", "section_1062_liability", "other_refundable_amounts"]
+      },
+      "lines": [
+        "credits", "more_credits", "payments", ["13c", "net_elective_payment"],
+        ["13d", "deferred_section_965"], ["13e", "section_1062_liability"], "remaining"
+      ]
     }
   }
 }
