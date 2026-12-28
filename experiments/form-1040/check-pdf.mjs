@@ -14,11 +14,11 @@ try {
     [fileURLToPath(new URL('./pdf_fixtures.py', import.meta.url)), dir])
   const data = extract(join(dir, 'mixed.pdf'))
   const report = review(data)
-  assert.equal(report.pages, 28)
+  assert.equal(report.pages, 32)
   assert.equal(report.ignored, 9)
   assert.deepEqual(report.unassigned, [3, 23, 28])
-  assert.equal(report.returns.length, 5)
-  const [first, same, changed, partial, duplicate] = report.returns
+  assert.equal(report.returns.length, 6)
+  const [first, same, changed, partial, duplicate, edges] = report.returns
   assert.deepEqual(first.pages, [4, 6, 8, 9])
   assert.equal(same.copy.status, 'same readings')
   assert.equal(changed.copy.status, 'different readings')
@@ -47,6 +47,19 @@ try {
   assert.equal(duplicate.issues[0].reason, 'duplicate')
   assert.equal(row(duplicate, '16').observations.length, 2)
   assert.equal(row(duplicate, '16').status, 'review')
+  for (const line of ['1a', '1c', '1d', '1e', 'schedule_1:8a']) {
+    assert.equal(row(edges, line).observations[0].dollars, 'unknown', line)
+    assert.equal(row(edges, line).status, 'review')
+  }
+  for (const line of ['1z', 'schedule_1:9', '8', '9']) {
+    assert.equal(row(edges, line).calculated, 'unknown', line)
+    assert.equal(row(edges, line).status, 'review')
+  }
+  for (const line of ['1b', 'schedule_1:8b', 'schedule_1:8d']) {
+    assert.equal(row(edges, line).observations[0].dollars, 'blank', line)
+    assert.equal(row(edges, line).status, 'input')
+  }
+  assert.equal(row(edges, '1f').observations[0].dollars, 0)
   assert.doesNotMatch(JSON.stringify(summary(report)), /1200|1198/)
   assert.doesNotMatch(JSON.stringify(report), /METADATA-CANARY|999999|State Individual|Voucher/)
   const path = join(dir, 'example.html')

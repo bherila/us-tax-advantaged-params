@@ -75,6 +75,20 @@ def page(year="2025", form="1040", side=1, mode="normal"):
         number(474, 300, "2")
         number(570, 648, "-2")
         number(570, 672, "8")
+    elif mode == "edges":
+        # Textless marks within half a point of the bottom, top, left and right rules.
+        pdf.rect(549, 330.5, 10, 1, stroke=0, fill=1)  # 1a
+        pdf.rect(549, 316.5, 10, 1, stroke=0, fill=1)  # 1c
+        pdf.rect(504.5, 297, 1, 6, stroke=0, fill=1)  # 1d
+        pdf.rect(574.5, 285, 1, 6, stroke=0, fill=1)  # 1e
+        pdf.setLineWidth(0.25)
+        pdf.rect(504, 318, 72, 12, stroke=1, fill=0)  # empty 1b between marked rows
+        number(570, 516, "0")
+    elif mode == "loss_edges":
+        for y in (300, 336):
+            text(412, y, "(")
+            text(480, y, ")")
+        pdf.rect(476.5, 489, 1, 6, stroke=0, fill=1)  # 8a inside the parentheses
     elif mode == "unclear":
         pdf.rect(549, 333, 10, 6, stroke=0, fill=1)
         number(570, 468, "11.25")
@@ -112,6 +126,10 @@ page(side=2)
 page(side=2)
 page(mode="damaged")
 page(side=2)
+page(mode="edges")
+page(side=2)
+page(form="schedule_1", mode="loss_edges")
+page(form="schedule_1", side=2)
 pdf.save()
 
 pdf = Canvas(str(Path(sys.argv[1]) / "templates.pdf"), pagesize=(612, 792))

@@ -62,9 +62,12 @@ def raster(path, number):
 
 
 def amount(words, pixels, left, right, y):
-    # Ignore borders and preprinted parentheses on the three signed loss lines.
-    ink = any(min(pixels[row*1224 + 2*left+3:row*1224 + 2*right-3]) < 170
-              for row in range(2*y-8, 2*y+8))
+    # At two pixels per point, each mapped 12-point row spans 24 pixels.
+    # Exclude only the one-pixel rules. The narrow loss columns already
+    # place the preprinted parentheses outside their entry area.
+    start, stop = 2 * left + 1, 2 * right - 1
+    ink = any(min(pixels[row*1224 + start:row*1224 + stop]) < 170
+              for row in range(2*y - 11, 2*y + 11))
     parts = sorted((cx, text) for text, cx, cy in words
                    if left <= cx <= right and abs(cy-y) < 5.6)
     if not parts:
