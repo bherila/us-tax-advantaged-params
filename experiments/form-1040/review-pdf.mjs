@@ -1,27 +1,10 @@
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { generate } from './compiler.mjs'
+import { protectedRoot, runtime } from './pdf-runtime.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
-const require = createRequire(import.meta.url)
-export const layouts = JSON.parse(readFileSync(join(root, 'pdf-layouts.json')))
-
-function runtime() {
-  const dir = mkdtempSync(join(tmpdir(), 'review-1040-'))
-  try {
-    generate(dir)
-    copyFileSync(join(root, 'evaluate.ts'), join(dir, 'evaluate.ts'))
-    execFileSync(resolve(root, '../../node_modules/.bin/tsc'), ['--strict', '--skipLibCheck', '--target',
-      'es2022', '--module', 'commonjs', '--ignoreConfig', 'catalog.ts', 'evaluate.ts'], { cwd: dir })
-    return { ...require(join(dir, 'catalog.js')), ...require(join(dir, 'evaluate.js')) }
-  } finally {
-    rmSync(dir, { recursive: true, force: true })
-  }
-}
 
 export function extract(path) {
   return JSON.parse(execFileSync('python3', [join(root, 'read_pdf.py'), resolve(path)], {
@@ -29,7 +12,7 @@ export function extract(path) {
   }))
 }
 
-function assess(pages, { lookup, evaluate, reconcile }) {
+function assess(pages, { lookup, evaluate, reconcile }, layouts) {
   const year = pages[0].year
   const forms = [...new Set(pages.map(p => p.form))]
   const attachments = forms.filter(f => f !== '1040').map(f => [f, year, String(year)])
@@ -98,7 +81,8 @@ export function review({ pages, selected, boundaries = [] }, engine = runtime())
     }
     current.push(page)
   }
-  const returns = packets.map(packet => assess(packet, engine))
+  const layouts = JSON.parse(readFileSync(join(root, 'pdf-layouts.json')))
+  const returns = packets.map(packet => assess(packet, engine, layouts))
   for (const [i, result] of returns.entries()) {
     const prior = returns.findIndex(r => r.year === result.year)
     if (prior === i) continue
@@ -106,7 +90,7 @@ export function review({ pages, selected, boundaries = [] }, engine = runtime())
     const identical = JSON.stringify(values(returns[prior])) === JSON.stringify(values(result))
     result.copy = { comparedWith: prior + 1, status: identical ? 'same readings' : 'different readings' }
   }
-  return { pages, ignored: pages - selected.length, unassigned, returns }
+  return { reportVersion: 1, catalogDigest: engine.digest, pages, ignored: pages - selected.length, unassigned, returns }
 }
 
 export function summary(report) {
@@ -122,7 +106,7 @@ export function summary(report) {
 
 export function save(path, report, html) {
   const target = resolve(path)
-  const repo = realpathSync(resolve(root, '../..'))
+  const repo = realpathSync(protectedRoot)
   const dir = realpathSync(dirname(target))
   if (dir === repo || dir.startsWith(repo + sep) || !/\.(html|json)$/.test(target)) {
     throw new Error('Choose an external report path')
@@ -131,16 +115,19 @@ export function save(path, report, html) {
     { flag: 'wx', mode: 0o600 })
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [, , pdf, output] = process.argv
+// Earlier Node 22 releases lack import.meta.main. Follow symlinks to the entry point.
+if (import.meta.main ?? (process.argv[1] && process.argv[1] !== '-' &&
+    import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)) {
+  const json = process.argv[2] === '--json'
+  const [pdf, output] = process.argv.slice(json ? 3 : 2)
   if (!pdf || process.argv.length > 4) {
-    console.error('Usage: node review-pdf.mjs INPUT.pdf [NEW-REPORT.html|NEW-REPORT.json]')
+    console.error('Usage: node review-pdf.mjs INPUT.pdf [NEW-REPORT.html|NEW-REPORT.json] or review-pdf.mjs --json INPUT.pdf')
     process.exitCode = 1
   } else {
     try {
       const report = review(extract(pdf))
       if (output) save(output, report, (await import('./report.mjs')).html)
-      console.log(JSON.stringify(summary(report)))
+      console.log(JSON.stringify(json ? report : summary(report)))
       if (!report.returns.length) process.exitCode = 2
     } catch {
       // Neither a child process error nor an exception should disclose paths or source text.

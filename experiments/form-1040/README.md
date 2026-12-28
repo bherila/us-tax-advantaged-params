@@ -40,10 +40,38 @@ To inspect the generated definitions, pass an empty scratch directory to
 directory, so there are no generated files to commit. The shared digest covers the compact
 JSON serialization of the assembled catalog, including all schedule files, in source key order.
 
+## Build a portable catalog and offline reader
+
+Use Node 22+ and the root development dependencies for this optional build.
+Choose a new directory outside the checkout. A second build at the same path
+fails to protect the first build.
+
+```sh
+node experiments/form-1040/build-bundle.mjs /path/to/new-bundle
+node /path/to/new-bundle/review-pdf.mjs --json /path/to/packet.pdf
+```
+
+The resulting directory can move as a unit. It remains an experiment and is
+excluded from the published packages.
+
+- `bindings/` pairs each generated `catalog` with its `evaluate` implementation
+  in PHP, Rust and TypeScript. Load the PHP files in that order. In Rust declare
+  `mod catalog` and `mod evaluate` at the crate root. The directory also includes
+  CommonJS output for Node. None of the three native evaluators needs a PDF tool.
+- `review-pdf.mjs` uses those precompiled bindings. The reader only requires
+  Node 22+, Python 3.10+ and Poppler at runtime. It performs no install or build.
+- `manifest.json` versions the file inventory (`manifestVersion`), the form
+  definitions (`catalogSchemaVersion`) and the JSON report (`reportVersion`)
+  independently. The `catalogDigest` identifies the assembled catalog data.
+  Evaluator and PDF layout changes can leave that digest unchanged. The `sha256`
+  map covers the bytes of each payload file, excluding the manifest itself.
+  Compare against a trusted manifest before installing a build.
+
 ## Review a local PDF
 
 Use a trusted, text-based, US letter PDF. Install Python 3.10+, Poppler
-(`pdftotext` and `pdftoppm`), Node 22+ and the root development dependencies.
+(`pdftotext` and `pdftoppm`) and Node 22+. Running directly from the checkout
+also requires the root development dependencies.
 The reader works offline. Run the first command for counts only. An optional
 new file outside this checkout saves the observations as HTML or JSON.
 
@@ -51,6 +79,22 @@ new file outside this checkout saves the observations as HTML or JSON.
 node experiments/form-1040/review-pdf.mjs /path/to/packet.pdf
 node experiments/form-1040/review-pdf.mjs /path/to/packet.pdf /path/to/new-review.html
 ```
+
+Use `--json INPUT.pdf` in place of the two positional arguments to stream a
+full report to a trusted process. This mode includes sensitive amounts on
+standard output. Keep it out of logs. An error exits 1 without a partial report.
+Exit 2 still emits a report with an empty `returns` array.
+
+Report version 1 includes `reportVersion`, `catalogDigest`, total `pages`, count
+`ignored`, `unassigned` page numbers and `returns`. Each packet identifies its
+year, forms, pages, issues and rows. Each row preserves its printed line,
+concept key, page observations, calculated value and status. Amounts are
+whole dollars. A source input has no separate calculated value. Reject
+unsupported versions and check for catalog drift before comparing line keys.
+
+The reader rejects files over 25 MiB, more than 500 pages, a bounding-box text
+layer over 96 MiB or a page with over 20,000 word tokens. These limits do not
+isolate the PDF tools. Use trusted files only.
 
 Keep both documents and reports private. Reports contain sensitive amounts.
 They omit the source path, metadata, free text and page images. The CLI creates
@@ -80,8 +124,9 @@ skipped pages and unresolved copies.
   eligibility. No readable main-form amounts means all rows need review.
 
 For the PDF regression suite only, install ReportLab in a Python environment
-and run `node experiments/form-1040/check-pdf.mjs`. Set `PDF_TEST_PYTHON` to its
-interpreter if different from `python3`. It builds synthetic packets in a temporary
+and run `node experiments/form-1040/check-pdf.mjs` and
+`node experiments/form-1040/check-bundle.mjs`. Set `PDF_TEST_PYTHON` to its
+interpreter if different from `python3`. Both build synthetic packets in a temporary
 directory. No PDF or report is needed in the checkout.
 
 ## Scope by edition

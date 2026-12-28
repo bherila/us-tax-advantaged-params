@@ -138,3 +138,7 @@ for edition, forms in layouts.items():
         for index in range(len(sides)):
             page(edition, code, index+1)
 pdf.save()
+
+pdf = Canvas(str(Path(sys.argv[1]) / "unsupported.pdf"), pagesize=(612, 792))
+page(mode="unsupported")
+pdf.save()

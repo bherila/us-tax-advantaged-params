@@ -271,6 +271,7 @@ pub fn lookup(year: u16, revision: &str, attachments: &[Attachment<'_>]) -> Opti
     }
     None
 }`)
+  return digest
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) generate(process.argv[2])
