@@ -142,3 +142,14 @@ pdf.save()
 pdf = Canvas(str(Path(sys.argv[1]) / "unsupported.pdf"), pagesize=(612, 792))
 page(mode="unsupported")
 pdf.save()
+
+# Vertical print translations need both aligned labels and independent box rules.
+pdf = Canvas(str(Path(sys.argv[1]) / "translated.pdf"), pagesize=(612, 792))
+for offset, rules in [(5, False), (-4, True), (4, True)]:
+    pdf.translate(0, -offset)
+    if rules:
+        pdf.setLineWidth(0.25)
+        for center in layouts["2025"]["1040"][0]["504"].values():
+            pdf.line(504, 786-center, 576, 786-center)
+    page(mode="first")
+pdf.save()

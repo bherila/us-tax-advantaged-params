@@ -1,0 +1,365 @@
+[
+  {
+    "editions": [
+      {"year": 2010, "revision": "2010", "layout": "y2010", "source": "https://www.irs.gov/pub/irs-prior/f1040--2010.pdf"},
+      {"year": 2011, "revision": "2011", "layout": "y2011", "source": "https://www.irs.gov/pub/irs-prior/f1040--2011.pdf"},
+      {"year": 2012, "revision": "2012", "layout": "reserved", "source": "https://www.irs.gov/pub/irs-prior/f1040--2012.pdf"},
+      {"year": 2013, "revision": "2013", "layout": "reserved", "source": "https://www.irs.gov/pub/irs-prior/f1040--2013.pdf"},
+      {"year": 2014, "revision": "2014", "layout": "premium", "source": "https://www.irs.gov/pub/irs-prior/f1040--2014.pdf"},
+      {"year": 2015, "revision": "2015", "layout": "premium", "source": "https://www.irs.gov/pub/irs-prior/f1040--2015.pdf"},
+      {"year": 2016, "revision": "2016", "layout": "premium", "source": "https://www.irs.gov/pub/irs-prior/f1040--2016.pdf"},
+      {"year": 2017, "revision": "2017", "layout": "premium", "source": "https://www.irs.gov/pub/irs-prior/f1040--2017.pdf"}
+    ],
+    "inputs": {
+      "wages": "Wages, salaries and tips",
+      "taxable_interest": "Taxable interest",
+      "exempt_interest": "Tax-exempt interest",
+      "ordinary_dividends": "Ordinary dividends",
+      "qualified_dividends": "Qualified dividends",
+      "taxable_state_refunds": "Taxable state or local refunds and offsets",
+      "alimony_received": "Taxable alimony received",
+      "business_income": "Schedule C net profit or loss",
+      "capital_gain_loss": "1040 capital gain or loss",
+      "other_gains": "Other gains or losses",
+      "ira_distributions": "Gross IRA distributions",
+      "taxable_ira": "Taxable IRA distributions",
+      "pensions": "Gross pensions and annuities",
+      "taxable_pensions": "Taxable pensions and annuities",
+      "rental_and_passthrough": "Schedule E income or loss",
+      "farm_income": "Schedule F income or loss",
+      "unemployment": "Taxable unemployment compensation",
+      "social_security": "Gross Social Security benefits",
+      "taxable_social_security": "Taxable Social Security benefits",
+      "other_income": "Other income or loss",
+      "educator_expenses": "Eligible teaching expenses",
+      "employee_expenses": "Form 2106 expenses",
+      "hsa_deduction": "Form 8889 deduction",
+      "moving_expenses": "Moving expenses",
+      "se_tax_deduction": "Deductible self-employment tax from Schedule SE",
+      "self_employed_retirement": "Self-employed plan deduction",
+      "self_employed_health": "Self-employed health coverage deduction",
+      "withdrawal_penalty": "Savings withdrawal penalty",
+      "alimony_paid": "Deductible alimony paid",
+      "ira_deduction": "Deductible IRA contribution",
+      "student_loan_interest": "Deductible student loan interest",
+      "tuition_and_fees": "Tuition and fees deduction",
+      "domestic_production_deduction": "Domestic production activities deduction",
+      "adjustments": "Total adjustments, including write-ins",
+      "deduction": "Standard deduction or Schedule A",
+      "exemptions": "Exemption deduction",
+      "tax": "Tax including applicable worksheets",
+      "alternative_minimum_tax": "Form 6251 tax",
+      "foreign_tax_credit": "Foreign tax credit, Form 1116 if required",
+      "dependent_care_credit": "Child and dependent care credit",
+      "education_credits": "Nonrefundable education credits",
+      "savers_credit": "Form 8880",
+      "child_tax_credit": "Child tax credit",
+      "residential_energy_credits": "Residential energy credits",
+      "remaining_nonrefundable_credits": "Other nonrefundable credits",
+      "self_employment_tax": "Schedule SE tax",
+      "unreported_payroll_tax": "Unreported Social Security and Medicare tax",
+      "tax_favored_account_tax": "Additional tax on IRAs and other accounts",
+      "combined_taxes": "Advance earned income credit payments, household employment taxes and homebuyer repayment",
+      "total_withheld": "Total federal income tax withheld",
+      "estimated_payments": "Estimated tax payments and prior year amount applied",
+      "making_work_pay": "Making work pay credit",
+      "earned_income_credit": "Earned income credit",
+      "combat_pay": "Nontaxable combat pay election",
+      "additional_child_credit": "Additional child tax credit",
+      "opportunity_credit": "American opportunity credit",
+      "homebuyer_credit": "First-time homebuyer credit",
+      "extension_payment": "Payment with filing extension request",
+      "excess_social_security_rrta": "Excess Social Security and tier 1 withholding",
+      "fuel_tax_credit": "Form 4136",
+      "other_refundable_amounts": "Remaining refundable credits",
+      "applied_to_next_year": "Amount elected for next year after penalty",
+      "estimated_penalty": "Completed estimated tax penalty",
+      "household_employment_tax": "Schedule H tax",
+      "homebuyer_repayment": "First-time homebuyer credit repayment",
+      "remaining_taxes": "Remaining taxes including any write-ins",
+      "advance_premium_repayment": "Form 8962 credit repayment",
+      "individual_responsibility": "Individual shared responsibility payment",
+      "net_premium_credit": "Form 8962 net credit"
+    },
+    "nonnegative": [
+      "wages", "taxable_interest", "exempt_interest", "ordinary_dividends", "qualified_dividends",
+      "taxable_state_refunds", "alimony_received", "ira_distributions", "taxable_ira", "pensions",
+      "taxable_pensions", "unemployment", "taxable_social_security", "educator_expenses",
+      "employee_expenses", "hsa_deduction", "moving_expenses", "se_tax_deduction",
+      "self_employed_retirement", "self_employed_health", "withdrawal_penalty", "alimony_paid",
+      "ira_deduction", "student_loan_interest", "tuition_and_fees", "domestic_production_deduction",
+      "adjustments", "deduction", "exemptions", "tax", "alternative_minimum_tax", "foreign_tax_credit",
+      "dependent_care_credit", "education_credits", "savers_credit", "child_tax_credit",
+      "residential_energy_credits", "remaining_nonrefundable_credits", "self_employment_tax",
+      "unreported_payroll_tax", "tax_favored_account_tax", "combined_taxes", "total_withheld",
+      "estimated_payments", "making_work_pay", "earned_income_credit", "combat_pay",
+      "additional_child_credit", "opportunity_credit", "homebuyer_credit", "extension_payment",
+      "excess_social_security_rrta", "fuel_tax_credit", "other_refundable_amounts",
+      "applied_to_next_year", "estimated_penalty", "household_employment_tax", "homebuyer_repayment",
+      "remaining_taxes", "advance_premium_repayment", "individual_responsibility", "net_premium_credit"
+    ],
+    "rules": {
+      "nonrefundable_credits": ["sum", "foreign_tax_credit", "dependent_care_credit", "education_credits", "savers_credit", "child_tax_credit", "residential_energy_credits", "remaining_nonrefundable_credits"],
+      "tax_after_credits": ["positive_difference", "tax_before_credits", "nonrefundable_credits"],
+      "overpayment": ["positive_difference", "total_payments", "total_tax"],
+      "refund": ["allocated_remainder", "overpayment", "estimated_penalty", "applied_to_next_year"],
+      "amount_owed": ["positive_difference", "total_tax", "estimated_penalty", "total_payments"]
+    },
+    "sections": {
+      "income": {
+        "rules": {
+          "total_income": ["sum", "wages", "taxable_interest", "ordinary_dividends", "taxable_state_refunds", "alimony_received", "business_income", "capital_gain_loss", "other_gains", "taxable_ira", "taxable_pensions", "rental_and_passthrough", "farm_income", "unemployment", "taxable_social_security", "other_income"],
+          "adjusted_gross_income": ["subtract", "total_income", "adjustments"],
+          "income_before_exemptions": ["subtract", "adjusted_gross_income", "deduction"],
+          "taxable_income": ["positive_difference", "income_before_exemptions", "exemptions"]
+        },
+        "lines": [
+          ["7", "wages"], ["8a", "taxable_interest"], ["8b", "exempt_interest"],
+          ["9a", "ordinary_dividends"], ["9b", "qualified_dividends"], ["10", "taxable_state_refunds"],
+          ["11", "alimony_received"], ["12", "business_income"], ["13", "capital_gain_loss"],
+          ["14", "other_gains"], ["15a", "ira_distributions"], ["15b", "taxable_ira"],
+          ["16a", "pensions"], ["16b", "taxable_pensions"], ["17", "rental_and_passthrough"],
+          ["18", "farm_income"], ["19", "unemployment"], ["20a", "social_security"],
+          ["20b", "taxable_social_security"], ["21", "other_income"], ["22", "total_income"],
+          ["23", "educator_expenses"], ["24", "employee_expenses"], ["25", "hsa_deduction"],
+          ["26", "moving_expenses"], ["27", "se_tax_deduction"], ["28", "self_employed_retirement"],
+          ["29", "self_employed_health"], ["30", "withdrawal_penalty"], ["31a", "alimony_paid"],
+          ["32", "ira_deduction"], ["33", "student_loan_interest"], ["34", "tuition_and_fees"],
+          ["35", "domestic_production_deduction"], ["36", "adjustments"],
+          ["37", "adjusted_gross_income"], ["38", "adjusted_gross_income", "copy"], ["40", "deduction"],
+          ["41", "income_before_exemptions"], ["42", "exemptions"], ["43", "taxable_income"],
+          ["44", "tax"], ["45", "alternative_minimum_tax"]
+        ]
+      },
+      "credits": {
+        "rules": {
+          "tax_before_credits": ["sum", "tax", "alternative_minimum_tax"]
+        },
+        "lines": [
+          ["46", "tax_before_credits"], ["47", "foreign_tax_credit"], ["48", "dependent_care_credit"],
+          ["49", "education_credits"], ["50", "savers_credit"], ["51", "child_tax_credit"],
+          ["52", "residential_energy_credits"], ["53", "remaining_nonrefundable_credits"],
+          ["54", "nonrefundable_credits"], ["55", "tax_after_credits"], ["56", "self_employment_tax"],
+          ["57", "unreported_payroll_tax"], ["58", "tax_favored_account_tax"]
+        ]
+      },
+      "taxes": {
+        "rules": {
+          "total_tax": ["sum", "tax_after_credits", "self_employment_tax", "unreported_payroll_tax", "tax_favored_account_tax", "household_employment_tax", "homebuyer_repayment", "remaining_taxes"]
+        },
+        "lines": [
+          ["59a", "household_employment_tax"], ["59b", "homebuyer_repayment"], ["60", "remaining_taxes"],
+          ["61", "total_tax"], ["62", "total_withheld"], ["63", "estimated_payments"]
+        ]
+      },
+      "earned": {
+        "rules": {},
+        "lines": [
+          ["64a", "earned_income_credit"], ["64b", "combat_pay"], ["65", "additional_child_credit"],
+          ["66", "opportunity_credit"]
+        ]
+      },
+      "settlement": {
+        "rules": {},
+        "lines": [
+          ["68", "extension_payment"], ["69", "excess_social_security_rrta"], ["70", "fuel_tax_credit"],
+          ["71", "other_refundable_amounts"], ["72", "total_payments"], ["73", "overpayment"],
+          ["74a", "refund"], ["75", "applied_to_next_year"], ["76", "amount_owed"],
+          ["77", "estimated_penalty"]
+        ]
+      }
+    },
+    "layouts": {
+      "y2010": {
+        "inputs": {"total_tax": "Total tax including line 60 write-ins"},
+        "nonnegative": ["total_tax"],
+        "rules": {
+          "total_payments": ["sum", "total_withheld", "estimated_payments", "making_work_pay", "earned_income_credit", "additional_child_credit", "opportunity_credit", "homebuyer_credit", "extension_payment", "excess_social_security_rrta", "fuel_tax_credit", "other_refundable_amounts"]
+        },
+        "lines": [
+          "income", "credits", ["59", "combined_taxes"], ["60", "total_tax"], ["61", "total_withheld"],
+          ["62", "estimated_payments"], ["63", "making_work_pay"], "earned", ["67", "homebuyer_credit"],
+          "settlement"
+        ]
+      },
+      "y2011": {
+        "rules": {
+          "total_payments": ["sum", "total_withheld", "estimated_payments", "earned_income_credit", "additional_child_credit", "opportunity_credit", "homebuyer_credit", "extension_payment", "excess_social_security_rrta", "fuel_tax_credit", "other_refundable_amounts"]
+        },
+        "lines": [
+          "income", "credits", "taxes", "earned", ["67", "homebuyer_credit"], "settlement"
+        ]
+      },
+      "reserved": {
+        "rules": {
+          "total_payments": ["sum", "total_withheld", "estimated_payments", "earned_income_credit", "additional_child_credit", "opportunity_credit", "extension_payment", "excess_social_security_rrta", "fuel_tax_credit", "other_refundable_amounts"]
+        },
+        "lines": ["income", "credits", "taxes", "earned", "settlement"]
+      },
+      "premium": {
+        "rules": {
+          "tax_before_credits": ["sum", "tax", "alternative_minimum_tax", "advance_premium_repayment"],
+          "total_tax": ["sum", "tax_after_credits", "self_employment_tax", "unreported_payroll_tax", "tax_favored_account_tax", "household_employment_tax", "homebuyer_repayment", "individual_responsibility", "remaining_taxes"],
+          "total_payments": ["sum", "total_withheld", "estimated_payments", "earned_income_credit", "additional_child_credit", "opportunity_credit", "net_premium_credit", "extension_payment", "excess_social_security_rrta", "fuel_tax_credit", "other_refundable_amounts"]
+        },
+        "lines": [
+          "income", ["46", "advance_premium_repayment"], ["47", "tax_before_credits"],
+          ["48", "foreign_tax_credit"], ["49", "dependent_care_credit"], ["50", "education_credits"],
+          ["51", "savers_credit"], ["52", "child_tax_credit"], ["53", "residential_energy_credits"],
+          ["54", "remaining_nonrefundable_credits"], ["55", "nonrefundable_credits"],
+          ["56", "tax_after_credits"], ["57", "self_employment_tax"], ["58", "unreported_payroll_tax"],
+          ["59", "tax_favored_account_tax"], ["60a", "household_employment_tax"],
+          ["60b", "homebuyer_repayment"], ["61", "individual_responsibility"], ["62", "remaining_taxes"],
+          ["63", "total_tax"], ["64", "total_withheld"], ["65", "estimated_payments"],
+          ["66a", "earned_income_credit"], ["66b", "combat_pay"], ["67", "additional_child_credit"],
+          ["68", "opportunity_credit"], ["69", "net_premium_credit"], ["70", "extension_payment"],
+          ["71", "excess_social_security_rrta"], ["72", "fuel_tax_credit"],
+          ["73", "other_refundable_amounts"], ["74", "total_payments"], ["75", "overpayment"],
+          ["76a", "refund"], ["77", "applied_to_next_year"], ["78", "amount_owed"],
+          ["79", "estimated_penalty"]
+        ]
+      }
+    }
+  },
+  {
+    "editions": [
+      {"year": 2018, "revision": "2018", "layout": "combined", "source": "https://www.irs.gov/pub/irs-prior/f1040--2018.pdf"}
+    ],
+    "inputs": {
+      "wages": "Wages, salaries and tips",
+      "exempt_interest": "Tax-exempt interest",
+      "taxable_interest": "Taxable interest",
+      "qualified_dividends": "Qualified dividends",
+      "ordinary_dividends": "Ordinary dividends",
+      "retirement_distributions": "Gross IRA, pension and annuity distributions",
+      "taxable_retirement_distributions": "Taxable IRA, pension and annuity distributions",
+      "social_security": "Gross Social Security benefits",
+      "taxable_social_security": "Taxable Social Security benefits",
+      "total_income": "Total income including Schedule 1",
+      "adjusted_gross_income": "AGI after Schedule 1 adjustments",
+      "deduction": "Standard deduction or Schedule A",
+      "qualified_business_income_deduction": "Qualified business income deduction",
+      "taxable_income": "Reported taxable income after both deductions",
+      "tax_before_credits": "Tax including Schedule 2",
+      "nonrefundable_credits": "Nonrefundable credits including Schedule 3",
+      "other_taxes": "Other taxes including self-employment tax",
+      "total_withheld": "Total federal income tax withheld",
+      "refundable_credits_and_payments": "Refundable credits and Schedule 5 payments",
+      "applied_to_next_year": "Amount elected for next year after penalty",
+      "estimated_penalty": "Completed estimated tax penalty"
+    },
+    "nonnegative": [
+      "wages", "exempt_interest", "taxable_interest", "qualified_dividends", "ordinary_dividends",
+      "retirement_distributions", "taxable_retirement_distributions", "taxable_social_security",
+      "deduction", "qualified_business_income_deduction", "taxable_income", "tax_before_credits",
+      "nonrefundable_credits", "other_taxes", "total_withheld", "refundable_credits_and_payments",
+      "applied_to_next_year", "estimated_penalty"
+    ],
+    "rules": {
+      "tax_after_credits": ["positive_difference", "tax_before_credits", "nonrefundable_credits"],
+      "total_tax": ["sum", "tax_after_credits", "other_taxes"],
+      "total_payments": ["sum", "total_withheld", "refundable_credits_and_payments"],
+      "overpayment": ["positive_difference", "total_payments", "total_tax"],
+      "refund": ["allocated_remainder", "overpayment", "estimated_penalty", "applied_to_next_year"],
+      "amount_owed": ["positive_difference", "total_tax", "estimated_penalty", "total_payments"]
+    },
+    "sections": {},
+    "layouts": {
+      "combined": {
+        "rules": {},
+        "lines": [
+          ["1", "wages"], ["2a", "exempt_interest"], ["2b", "taxable_interest"],
+          ["3a", "qualified_dividends"], ["3b", "ordinary_dividends"],
+          ["4a", "retirement_distributions"], ["4b", "taxable_retirement_distributions"],
+          ["5a", "social_security"], ["5b", "taxable_social_security"], ["6", "total_income"],
+          ["7", "adjusted_gross_income"], ["8", "deduction"],
+          ["9", "qualified_business_income_deduction"], ["10", "taxable_income"],
+          ["11", "tax_before_credits"], ["12", "nonrefundable_credits"], ["13", "tax_after_credits"],
+          ["14", "other_taxes"], ["15", "total_tax"], ["16", "total_withheld"],
+          ["17", "refundable_credits_and_payments"], ["18", "total_payments"], ["19", "overpayment"],
+          ["20a", "refund"], ["21", "applied_to_next_year"], ["22", "amount_owed"],
+          ["23", "estimated_penalty"]
+        ]
+      }
+    }
+  },
+  {
+    "editions": [
+      {"year": 2019, "revision": "2019", "layout": "separate", "source": "https://www.irs.gov/pub/irs-prior/f1040--2019.pdf"}
+    ],
+    "inputs": {
+      "wages": "Wages, salaries and tips",
+      "exempt_interest": "Tax-exempt interest",
+      "taxable_interest": "Taxable interest",
+      "qualified_dividends": "Qualified dividends",
+      "ordinary_dividends": "Ordinary dividends",
+      "ira_distributions": "Gross IRA distributions",
+      "taxable_ira": "Taxable IRA distributions",
+      "pensions": "Gross pensions and annuities",
+      "taxable_pensions": "Taxable pensions and annuities",
+      "social_security": "Gross Social Security benefits",
+      "taxable_social_security": "Taxable Social Security benefits",
+      "capital_gain_loss": "1040 capital gain or loss",
+      "additional_income": "Schedule 1 line 9",
+      "adjustments": "Schedule 1 line 22",
+      "deduction": "Standard deduction or Schedule A",
+      "qualified_business_income_deduction": "Qualified business income deduction",
+      "tax": "Tax including applicable worksheets",
+      "tax_before_credits": "Tax including Schedule 2",
+      "child_and_other_dependent_credit": "Child tax credit or credit for other dependents",
+      "nonrefundable_credits": "Nonrefundable credits including Schedule 3",
+      "other_taxes": "Other taxes including self-employment tax",
+      "total_withheld": "Total federal income tax withheld",
+      "earned_income_credit": "Earned income credit",
+      "additional_child_credit": "Additional child tax credit",
+      "opportunity_credit": "American opportunity credit",
+      "other_payments": "Schedule 3 line 14",
+      "applied_to_next_year": "Amount elected for next year after penalty",
+      "estimated_penalty": "Completed estimated tax penalty"
+    },
+    "nonnegative": [
+      "wages", "exempt_interest", "taxable_interest", "qualified_dividends", "ordinary_dividends",
+      "ira_distributions", "taxable_ira", "pensions", "taxable_pensions", "taxable_social_security",
+      "adjustments", "deduction", "qualified_business_income_deduction", "tax", "tax_before_credits",
+      "child_and_other_dependent_credit", "nonrefundable_credits", "other_taxes", "total_withheld",
+      "earned_income_credit", "additional_child_credit", "opportunity_credit", "other_payments",
+      "applied_to_next_year", "estimated_penalty"
+    ],
+    "rules": {
+      "total_income": ["sum", "wages", "taxable_interest", "ordinary_dividends", "taxable_ira", "taxable_pensions", "taxable_social_security", "capital_gain_loss", "additional_income"],
+      "adjusted_gross_income": ["subtract", "total_income", "adjustments"],
+      "total_deductions": ["sum", "deduction", "qualified_business_income_deduction"],
+      "taxable_income": ["positive_difference", "adjusted_gross_income", "total_deductions"],
+      "refundable_credits_and_payments": ["sum", "earned_income_credit", "additional_child_credit", "opportunity_credit", "other_payments"],
+      "tax_after_credits": ["positive_difference", "tax_before_credits", "nonrefundable_credits"],
+      "total_tax": ["sum", "tax_after_credits", "other_taxes"],
+      "total_payments": ["sum", "total_withheld", "refundable_credits_and_payments"],
+      "overpayment": ["positive_difference", "total_payments", "total_tax"],
+      "refund": ["allocated_remainder", "overpayment", "estimated_penalty", "applied_to_next_year"],
+      "amount_owed": ["positive_difference", "total_tax", "estimated_penalty", "total_payments"]
+    },
+    "sections": {},
+    "layouts": {
+      "separate": {
+        "rules": {},
+        "lines": [
+          ["1", "wages"], ["2a", "exempt_interest"], ["2b", "taxable_interest"],
+          ["3a", "qualified_dividends"], ["3b", "ordinary_dividends"], ["4a", "ira_distributions"],
+          ["4b", "taxable_ira"], ["4c", "pensions"], ["4d", "taxable_pensions"],
+          ["5a", "social_security"], ["5b", "taxable_social_security"], ["6", "capital_gain_loss"],
+          ["7a", "additional_income"], ["7b", "total_income"], ["8a", "adjustments"],
+          ["8b", "adjusted_gross_income"], ["9", "deduction"],
+          ["10", "qualified_business_income_deduction"], ["11a", "total_deductions"],
+          ["11b", "taxable_income"], ["12a", "tax"], ["12b", "tax_before_credits"],
+          ["13a", "child_and_other_dependent_credit"], ["13b", "nonrefundable_credits"],
+          ["14", "tax_after_credits"], ["15", "other_taxes"], ["16", "total_tax"],
+          ["17", "total_withheld"], ["18a", "earned_income_credit"], ["18b", "additional_child_credit"],
+          ["18c", "opportunity_credit"], ["18d", "other_payments"],
+          ["18e", "refundable_credits_and_payments"], ["19", "total_payments"], ["20", "overpayment"],
+          ["21a", "refund"], ["22", "applied_to_next_year"], ["23", "amount_owed"],
+          ["24", "estimated_penalty"]
+        ]
+      }
+    }
+  }
+]

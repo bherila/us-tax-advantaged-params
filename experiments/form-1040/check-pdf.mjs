@@ -70,6 +70,13 @@ try {
   const preview = readFileSync(path, 'utf8')
   assert.match(preview, /\$1,198/)
   assert.doesNotMatch(preview, /<script|https?:|METADATA-CANARY|999,999/)
+  const translated = extract(join(dir, 'translated.pdf'))
+  assert.deepEqual(translated.selected.map(p => p.page), [2, 3])
+  for (const {values} of translated.selected) {
+    assert.equal(values['1a'], 1200)
+    assert.equal(values['1b'], 'blank')
+    assert.equal(values['7a'], -10)
+  }
   const blank = review(extract(join(dir, 'templates.pdf')))
   assert.equal(blank.ignored, 0)
   assert.equal(blank.pages, 24)
@@ -79,7 +86,28 @@ try {
     assert.ok(packet.rows.every(r => r.status === 'review'))
     assert.ok(packet.issues.some(i => i.reason === 'no readable amounts'))
   }
-  console.log('PDF checks passed for mixed packets, repeated copies, 24 page layouts and 605 amount boxes.')
+  execFileSync(process.env.PDF_TEST_PYTHON || 'python3',
+    ['-B', fileURLToPath(new URL('./historical_fixtures.py', import.meta.url)), dir])
+  const history = review(extract(join(dir, 'historical.pdf')))
+  assert.equal(history.pages, 26)
+  assert.equal(history.ignored, 0)
+  assert.deepEqual(history.unassigned, [])
+  assert.deepEqual(history.returns.map(r => r.year), Array.from({length: 13}, (_, i) => 2010 + i))
+  for (const packet of history.returns) {
+    assert.deepEqual(packet.forms, ['1040'])
+    assert.equal(packet.pages.length, 2)
+    assert.ok(packet.rows.every(r => r.observations.length === 1 && r.observations[0].dollars === 'blank'))
+    assert.ok(packet.rows.every(r => r.status === 'review'))
+  }
+  const split = review(extract(join(dir, 'split.pdf')))
+  assert.equal(split.ignored, 3)
+  const [old] = split.returns
+  assert.deepEqual(old.pages, [3, 5])
+  assert.equal(row(old, '7').observations[0].dollars, 1200)
+  assert.equal(row(old, '8a').status, 'review')
+  assert.equal(row(old, '22').calculated, 'unknown')
+  assert.equal(row(old, '37').calculated, 'unknown')
+  console.log('PDF checks passed for mixed packets, repeated copies and 2010–2025 federal forms.')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

@@ -39,7 +39,7 @@ foreach ($cases as $n => $request) {
     $answers[] = $result;
     if (is_array($result)) {
         $observed = $attachment ? $reported + ['schedule_1:8a' => 'blank'] : [];
-        $sheets = addSheets($book, $sources, ...$request, reported: $observed);
+        $sheets = addSheets($book, $sources[$year], ...$request, reported: $observed);
         if (in_array($n, $demos, true)) {
             $full[$year] = count($expected);
         }
@@ -59,7 +59,7 @@ foreach ($cases as $n => $request) {
 $frozen = $expected[2];
 $incomeRow = array_search('15', array_column($frozen, 0), true);
 $frozen[$incomeRow][2] = 59;
-addSheets($book, $sources, 2025, '2025', [], snapshot: $frozen);
+addSheets($book, $sources[2025], 2025, '2025', [], snapshot: $frozen);
 $path = $argv[1].'/test.xlsx';
 (new Xlsx($book))->save($path);
 $book->disconnectWorksheets();
@@ -249,10 +249,10 @@ if (isset($argv[2])) {
         $request = $cases[$n];
         $year = $request[0];
         $readings = $year === 2025 ? $reported : [];
-        addSheets($demo, $sources, ...$request, reported: $readings);
+        addSheets($demo, $sources[$year], ...$request, reported: $readings);
     }
     $parent = array_filter($answers[end($demos)], fn ($row) => !str_contains($row[0], ':'));
-    addSheets($demo, $sources, 2025, '2025', [], snapshot: array_values($parent));
+    addSheets($demo, $sources[2025], 2025, '2025', [], snapshot: array_values($parent));
     $demo->setActiveSheetIndexByName('2025 Form 1040');
     (new Xlsx($demo))->save($argv[2]);
 }
