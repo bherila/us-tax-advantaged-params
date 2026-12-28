@@ -20,12 +20,14 @@ function formula(string $op, array $refs, int $row): string
         return "=$cells[0]";
     }
     $args = implode(',', $cells);
+    // SUM and N both read the text "blank" as zero. Any other status leaves the count short.
+    $blanks = implode('', array_map(fn ($cell) => "+($cell=\"blank\")", $cells));
     $expression = match ($op) {
         'sum' => "SUM($args)",
-        'subtract' => "$cells[0]-$cells[1]",
-        'positive_difference' => "MAX(0,$cells[0]-$cells[1])",
+        'subtract' => "N($cells[0])-N($cells[1])",
+        'positive_difference' => "MAX(0,N($cells[0])-N($cells[1]))",
     };
-    return "=IF(COUNT($args)=".count($cells).",$expression,\"unknown\")";
+    return "=IF(COUNT($args)$blanks=".count($cells).",$expression,\"unknown\")";
 }
 
 function addSheet(Spreadsheet $book, int $year, string $revision, array $inputs, ?array $snapshot = null): Worksheet

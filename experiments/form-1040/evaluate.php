@@ -22,11 +22,12 @@ function evaluate(int $year, string $revision, array $inputs): array|string
     }
     $result = [];
     foreach ($rows as [$line, $key, $op, $refs]) {
-        $args = array_map(fn ($i) => $result[$i][2], $refs);
+        // A line that was read and is blank adds nothing. Every other status blocks the total.
+        $args = array_map(fn ($i) => $result[$i][2] === 'blank' ? 0 : $result[$i][2], $refs);
         $cents = $inputs[$key] ?? 'unknown';
         $value = match (true) {
             $op === 'input' => is_int($cents) ? ($cents <=> 0) * intdiv(abs($cents) + 50, 100) : $cents,
-            $op === 'copy' => $args[0],
+            $op === 'copy' => $result[$refs[0]][2],
             count(array_filter($args, 'is_int')) !== count($args) => 'unknown',
             $op === 'sum' => array_sum($args),
             $op === 'subtract' => $args[0] - $args[1],

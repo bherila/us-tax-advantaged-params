@@ -69,6 +69,8 @@ foreach (['11a' => 95, '11b' => 95, '15' => 70] as $line => $expectedAmount) {
     check($cell((string) $line)->getCalculatedValue() == $expectedAmount, "Edit did not propagate to $line");
 }
 check($cell('15', 'F')->getCalculatedValue() == 10, 'Expected change of 10 dollars');
+$cell('13b', 'C')->setValue('blank');
+check($cell('15')->getCalculatedValue() == 72, 'A blank line should add nothing');
 $cell('13b', 'C')->setValue(null);
 check($cell('15')->getCalculatedValue() === 'unknown', 'A cleared cell became zero');
 $book->disconnectWorksheets();

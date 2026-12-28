@@ -36,7 +36,19 @@
       "expect": [2,0,0,0,0,0,0,0,2,0,2,2,0,0,"unknown","unknown","unknown"]
     },
     {
-      "description": "2024 retains each distinct missing state. Neither a sum nor its dependents can treat any of these inputs as a known zero.",
+      "description": "2025 Form 1040 with one income line and the standard deduction filled in and every other line left blank. The printed blanks stay blank. Line 9 adds only the 120 on line 1z, 11a and 11b are 120 less nothing, 14 is the 20 on line 12e, and 15 is 120−20 = 100.",
+      "year": 2025,
+      "inputs": {"wages": 12000, "taxable_interest": "blank", "ordinary_dividends": "blank", "taxable_ira": "blank", "taxable_pensions": "blank", "taxable_social_security": "blank", "capital_gain_loss": "blank", "additional_income": "blank", "adjustments": "blank", "deduction": 2000, "qualified_business_income_deduction": "blank", "additional_deductions": "blank"},
+      "expect": [120,"blank","blank","blank","blank","blank","blank","blank",120,"blank",120,120,20,"blank","blank",20,100]
+    },
+    {
+      "description": "2023 blank next to a line that could not be read. Line 9 needs line 8, so the blanks do not make it known. Line 14 adds the 4 on line 12 to a blank line 13. Line 15 still depends on AGI.",
+      "year": 2023,
+      "inputs": {"wages": 100, "taxable_interest": "blank", "additional_income": "unknown", "deduction": 400, "qualified_business_income_deduction": "blank"},
+      "expect": [1,"blank",0,0,0,0,0,"unknown","unknown",0,"unknown",4,"blank",4,"unknown"]
+    },
+    {
+      "description": "2024 retains each distinct missing state. Only the blank counts as zero. The inapplicable line 8, the unknown line 10 and the unsupported line 12 each block the totals that need them.",
       "year": 2024,
       "inputs": {"wages": "blank", "additional_income": "inapplicable", "adjustments": "unknown", "deduction": "unsupported"},
       "expect": ["blank",0,0,0,0,0,0,"inapplicable","unknown","unknown","unknown","unsupported",0,"unknown","unknown"]

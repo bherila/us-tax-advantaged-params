@@ -38,9 +38,15 @@ JSON serialization of the parsed catalog in source key order.
 
 The application supplies the form instance. Lookups require an exact year and revision within
 the single US 1040 catalog. An unknown pair yields `unsupported_edition`. Each row in
-`catalog.json` binds a printed line to a stable concept. Only an explicit copy may repeat a
+`catalog.json` binds a printed line to a stable concept. A layout lists every line its editions
+print. It can replace a shared rule or add a subtotal of its own. Only an explicit copy may repeat a
 concept. Operand indices refer to earlier rows of the same edition. In 2025 line 15 therefore
 uses the repeated AGI on 11b. Rules cannot form cycles or evaluate arbitrary code.
+
+A new edition is a data change. Add its layout and edition to `catalog.json`, then transcribe its
+lines in `check.mjs` and derive a vector from the published form. The check fails for an edition
+without both. It also adds 2021 (whose line 12c is its own subtotal) and 2026 to a temporary catalog
+and runs them in all three languages. That exercises the design. Neither year is supported here.
 
 | Printed amount | Dependency or calculation |
 | --- | --- |
@@ -63,13 +69,18 @@ completed input once to whole dollars, with half ties away from zero. The signed
 is explicit in the pilot. Calculations over printed rows then use whole dollars.
 
 Each result is a list of printed line, concept and value triples. Values are whole dollars or
-`blank`, `unknown`, `inapplicable` or `unsupported`. Missing inputs are unknown. An arithmetic
-operation with any nonnumeric operand stays unknown. Supply an explicit zero when the amount
-is known to be zero. Unexpected keys and invalid amounts fail validation.
+`blank`, `unknown`, `inapplicable` or `unsupported`. `blank` means the line was read and holds no
+entry, as on most returns. It prints as `blank` and adds nothing to a total. `unknown` means the
+line could not be read or was not supplied, and missing inputs are unknown. An operation with an
+`unknown`, `inapplicable` or `unsupported` operand stays unknown. Unexpected keys and invalid
+amounts fail validation. In the workbook, type `blank` for a blank line. A cleared cell is unknown,
+because it does not say which was meant.
 
-The TypeScript comparison example retains each observation's line, page and confidence.
+The TypeScript comparison example retains each observation's line, page and confidence. An
+observation holds whole dollars or `blank`. A blank reading agrees with zero and conflicts with any
+other amount on a copy of the same line. Leave out a line that could not be read.
 A conflicting observation takes precedence over a match. Observations never overwrite the
-computed figures. Observations are for one return instance and must already be in whole dollars.
+computed figures. Observations are for one return instance.
 
 The independent inventory and synthetic expected values live in `check.mjs` and `vectors.json`.
 A negative control changes AGI subtraction to addition in a temporary catalog. The independently
@@ -79,5 +90,5 @@ This is a separate contract from the package's account scenarios and conformance
 ## Review questions
 
 - Can the same concept and copy semantics represent later editions without coupling identifiers to printed positions?
-- Which unavailable states should block arithmetic for an individual form? This pilot always blocks.
+- Should an `inapplicable` line also count as zero? Only `blank` does in this pilot.
 - Should a future catalog ship separately? Keep schema versions independent of form revisions and require a source review for each supported edition before expanding coverage.

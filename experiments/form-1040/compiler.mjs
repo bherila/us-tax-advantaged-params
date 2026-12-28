@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 export const catalog = JSON.parse(readFileSync(new URL('catalog.json', import.meta.url)))
 const requireThat = (test, message) => { if (!test) throw new Error(message) }
 const id = value => typeof value === 'string' && /^[a-z][a-z_]*$/.test(value)
+const layoutName = value => /^[a-z][a-z0-9_]*$/.test(value)
 
 // Resolve references once. A reference can only name a completed line in this edition,
 // which also rules out cycles. Later references use the latest printed copy.
@@ -13,16 +14,17 @@ export function compile(data) {
   requireThat(data.schemaVersion === 1 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
   requireThat(data.inputUnit === 'integer_cents' && data.outputUnit === 'whole_dollars' &&
     data.rounding === 'completed_line_half_away_from_zero', 'unsupported units or rounding')
-  const names = [...Object.keys(data.inputs), ...Object.keys(data.rules)]
-  requireThat(names.every(id) && new Set(names).size === names.length, 'invalid or ambiguous concept')
   const layouts = {}
   for (const [name, layout] of Object.entries(data.layouts)) {
-    requireThat(id(name) && Object.keys(layout.overrides).every(key => Object.hasOwn(data.rules, key)), 'invalid override')
-    const rules = { ...data.rules, ...layout.overrides }
+    requireThat(layoutName(name), 'invalid layout')
+    // A layout can replace a shared rule or add a subtotal that only its editions print.
+    const rules = { ...data.rules, ...layout.rules }
+    const names = [...Object.keys(data.inputs), ...Object.keys(rules)]
+    requireThat(names.every(id) && new Set(names).size === names.length, 'invalid or ambiguous concept')
     const latest = new Map()
     const printed = new Set()
     const rows = []
-    for (const tuple of [...data.common, ...layout.lines]) {
+    for (const tuple of layout.lines) {
       const [line, key, role] = tuple
       requireThat(typeof line === 'string' && /^[1-9][0-9]?[a-z]?$/.test(line) && !printed.has(line), 'invalid or duplicate line')
       requireThat(names.includes(key) && (tuple.length === 2 || (tuple.length === 3 && role === 'copy')), 'invalid occurrence')
@@ -48,12 +50,13 @@ export function compile(data) {
   const editions = new Set()
   for (const {year, revision, layout, source} of data.editions) {
     const key = year + '/' + revision
-    requireThat(Number.isInteger(year) && year >= 2023 && year <= 2025 && revision === String(year) &&
+    requireThat(Number.isInteger(year) && year >= 1913 && year <= 9999 && revision === String(year) &&
       !editions.has(key) && Object.hasOwn(layouts, layout) &&
       source === 'https://www.irs.gov/pub/irs-prior/f1040--' + year + '.pdf', 'invalid or duplicate edition')
     editions.add(key)
   }
-  requireThat(editions.size === 3, 'incomplete pilot')
+  const used = new Set(data.editions.map(edition => edition.layout))
+  requireThat(Object.keys(layouts).length > 0 && Object.keys(layouts).every(name => used.has(name)), 'unused layout')
   return { layouts, editions: data.editions, digest: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
 

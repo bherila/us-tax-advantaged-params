@@ -33,7 +33,14 @@ pub fn evaluate(
                 .map(|cents| cents.signum() * ((cents.abs() + 50) / 100)),
             Op::Copy => result[refs[0]].2,
             _ => {
-                let args: Result<Vec<i64>, _> = refs.iter().map(|&i| result[i].2).collect();
+                // A line that was read and is blank adds nothing. Every other status blocks the total.
+                let args: Result<Vec<i64>, _> = refs
+                    .iter()
+                    .map(|&i| match result[i].2 {
+                        Err("blank") => Ok(0),
+                        value => value,
+                    })
+                    .collect();
                 args.map_err(|_| "unknown").map(|values| match op {
                     Op::Sum => values.iter().sum(),
                     Op::Subtract => values[0] - values[1],

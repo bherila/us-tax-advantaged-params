@@ -30,24 +30,24 @@
     "total_deductions": ["sum", "deduction", "qualified_business_income_deduction"],
     "taxable_income": ["positive_difference", "adjusted_gross_income", "total_deductions"]
   },
-  "common": [
-    ["1z", "wages"], ["2b", "taxable_interest"], ["3b", "ordinary_dividends"],
-    ["4b", "taxable_ira"], ["5b", "taxable_pensions"], ["6b", "taxable_social_security"]
-  ],
   "layouts": {
     "classic": {
-      "overrides": {},
+      "rules": {},
       "lines": [
+        ["1z", "wages"], ["2b", "taxable_interest"], ["3b", "ordinary_dividends"],
+        ["4b", "taxable_ira"], ["5b", "taxable_pensions"], ["6b", "taxable_social_security"],
         ["7", "capital_gain_loss"], ["8", "additional_income"], ["9", "total_income"],
         ["10", "adjustments"], ["11", "adjusted_gross_income"], ["12", "deduction"],
         ["13", "qualified_business_income_deduction"], ["14", "total_deductions"], ["15", "taxable_income"]
       ]
     },
     "split": {
-      "overrides": {
+      "rules": {
         "total_deductions": ["sum", "deduction", "qualified_business_income_deduction", "additional_deductions"]
       },
       "lines": [
+        ["1z", "wages"], ["2b", "taxable_interest"], ["3b", "ordinary_dividends"],
+        ["4b", "taxable_ira"], ["5b", "taxable_pensions"], ["6b", "taxable_social_security"],
         ["7a", "capital_gain_loss"], ["8", "additional_income"], ["9", "total_income"],
         ["10", "adjustments"], ["11a", "adjusted_gross_income"], ["11b", "adjusted_gross_income", "copy"],
         ["12e", "deduction"], ["13a", "qualified_business_income_deduction"], ["13b", "additional_deductions"],
