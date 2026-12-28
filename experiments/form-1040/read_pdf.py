@@ -7,6 +7,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from threading import Timer
 
+# Literal C0 controls forbidden by XML 1.0. Tabs, newlines and carriage returns are valid.
+FORBIDDEN = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 MAX_PAGES = 500
 MAX_PDF_BYTES = 25 * 1024 * 1024
 MAX_BBOX_BYTES = 96 * 1024 * 1024
@@ -28,7 +30,9 @@ def bbox_pages(stream):
         total += len(chunk)
         if total > MAX_BBOX_BYTES:
             raise ValueError("text layer too large")
-        parser.feed(chunk)
+        # These single-byte controls can occur in Poppler words. Never delete
+        # them: joining two digits or restoring a broken label invents evidence.
+        parser.feed(FORBIDDEN.sub(b"\xef\xbf\xbd", chunk))
         for _, element in parser.read_events():
             tag = element.tag.rsplit("}", 1)[-1]
             if tag == "word":
