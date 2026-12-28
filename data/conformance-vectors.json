@@ -21683,6 +21683,57 @@
       ]
     },
     {
+      "name": "2005 subminimum deductible keeps the couple's limit undeterminable after Archer exhaustion",
+      "description": "IRC 223(b)(2) caps the 2005 family limitation at the lesser of the annual deductible and 5250 (Rev. Proc. 2004-71). The spouse states no deductible, and an aggregate Archer amount of 5250 would leave zero under IRC 223(b)(5)(B)(i) whatever that deductible is. The taxpayer's stated 1000 is below the 2000 family minimum of IRC 223(c)(2)(A)(i), however, so whether that plan is a high deductible health plan at all is a second open fact, and the couple's shared limit is null rather than zero.",
+      "input": {
+        "taxYear": 2005,
+        "filingStatus": "MFJ",
+        "persons": [
+          {
+            "id": "t",
+            "role": "taxpayer",
+            "birthYear": 1980,
+            "archerMsaContributions": 5250
+          },
+          {
+            "id": "s",
+            "role": "spouse",
+            "birthYear": 1980,
+            "hsaCoverage": {
+              "coverageTier": "family"
+            }
+          }
+        ],
+        "accounts": [
+          {
+            "id": "t-hsa",
+            "ownerId": "t",
+            "type": "hsa",
+            "planRules": {
+              "hsa": {
+                "coverageTier": "family",
+                "hdhpAnnualDeductible": 1000
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "accounts.0.status": "indeterminate",
+        "accounts.0.statutoryMaximumAnnualContribution": null,
+        "accounts.0.sharedLimits.1.id": "hsa223b5:t|s",
+        "accounts.0.sharedLimits.1.limit": null
+      },
+      "expectDiagnosticCodes": [
+        "HSA_HDHP_ANNUAL_DEDUCTIBLE_REQUIRED",
+        "HSA_HDHP_DEDUCTIBLE_BELOW_STATUTORY_MINIMUM",
+        "HSA_SHARED_FAMILY_LIMIT_INDETERMINATE"
+      ],
+      "expectAbsentDiagnosticCodes": [
+        "HSA_ARCHER_REDUCTION_COLLAPSES_MISSING_DEDUCTIBLE"
+      ]
+    },
+    {
       "name": "2026 aggregate excess across HSAs is diagnosed without inventing catch-up usage",
       "description": "Rev. Proc. 2025-19 gives the full-year self-only base 4400; the owner is under 55 so IRC 223(b)(3) adds zero. IRC 4973(g) compares aggregate contributions to all owner accounts: 3000+3000=6000 exceeds 4400 by 1600 although neither account alone exceeds 4400. Allowable A=min(6000,4400)=4400 is all base; catch-up use is zero. No further contribution fits. The shared-limit excess diagnostic must survive independently of component audit usage, which deliberately excludes excess.",
       "input": {
