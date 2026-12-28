@@ -1,0 +1,71 @@
+{
+  "zeroInputs": {
+    "wages": 0, "taxable_interest": 0, "ordinary_dividends": 0, "taxable_ira": 0,
+    "taxable_pensions": 0, "taxable_social_security": 0, "capital_gain_loss": 0,
+    "additional_income": 0, "adjustments": 0, "deduction": 0, "qualified_business_income_deduction": 0
+  },
+  "cases": [
+    {
+      "description": "2023 Form 1040 lines 9–15. The eight printed amounts sum to 1+2+3+4+5+6−7+8 = 22. Subtract 3 to get AGI 19, then 4+1 in deductions leaves taxable income 14.",
+      "year": 2023,
+      "inputs": {"wages": 100, "taxable_interest": 200, "ordinary_dividends": 300, "taxable_ira": 400, "taxable_pensions": 500, "taxable_social_security": 600, "capital_gain_loss": -700, "additional_income": 800, "adjustments": 300, "deduction": 400, "qualified_business_income_deduction": 100},
+      "expect": [1,2,3,4,5,6,-7,8,22,3,19,4,1,5,14]
+    },
+    {
+      "description": "2024 Form 1040 and instructions p. 23. Completed line totals of 120.49 and 34.50 print as 120 and 35. AGI is 85. Deductions of 90 exceed AGI, so line 15 is zero.",
+      "year": 2024,
+      "inputs": {"wages": 12049, "adjustments": 3450, "deduction": 9000},
+      "expect": [120,0,0,0,0,0,0,0,120,35,85,90,0,90,0]
+    },
+    {
+      "description": "2025 Form 1040. 120 less 35 yields 85 on both 11a and 11b. Lines 12e, 13a and 13b add to 20+3+2 = 25. Line 15 is 85−25 = 60.",
+      "year": 2025,
+      "inputs": {"wages": 12000, "adjustments": 3500, "deduction": 2000, "qualified_business_income_deduction": 300, "additional_deductions": 200},
+      "expect": [120,0,0,0,0,0,0,0,120,35,85,85,20,3,2,25,60]
+    },
+    {
+      "description": "2025 negative half tie under the pilot rounding policy. A 2.50 loss prints as −3, flows through 9 and both AGI occurrences, then line 15 floors the loss at zero.",
+      "year": 2025,
+      "inputs": {"capital_gain_loss": -250, "additional_deductions": 0},
+      "expect": [0,0,0,0,0,0,-3,0,-3,0,-3,-3,0,0,0,0,0]
+    },
+    {
+      "description": "2025 missing Schedule 1-A amount keeps 13b, 14 and 15 unknown. Income and both copies of AGI are still known.",
+      "year": 2025,
+      "inputs": {"wages": 200},
+      "expect": [2,0,0,0,0,0,0,0,2,0,2,2,0,0,"unknown","unknown","unknown"]
+    },
+    {
+      "description": "2024 retains each distinct missing state. Neither a sum nor its dependents can treat any of these inputs as a known zero.",
+      "year": 2024,
+      "inputs": {"wages": "blank", "additional_income": "inapplicable", "adjustments": "unknown", "deduction": "unsupported"},
+      "expect": ["blank",0,0,0,0,0,0,"inapplicable","unknown","unknown","unknown","unsupported",0,"unknown","unknown"]
+    },
+    {
+      "description": "2023 upper input boundary. Eight 10-billion dollar lines sum to 80 billion, well inside the exact integer range. Two deductions of 10 billion leave 60 billion.",
+      "year": 2023,
+      "inputs": {"wages": 1000000000000, "taxable_interest": 1000000000000, "ordinary_dividends": 1000000000000, "taxable_ira": 1000000000000, "taxable_pensions": 1000000000000, "taxable_social_security": 1000000000000, "capital_gain_loss": 1000000000000, "additional_income": 1000000000000, "deduction": 1000000000000, "qualified_business_income_deduction": 1000000000000},
+      "expect": [10000000000,10000000000,10000000000,10000000000,10000000000,10000000000,10000000000,10000000000,80000000000,0,80000000000,10000000000,10000000000,20000000000,60000000000]
+    },
+    {
+      "description": "The 2026 edition adds 12f and reverses the meanings of 13a and 13b. Never fall back to 2025.",
+      "year": 2026, "inputs": {}, "expectError": "unsupported_edition"
+    },
+    {
+      "description": "An unknown revision cannot inherit the same year's validated mapping.",
+      "year": 2024, "revision": "draft", "inputs": {}, "expectError": "unsupported_edition"
+    },
+    {
+      "description": "Line 13b for Schedule 1-A does not exist on the 2024 edition.",
+      "year": 2024, "inputs": {"additional_deductions": 0}, "expectError": "unexpected_input"
+    },
+    {
+      "description": "Line 9 is calculated. Reject attempts to supply it as a replacement.",
+      "year": 2025, "inputs": {"total_income": 12000}, "expectError": "unexpected_input"
+    },
+    {
+      "description": "Reject one cent over the per-line exact arithmetic limit.",
+      "year": 2023, "inputs": {"wages": 1000000000001}, "expectError": "invalid_input"
+    }
+  ]
+}

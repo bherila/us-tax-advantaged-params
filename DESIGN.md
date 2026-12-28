@@ -399,3 +399,11 @@ PHP constants, a separate TypeScript module and Rust slices. Keep rate and
 amount units integral. Add no new calculation semantics to these exports.
 Run `npm run generate` after edits. CI compares the full PHP and JavaScript
 exports with the authored data and compiles independent Rust table tests.
+
+## Experimental form definitions
+
+The [Form 1040 pilot](experiments/form-1040/README.md) tests whether source-linked
+printed occurrences, stable concepts and a small arithmetic vocabulary can serve several
+independent consumers. It lives outside the shipped engines and tables. Its schema version,
+year coverage and synthetic cases are independent of the package's scenario contract.
+A distribution choice and an independent review of the semantics precede any public API.

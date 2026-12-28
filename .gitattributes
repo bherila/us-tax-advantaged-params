@@ -37,3 +37,4 @@
 /php/src/FederalTables.php linguist-generated=true
 /src/FederalTables.ts linguist-generated=true
 /rust/federal_tables.rs linguist-generated=true
+/experiments export-ignore

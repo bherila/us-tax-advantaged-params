@@ -69,6 +69,7 @@ run(
     `${packageJson.name}/node_modules/*`,
     `${packageJson.name}/dist-tests/*`,
     `${packageJson.name}/vendor/*`,
+    `${packageJson.name}/experiments/*`,
     `${packageJson.name}/.git/*`,
   ],
   parent,

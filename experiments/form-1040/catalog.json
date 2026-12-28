@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "US",
+  "form": "1040",
+  "inputUnit": "integer_cents",
+  "outputUnit": "whole_dollars",
+  "rounding": "completed_line_half_away_from_zero",
+  "editions": [
+    {"year": 2023, "revision": "2023", "layout": "classic", "source": "https://www.irs.gov/pub/irs-prior/f1040--2023.pdf"},
+    {"year": 2024, "revision": "2024", "layout": "classic", "source": "https://www.irs.gov/pub/irs-prior/f1040--2024.pdf"},
+    {"year": 2025, "revision": "2025", "layout": "split", "source": "https://www.irs.gov/pub/irs-prior/f1040--2025.pdf"}
+  ],
+  "inputs": {
+    "wages": "1040 line 1z",
+    "taxable_interest": "1040 line 2b",
+    "ordinary_dividends": "1040 line 3b",
+    "taxable_ira": "1040 line 4b",
+    "taxable_pensions": "1040 line 5b",
+    "taxable_social_security": "1040 line 6b",
+    "capital_gain_loss": "1040 capital gain or loss",
+    "additional_income": "Schedule 1 line 10",
+    "adjustments": "Schedule 1 line 26",
+    "deduction": "Standard deduction or Schedule A",
+    "qualified_business_income_deduction": "Form 8995 or 8995-A",
+    "additional_deductions": "Schedule 1-A line 38 (2025)"
+  },
+  "rules": {
+    "total_income": ["sum", "wages", "taxable_interest", "ordinary_dividends", "taxable_ira", "taxable_pensions", "taxable_social_security", "capital_gain_loss", "additional_income"],
+    "adjusted_gross_income": ["subtract", "total_income", "adjustments"],
+    "total_deductions": ["sum", "deduction", "qualified_business_income_deduction"],
+    "taxable_income": ["positive_difference", "adjusted_gross_income", "total_deductions"]
+  },
+  "common": [
+    ["1z", "wages"], ["2b", "taxable_interest"], ["3b", "ordinary_dividends"],
+    ["4b", "taxable_ira"], ["5b", "taxable_pensions"], ["6b", "taxable_social_security"]
+  ],
+  "layouts": {
+    "classic": {
+      "overrides": {},
+      "lines": [
+        ["7", "capital_gain_loss"], ["8", "additional_income"], ["9", "total_income"],
+        ["10", "adjustments"], ["11", "adjusted_gross_income"], ["12", "deduction"],
+        ["13", "qualified_business_income_deduction"], ["14", "total_deductions"], ["15", "taxable_income"]
+      ]
+    },
+    "split": {
+      "overrides": {
+        "total_deductions": ["sum", "deduction", "qualified_business_income_deduction", "additional_deductions"]
+      },
+      "lines": [
+        ["7a", "capital_gain_loss"], ["8", "additional_income"], ["9", "total_income"],
+        ["10", "adjustments"], ["11a", "adjusted_gross_income"], ["11b", "adjusted_gross_income", "copy"],
+        ["12e", "deduction"], ["13a", "qualified_business_income_deduction"], ["13b", "additional_deductions"],
+        ["14", "total_deductions"], ["15", "taxable_income"]
+      ]
+    }
+  }
+}
