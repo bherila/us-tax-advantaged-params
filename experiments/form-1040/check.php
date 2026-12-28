@@ -242,18 +242,21 @@ $edit('schedule_2:4', null, ['17' => 10, '23' => 'unknown', '24' => 'unknown', '
 $edit('schedule_1a:7', null, ['13b' => 'unknown', '15' => 'unknown', '11b' => 107]);
 $book->disconnectWorksheets();
 
+// Built on every run, so that a new year can't break the workbook that only a requested path saves.
+$demo = new Spreadsheet();
+$demo->removeSheetByIndex(0);
+foreach ($demos as $n) {
+    $request = $cases[$n];
+    $year = $request[0];
+    $readings = $year === 2025 ? $reported : [];
+    addSheets($demo, $sources[$year], ...$request, reported: $readings);
+}
+// The snapshot is the 2025 form, so it takes the 2025 answer.
+$frozen2025 = array_values(array_filter($demos, fn ($n) => $cases[$n][0] === 2025))[0];
+$parent = array_filter($answers[$frozen2025], fn ($row) => !str_contains($row[0], ':'));
+addSheets($demo, $sources[2025], 2025, '2025', [], snapshot: array_values($parent));
+$demo->setActiveSheetIndexByName('2025 Form 1040');
 if (isset($argv[2])) {
-    $demo = new Spreadsheet();
-    $demo->removeSheetByIndex(0);
-    foreach ($demos as $n) {
-        $request = $cases[$n];
-        $year = $request[0];
-        $readings = $year === 2025 ? $reported : [];
-        addSheets($demo, $sources[$year], ...$request, reported: $readings);
-    }
-    $parent = array_filter($answers[end($demos)], fn ($row) => !str_contains($row[0], ':'));
-    addSheets($demo, $sources[2025], 2025, '2025', [], snapshot: array_values($parent));
-    $demo->setActiveSheetIndexByName('2025 Form 1040');
     (new Xlsx($demo))->save($argv[2]);
 }
 echo json_encode([DIGEST, $answers], JSON_THROW_ON_ERROR);
