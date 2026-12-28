@@ -73,6 +73,14 @@ check($cell('1z', 'H')->getValue() === '1a + 1b + 1c + 1d + 1e + 1f + 1g + 1h', 
 check($cell('11a', 'H')->getValue() === '9 − 10', 'Explain AGI with printed numbers');
 check($cell('11b', 'H')->getValue() === 'Copy 11a', 'Explain repeated AGI');
 check($cell('37', 'H')->getValue() === '24 + 38 − 33, minimum 0', 'Explain the penalty');
+$cell('1a', 'C')->setValue('blank');
+$engine->clearCalculationCache();
+$wages = $cell('1z')->getCalculatedValue();
+check(is_numeric($wages) && (float) $wages === 0.0, 'Confirmed blank wages should count as zero');
+$cell('1b', 'C')->setValue(null);
+$engine->clearCalculationCache();
+check($cell('1z')->getCalculatedValue() === 'unknown', 'A confirmed blank masked missing wages');
+$cell('1b', 'C')->setValue(0);
 $cell('1a', 'C')->setValue(13000);
 $engine->clearCalculationCache();
 foreach (['11a' => 95, '11b' => 95, '15' => 70] as $line => $expectedAmount) {
@@ -97,6 +105,9 @@ $cell('38', 'C')->setValue(-1);
 $engine->clearCalculationCache();
 check($cell('38', 'G')->getCalculatedValue() === 'invalid_input', 'Negative penalty before rounding');
 check($cell('37')->getCalculatedValue() === 'unknown', 'Bad penalty flowed into amount owed');
+$cell('13b', 'C')->setValue('blank');
+$engine->clearCalculationCache();
+check($cell('15')->getCalculatedValue() == 72, 'A blank line should add nothing');
 $cell('13b', 'C')->setValue(null);
 $engine->clearCalculationCache();
 check($cell('15')->getCalculatedValue() === 'unknown', 'A cleared cell became zero');

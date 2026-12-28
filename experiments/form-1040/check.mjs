@@ -11,89 +11,60 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 const require = createRequire(import.meta.url)
 const work = mkdtempSync(join(tmpdir(), 'form-pilot-'))
 const run = (file, args, input) => execFileSync(file, args, { cwd: work, encoding: 'utf8', input })
-const { zeroInputs, splitInputs, cases } = JSON.parse(readFileSync(join(root, 'vectors.json')))
-const requests = cases.map(c => [c.year, c.revision ?? String(c.year), { ...zeroInputs, ...(c.year === 2025 ? splitInputs : {}), ...c.inputs }])
+const { zeroInputs, cases } = JSON.parse(readFileSync(join(root, 'vectors.json')))
 
-// Independent transcription of the expected ordering. Never derive this from the catalog.
-const inventory = `
-1a wages_w2
-1b household_wages
-1c tips
-1d medicaid_waiver
-1e dependent_care
-1f adoption_benefits
-1g unreported_wages
-1h other_earned_income
-1i combat_pay
-1z wages
-2a exempt_interest
-2b taxable_interest
-3a qualified_dividends
-3b ordinary_dividends
-4a ira_distributions
-4b taxable_ira
-5a pensions
-5b taxable_pensions
-6a social_security
-6b taxable_social_security
-7|7a capital_gain_loss
-8 additional_income
-9 total_income
-10 adjustments
-11|11a adjusted_gross_income
--|11b adjusted_gross_income
-12|12e deduction
-13|13a qualified_business_income_deduction
--|13b additional_deductions
-14 total_deductions
-15 taxable_income
-16 tax
-17 additional_tax
-18 tax_before_credits
-19 child_and_other_dependent_credit
-20 other_nonrefundable_credits
-21 nonrefundable_credits
-22 tax_after_credits
-23 other_taxes
-24 total_tax
-25a withheld_w2
-25b withheld_1099
-25c other_withholding
-25d total_withheld
-26 estimated_payments
-27|27a earned_income_credit
-28 additional_child_credit
-29 opportunity_credit
--|30 refundable_adoption_credit
-31 other_payments
-32 refundable_credits_and_payments
-33 total_payments
-34 overpayment
-35a refund
-36 applied_to_next_year
-37 amount_owed
-38 estimated_penalty
-`.trim().split('\n')
-
-function expected(c) {
-  assert.ok(c.description && Boolean(c.expect) !== Boolean(c.expectError))
-  if (c.expectError) return c.expectError
-  const rows = []
-  const unused = new Set(Object.keys(c.expect))
-  for (const entry of inventory) {
-    const [label, key] = entry.split(' ')
-    const [classic, current = classic] = label.split('|')
-    const line = c.year === 2025 ? current : classic
-    if (line === '-') continue
-    unused.delete(line)
-    rows.push([line, key, c.expect[line] ?? 0])
-  }
-  assert.equal(unused.size, 0, 'Unexpected printed line: ' + [...unused])
-  return rows
+// Independent transcription of each edition's printed lines and what they mean, in form order.
+// Never derive this from the catalog.
+const wages = `1a wages_w2, 1b household_wages, 1c tips, 1d medicaid_waiver, 1e dependent_care,
+  1f adoption_benefits, 1g unreported_wages, 1h other_earned_income, 1i combat_pay, 1z wages`
+const income = `2a exempt_interest, 2b taxable_interest, 3a qualified_dividends, 3b ordinary_dividends,
+  4a ira_distributions, 4b taxable_ira, 5a pensions, 5b taxable_pensions, 6a social_security, 6b taxable_social_security`
+const from2025 = `${wages}, ${income}, 7a capital_gain_loss, 8 additional_income, 9 total_income,
+  10 adjustments, 11a adjusted_gross_income, 11b adjusted_gross_income, 12e deduction`
+const tax = `16 tax, 17 additional_tax, 18 tax_before_credits, 19 child_and_other_dependent_credit,
+  20 other_nonrefundable_credits, 21 nonrefundable_credits, 22 tax_after_credits, 23 other_taxes,
+  24 total_tax, 25a withheld_w2, 25b withheld_1099, 25c other_withholding, 25d total_withheld, 26 estimated_payments`
+const settlement = `31 other_payments, 32 refundable_credits_and_payments, 33 total_payments, 34 overpayment,
+  35a refund, 36 applied_to_next_year, 37 amount_owed, 38 estimated_penalty`
+const from2023 = `${wages}, ${income}, 7 capital_gain_loss, 8 additional_income, 9 total_income, 10 adjustments,
+  11 adjusted_gross_income, 12 deduction, 13 qualified_business_income_deduction, 14 total_deductions, 15 taxable_income,
+  ${tax}, 27 earned_income_credit, 28 additional_child_credit, 29 opportunity_credit, ${settlement}`
+const transcribed = {
+  2023: from2023,
+  2024: from2023,
+  2025: `${from2025}, 13a qualified_business_income_deduction, 13b additional_deductions, 14 total_deductions,
+    15 taxable_income, ${tax}, 27a earned_income_credit, 28 additional_child_credit, 29 opportunity_credit,
+    30 refundable_adoption_credit, ${settlement}`,
 }
-const golden = cases.map(expected)
+
+function fixtures(vectors, inventory) {
+  const requests = []
+  const golden = []
+  for (const c of vectors) {
+    assert.ok(c.description && Boolean(c.expect) !== Boolean(c.expectError))
+    const rows = inventory[c.year]?.split(',').map(row => row.trim().split(' ')) ?? []
+    const defaults = Object.fromEntries(rows.filter(([, key]) => Object.hasOwn(zeroInputs, key))
+      .map(([, key]) => [key, zeroInputs[key]]))
+    requests.push([c.year, c.revision ?? String(c.year), { ...defaults, ...c.inputs }])
+    if (c.expectError) {
+      golden.push(c.expectError)
+      continue
+    }
+    const unused = new Set(Object.keys(c.expect))
+    golden.push(rows.map(([line, key]) => {
+      unused.delete(line)
+      return [line, key, c.expect[line] ?? 0]
+    }))
+    assert.equal(unused.size, 0, 'Unexpected printed line: ' + [...unused])
+  }
+  return { requests, golden }
+}
+const { requests, golden } = fixtures(cases, transcribed)
+const tsc = resolve(root, '../../node_modules/.bin/tsc')
+const tscOptions = ['--strict', '--skipLibCheck', '--target', 'es2022', '--module', 'commonjs', '--ignoreConfig']
+
 // Compile fixtures into a temporary harness so the native module needs only std.
-function checkRust(digest) {
+function checkRust(dir, digest, requests, golden) {
   const value = v => typeof v === 'number' ? `Ok(${v})` : `Err(${JSON.stringify(v)})`
   const tests = requests.map(([year, revision, inputs], i) => {
     const args = Object.entries(inputs).map(([k, v]) => `("${k}",${value(v)})`)
@@ -102,10 +73,10 @@ function checkRust(digest) {
       `Ok(vec![${expected.map(([line, key, v]) => `("${line}","${key}",${value(v)})`)}])`
     return `assert_eq!(evaluate::evaluate(${year}, "${revision}", &[${args}]), ${output}, "vector ${i}");`
   })
-  writeFileSync(join(work, 'main.rs'), `mod catalog; mod evaluate;
+  writeFileSync(join(dir, 'main.rs'), `mod catalog; mod evaluate;
 fn main() { assert_eq!(catalog::DIGEST, "${digest}"); ${tests.join('\n')} }`)
-  run('rustc', ['--edition=2021', '-Dwarnings', 'main.rs', '-o', 'check'])
-  run(join(work, 'check'), [])
+  run('rustc', ['--edition=2021', '-Dwarnings', join(dir, 'main.rs'), '-o', join(dir, 'check')])
+  run(join(dir, 'check'), [])
 }
 
 function checkValidation() {
@@ -116,12 +87,18 @@ function checkValidation() {
   }
   rejects(d => d.schemaVersion = 1, /unknown schema/)
   rejects(d => d.nonnegative.push('refund'), /input bound/)
-  rejects(d => d.rules.refund = ['allocated_remainder', 'amount_owed', 'estimated_penalty', 'applied_to_next_year'], /cyclic/)
+  rejects(d => d.layouts.classic.lines.push('typo'), /unknown section/)
+  rejects(d => d.layouts.split.lines.push('tax'), /duplicate section rule/)
+  rejects(d => d.sections.settlement.rules.refund = ['allocated_remainder', 'amount_owed', 'estimated_penalty', 'applied_to_next_year'], /cyclic/)
   rejects(d => d.outputUnit = 'cents', /units/)
   rejects(d => d.editions.push(d.editions[0]), /duplicate edition/)
   rejects(d => d.editions[0].revision = 'draft', /edition/)
-  rejects(d => d.common.push(['1z', 'wages']), /duplicate line/)
-  rejects(d => d.common.push(['1j', 'wages']), /duplicate concept/)
+  rejects(d => d.editions[0].year = '2023', /edition/)
+  rejects(d => d.editions = d.editions.filter(e => e.layout !== 'split'), /unused layout/)
+  rejects(d => d.layouts.split.lines.push(['1z', 'wages']), /duplicate line/)
+  rejects(d => d.layouts.split.lines.push(['1j', 'wages']), /duplicate concept/)
+  rejects(d => d.layouts.split.rules.wages_w2 = ['sum', 'deduction', 'adjustments'], /ambiguous concept/)
+  rejects(d => d.layouts.split.rules.extra_total = ['sum', 'deduction', 'adjustments'], /missing calculated line/)
   rejects(d => d.rules.total_income = ['sum', 'wages', 'adjusted_gross_income'], /cyclic/)
   rejects(d => d.rules.total_income = ['sum', 'wages', 'unmapped'], /dependency/)
   rejects(d => d.rules.total_income = ['sum', 'wages', 'wages'], /duplicate operand/)
@@ -129,9 +106,7 @@ function checkValidation() {
 }
 
 function checkTypescript(digest) {
-  const tsc = resolve(root, '../../node_modules/.bin/tsc')
-  run(tsc, ['--strict', '--skipLibCheck', '--target', 'es2022', '--module', 'commonjs',
-    '--ignoreConfig', 'catalog.ts', 'evaluate.ts'])
+  run(tsc, [...tscOptions, 'catalog.ts', 'evaluate.ts'])
   assert.equal(require(join(work, 'catalog.js')).digest, digest)
   const { evaluate, reconcile } = require(join(work, 'evaluate.js'))
   assert.deepEqual(requests.map(request => evaluate(...request)), golden)
@@ -148,6 +123,15 @@ function checkTypescript(digest) {
   assert.deepEqual(rows, golden[2])
   assert.equal(evaluate(2024, '2024', { wages_w2: 1.5 }), 'invalid_input')
   assert.equal(evaluate(2024, '2024', { wages_w2: NaN }), 'invalid_input')
+  // A blank reading is an observation of nothing on the line. It agrees with zero and conflicts with an amount.
+  const statuses = (line, dollars, ...rest) => reconcile(golden[5], [{ line, dollars, page: 1, confidence: 'high' }, ...rest]).map(r => r.status)
+  assert.equal(cases[5].inputs.taxable_interest, 'blank')
+  assert.deepEqual(statuses('2b', 'blank'), ['match'])
+  assert.deepEqual(statuses('2b', 0), ['match'])
+  assert.deepEqual(statuses('2b', 7), ['difference'])
+  assert.deepEqual(statuses('9', 'blank'), ['difference'])
+  assert.deepEqual(statuses('11a', 120, { line: '11b', dollars: 'blank', page: 2, confidence: 'high' }), ['conflict', 'conflict'])
+  assert.equal(reconcile(golden[5], [{ line: '2b', dollars: 'blank', page: 1, confidence: 'high' }])[0].dollars, 'blank')
   // Use the same generated runtime and fixtures, but replace subtraction with addition.
   // The independently derived AGI must still catch this well-formed, shared mistake.
   const wrong = structuredClone(catalog)
@@ -156,20 +140,94 @@ function checkTypescript(digest) {
   mkdirSync(bad)
   generate(bad, wrong)
   copyFileSync(join(work, 'evaluate.js'), join(bad, 'evaluate.js'))
-  run(tsc, ['--strict', '--skipLibCheck', '--target', 'es2022', '--module', 'commonjs',
-    '--ignoreConfig', join(bad, 'catalog.ts')])
+  run(tsc, [...tscOptions, join(bad, 'catalog.ts')])
   const mutated = require(join(bad, 'evaluate.js')).evaluate(...requests[2])
   assert.equal(mutated.find(([line]) => line === '11a')[2], 155)
   assert.throws(() => assert.deepEqual(mutated, golden[2]), assert.AssertionError)
 }
 
+// Two editions this pilot does not support, added to a temporary catalog as data only. Neither the
+// compiler nor an evaluator changes. Lines and arithmetic come from the published forms:
+// https://www.irs.gov/pub/irs-prior/f1040--2021.pdf has its own subtotal, 12c = 12a + 12b, and 14 = 12c + 13.
+// https://www.irs.gov/pub/irs-prior/f1040--2026.pdf adds 12f, exchanges 13a and 13b, and 14 = 12e + 12f + 13a + 13b.
+function checkNewEditions() {
+  const data = structuredClone(catalog)
+  const { classic, split } = data.layouts
+  const at = (layout, line) => layout.lines.findIndex(row => row[0] === line)
+  data.inputs.nonitemizer_charitable_deduction = '1040 line 12b (2021) or 12f (2026)'
+  data.inputs.reported_wages = '1040 line 1 (2021)'
+  data.layouts.y2021 = {
+    rules: {
+      total_income: ['sum', 'reported_wages', ...data.rules.total_income.slice(2)],
+      deductions_before_qbi: ['sum', 'deduction', 'nonitemizer_charitable_deduction'],
+      total_deductions: ['sum', 'deductions_before_qbi', 'qualified_business_income_deduction'],
+    },
+    lines: [['1', 'reported_wages'], ...data.sections.income.lines.slice(at(data.sections.income, '2a')),
+      ...classic.lines.slice(1, at(classic, '12')), ['12a', 'deduction'],
+      ['12b', 'nonitemizer_charitable_deduction'], ['12c', 'deductions_before_qbi'],
+      ...classic.lines.slice(at(classic, '13'), at(classic, '15') + 1)],
+  }
+  data.layouts.y2026 = {
+    rules: {
+      total_deductions: ['sum', 'deduction', 'nonitemizer_charitable_deduction', 'additional_deductions',
+        'qualified_business_income_deduction'],
+    },
+    lines: [...split.lines.slice(0, at(split, '13a')), ['12f', 'nonitemizer_charitable_deduction'],
+      ['13a', 'additional_deductions'], ['13b', 'qualified_business_income_deduction'],
+      ...split.lines.slice(at(split, '14'), at(split, '15') + 1)],
+  }
+  for (const year of [2021, 2026]) {
+    data.editions.push({ year, revision: String(year), layout: 'y' + year, source: `https://www.irs.gov/pub/irs-prior/f1040--${year}.pdf` })
+  }
+  // These use the same transcription and vector format as a supported edition.
+  const inventory = {
+    2021: `1 reported_wages, ${income}, 7 capital_gain_loss, 8 additional_income, 9 total_income, 10 adjustments,
+      11 adjusted_gross_income, 12a deduction, 12b nonitemizer_charitable_deduction, 12c deductions_before_qbi,
+      13 qualified_business_income_deduction, 14 total_deductions, 15 taxable_income`,
+    2026: `${from2025}, 12f nonitemizer_charitable_deduction, 13a additional_deductions,
+      13b qualified_business_income_deduction, 14 total_deductions, 15 taxable_income`,
+  }
+  const vectors = [
+    {
+      description: '2021: 100−10 = 90 on line 11. 12c is 40+3 = 43, 14 is 43+5 = 48, 15 is 90−48 = 42.',
+      year: 2021,
+      inputs: { reported_wages: 10000, adjustments: 1000, deduction: 4000, nonitemizer_charitable_deduction: 300, qualified_business_income_deduction: 500 },
+      expect: { 1: 100, 9: 100, 10: 10, 11: 90, '12a': 40, '12b': 3, '12c': 43, 13: 5, 14: 48, 15: 42 },
+    },
+    {
+      description: '2026: 120−20 = 100 on both AGI lines. 14 is 30+10+6+4 = 50, 15 is 100−50 = 50.',
+      year: 2026,
+      inputs: { wages_w2: 12000, adjustments: 2000, deduction: 3000, nonitemizer_charitable_deduction: 1000, additional_deductions: 600, qualified_business_income_deduction: 400 },
+      expect: { '1a': 120, '1z': 120, 9: 120, 10: 20, '11a': 100, '11b': 100, '12e': 30,
+        '12f': 10, '13a': 6, '13b': 4, 14: 50, 15: 50 },
+    },
+  ]
+  const { requests, golden } = fixtures(vectors, inventory)
+  const dir = join(work, 'extended')
+  mkdirSync(dir)
+  generate(dir, data)
+  const { digest } = compile(data)
+  for (const file of ['evaluate.js', 'evaluate.rs']) copyFileSync(join(work, file), join(dir, file))
+  run(tsc, [...tscOptions, join(dir, 'catalog.ts')])
+  const { evaluate } = require(join(dir, 'evaluate.js'))
+  assert.deepEqual(requests.map(request => evaluate(...request)), golden)
+  checkRust(dir, digest, requests, golden)
+  const script = '[, $dir, $root] = $argv; require "$dir/catalog.php"; require "$root/evaluate.php";' +
+    'echo json_encode(array_map(fn ($r) => FormPilot\\evaluate(...$r), json_decode(stream_get_contents(STDIN), true)));'
+  assert.deepEqual(JSON.parse(run('php', ['-r', script, dir, root], JSON.stringify(requests))), golden)
+}
+
 try {
   checkValidation()
-  const { digest } = compile(catalog)
+  const { digest, editions } = compile(catalog)
+  // An edition is supported only once its lines are transcribed above and a vector calculates it.
+  assert.deepEqual(editions.map(e => String(e.year)), Object.keys(transcribed))
+  for (const { year } of editions) assert.ok(cases.some(c => c.year === year && c.expect), `No vector for ${year}`)
   generate(work)
   for (const file of ['evaluate.ts', 'evaluate.rs']) copyFileSync(join(root, file), join(work, file))
   checkTypescript(digest)
-  checkRust(digest)
+  checkRust(work, digest, requests, golden)
+  checkNewEditions()
   const output = process.argv[2] ? [resolve(process.argv[2])] : []
   if (output.length) {
     assert.ok(output[0].endsWith('.xlsx') && !existsSync(output[0]), 'Choose a new .xlsx path')

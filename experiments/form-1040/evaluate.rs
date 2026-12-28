@@ -43,7 +43,10 @@ pub fn evaluate(
         }
         let Ok(args) = refs
             .iter()
-            .map(|&j| result[j].2)
+            .map(|&j| match result[j].2 {
+                Err("blank") => Ok(0),
+                value => value,
+            })
             .collect::<Result<Vec<_>, _>>()
         else {
             continue;

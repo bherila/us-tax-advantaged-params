@@ -13,18 +13,29 @@ export function compile(data) {
   requireThat(data.schemaVersion === 2 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
   requireThat(data.inputUnit === 'integer_cents' && data.outputUnit === 'whole_dollars' &&
     data.rounding === 'completed_line_half_away_from_zero', 'unsupported units or rounding')
-  const names = [...Object.keys(data.inputs), ...Object.keys(data.rules)]
-  requireThat(names.every(id) && new Set(names).size === names.length, 'invalid or ambiguous concept')
   requireThat(data.nonnegative.every(key => Object.hasOwn(data.inputs, key)), 'invalid input bound')
   requireThat(Object.values(data.inputs).every(value => typeof value === 'string' && value.trim()), 'missing input description')
   const layouts = {}
   for (const [name, layout] of Object.entries(data.layouts)) {
-    requireThat(id(name) && Object.keys(layout.overrides).every(key => Object.hasOwn(data.rules, key)), 'invalid override')
-    const rules = { ...data.rules, ...layout.overrides }
+    requireThat(id(name), 'invalid layout')
+    const rules = { ...data.rules }
+    const order = layout.lines.flatMap(entry => {
+      if (Array.isArray(entry)) return [entry]
+      requireThat(id(entry) && Object.hasOwn(data.sections, entry), 'unknown section')
+      const section = data.sections[entry]
+      for (const [key, rule] of Object.entries(section.rules)) {
+        requireThat(!Object.hasOwn(rules, key), 'duplicate section rule')
+        rules[key] = rule
+      }
+      return section.lines
+    })
+    // Layouts can replace a shared calculation or introduce a local subtotal.
+    Object.assign(rules, layout.rules)
+    const names = [...Object.keys(data.inputs), ...Object.keys(rules)]
+    requireThat(names.every(id) && new Set(names).size === names.length, 'invalid or ambiguous concept')
     const latest = new Map()
     const printed = new Set()
     const rows = []
-    const order = [...data.common, ...layout.lines, ...data.tax, ...layout.credits, ...data.settlement]
     const inputs = new Map()
     order.forEach((tuple, i) => {
       if (tuple.length === 2 && Object.hasOwn(data.inputs, tuple[1])) inputs.set(tuple[1], i)
@@ -59,12 +70,13 @@ export function compile(data) {
   const editions = new Set()
   for (const {year, revision, layout, source} of data.editions) {
     const key = year + '/' + revision
-    requireThat(Number.isInteger(year) && year >= 2023 && year <= 2025 && revision === String(year) &&
+    requireThat(Number.isInteger(year) && year >= 1913 && year <= 9999 && revision === String(year) &&
       !editions.has(key) && Object.hasOwn(layouts, layout) &&
       source === 'https://www.irs.gov/pub/irs-prior/f1040--' + year + '.pdf', 'invalid or duplicate edition')
     editions.add(key)
   }
-  requireThat(editions.size === 3, 'incomplete pilot')
+  const used = new Set(data.editions.map(edition => edition.layout))
+  requireThat(Object.keys(layouts).length > 0 && Object.keys(layouts).every(name => used.has(name)), 'unused layout')
   return { layouts, editions: data.editions, digest: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
 

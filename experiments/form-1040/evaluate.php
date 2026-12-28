@@ -38,9 +38,9 @@ function evaluate(int $year, string $revision, array $inputs): array|string
         if ($refs === []) {
             continue;
         }
-        $args = array_map(fn ($ref) => $result[$ref][2], $refs);
+        $args = array_map(fn ($ref) => $result[$ref][2] === 'blank' ? 0 : $result[$ref][2], $refs);
         $result[$i][2] = match (true) {
-            $op === 'copy' => $args[0],
+            $op === 'copy' => $result[$refs[0]][2],
             count(array_filter($args, 'is_int')) !== count($args) => 'unknown',
             $op === 'sum' => array_sum($args),
             $op === 'subtract' => $args[0] - $args[1],

@@ -18,12 +18,11 @@ node experiments/form-1040/check.mjs
 To save a synthetic workbook, pass an unused output path ending in `.xlsx` as the final argument.
 Edit blue input cells in integer cents. Column D shows whole dollars, E holds the initial amounts
 and F shows their changes. The Check column (G) validates pasted inputs and ensures
-every operand is numeric before a total can be shown. A missing amount blocks only its
+each operand is numeric or explicitly marked `blank`. A missing amount blocks only its
 dependents. For example, `=IF(G12="OK",SUM(D3:D10),G12)` computes wages. Column H
 explains the operation in printed line numbers or names the external source. Green rows
 are calculated, including copies. The Snapshot sheet contains only supplied values.
-The check opens the
-saved file, recalculates live cells with PhpSpreadsheet, changes an input, clears another and checks
+The check opens the saved file, recalculates live cells with PhpSpreadsheet, changes an input, clears another and checks
 a deliberately different frozen amount. This exercises the spreadsheet library's evaluator.
 Desktop spreadsheet interoperability remains a separate check.
 
@@ -47,6 +46,13 @@ the single US 1040 catalog. An unknown pair yields `unsupported_edition`. Each r
 concept. Load supplied amounts first. A formula can then use any input, including a penalty
 printed later on line 38, but only earlier calculated rows. In 2025 line 15 uses the repeated
 AGI on 11b. Rules cannot form cycles or evaluate arbitrary code.
+
+A layout can include shared sections of printed lines and rules, override a shared rule or
+add a subtotal of its own. To add an edition, define its layout and edition in `catalog.json`,
+transcribe its lines and meanings in `check.mjs` and derive a vector from the published form.
+The checks also run temporary 2021 and 2026 income and deduction examples in all three
+languages. These exercise a layout-specific subtotal on 2021 line 12c and changes to 2026
+lines 12f, 13a and 13b. Neither year is supported in the shipped catalog.
 
 Experimental schema 2 replaces the schema 1 wage subtotal input with individual amounts
 on 1a–1h. A reader with only the subtotal can compare an observation for 1z but must leave
@@ -77,7 +83,7 @@ amount boxes. Identifiers, checkboxes, signatures and payment instructions are o
 | 35a | Refund the remainder after reducing 34 by penalty 38, flooring at zero, then deducting election 36 |
 | 36 | Requested carry to next year after the penalty |
 | 37 | Tax plus penalty less payments, floored at zero |
-| 38 | Supplied estimated tax penalty. A blank is unresolved |
+| 38 | Supplied estimated tax penalty. A cleared cell is unresolved |
 
 See the [source inventory](../../SOURCES.md#experimental-form-1040-inventory).
 Lines 36 and 38 reject negative input cents. If the election exceeds the available amount,
@@ -94,13 +100,19 @@ completed input once to whole dollars, with half ties away from zero. The signed
 is explicit in the pilot. Calculations over printed rows then use whole dollars.
 
 Each result is a list of printed line, concept and value triples. Values are whole dollars or
-`blank`, `unknown`, `inapplicable` or `unsupported`. Missing inputs are unknown. An arithmetic
-operation with any nonnumeric operand stays unknown. Supply an explicit zero when the amount
-is known to be zero. Unexpected keys and invalid amounts fail validation.
+`blank`, `unknown`, `inapplicable` or `unsupported`. An excessive election returns `invalid_allocation` on 35a.
+`blank` means the line was read and holds no
+entry, as on most returns. It prints as `blank` and adds nothing to a total. `unknown` means the
+line could not be read or was not supplied, and missing inputs are unknown. An operation with an
+`unknown`, `inapplicable` or `unsupported` operand stays unknown. Unexpected keys and invalid
+amounts fail validation. In the workbook, type `blank` for a blank line. A cleared cell is unknown,
+because it does not say which was meant.
 
-The TypeScript comparison example retains each observation's line, page and confidence.
+The TypeScript comparison example retains each observation's line, page and confidence. An
+observation holds whole dollars or `blank`. A blank reading agrees with zero and conflicts with any
+other amount on a copy of the same line. Leave out a line that could not be read.
 A conflicting observation takes precedence over a match. Observations never overwrite the
-computed figures. Observations are for one return instance and must already be in whole dollars.
+computed figures. Observations are for one return instance.
 
 The independent inventory and synthetic expected values live in `check.mjs` and `vectors.json`.
 The synthetic examples start from explicit zero inputs listed in the fixture. Each expected
@@ -112,5 +124,5 @@ This is a separate contract from the package's account scenarios and conformance
 ## Review questions
 
 - Can the same concept and copy semantics represent later editions without coupling identifiers to printed positions?
-- Which unavailable states should block arithmetic for an individual form? This pilot always blocks.
+- Should an `inapplicable` line also count as zero? Only `blank` does in this pilot.
 - Should a future catalog ship separately? Keep schema versions independent of form revisions and require a source review for each supported edition before expanding coverage.

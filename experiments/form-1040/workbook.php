@@ -8,7 +8,7 @@ use PhpOffice\PhpSpreadsheet\Style\Conditional;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /** A range is safe only for a consecutive run of operands, in reference order. */
-function ranges(array $refs): string
+function ranges(array $refs): array
 {
     $parts = [];
     foreach ($refs as $index => $ref) {
@@ -19,7 +19,7 @@ function ranges(array $refs): string
             $parts[] = 'D'.($start + 3).($ref === $start ? '' : ':D'.($ref + 3));
         }
     }
-    return implode(',', $parts);
+    return $parts;
 }
 
 /** Check raw entries even after a paste, which can bypass Excel data validation. */
@@ -34,20 +34,29 @@ function inputCheck(int $row, bool $nonnegative): string
 }
 
 /** Return the amount and its check separately so arithmetic stays visible in the formula bar. */
-function formulas(string $op, array $refs, int $row): array
+function formulas(array $rows, string $op, array $refs, int $row): array
 {
     $cells = array_map(fn ($index) => 'D'.($index + 3), $refs);
     if ($op === 'copy') {
         return ["=$cells[0]", '=G'.($refs[0] + 3)];
     }
-    $args = ranges($refs);
+    // SUM ignores confirmed blanks. For subtraction use N only on inputs that can be blank.
+    $ranges = ranges($refs);
+    $args = implode(',', $ranges);
+    $blanks = implode('', array_map(fn ($part) => str_contains($part, ':')
+        ? "+COUNTIF($part,\"blank\")" : "+($part=\"blank\")", $ranges));
+    foreach ($refs as $i => $ref) {
+        if ($rows[$ref][3] === [] || $rows[$ref][2] === 'copy') {
+            $cells[$i] = "N($cells[$i])";
+        }
+    }
     $ready = '"OK"';
     if ($op === 'allocated_remainder') {
         $available = "MAX(0,$cells[0]-$cells[1])";
         $ready = "IF($cells[2]>$available,\"invalid_allocation\",\"OK\")";
     }
     $check = $refs === [] ? inputCheck($row, $op === 'nonnegative_input')
-        : "=IF(COUNT($args)=".count($cells).",$ready,\"unknown\")";
+        : "=IF(COUNT($args)$blanks=".count($cells).",$ready,\"unknown\")";
     $expression = match ($op) {
         'input', 'nonnegative_input' => "ROUND(C$row/100,0)",
         'sum' => "SUM($args)",
@@ -84,7 +93,7 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
     }
     $sheet = $book->createSheet();
     $sheet->setTitle("$year ".($frozen ? 'Snapshot' : 'Live').' '.$book->getSheetCount());
-    $sheet->mergeCells('A1:H1')->setCellValue('A1', "$year   /   Form 1040   •   Synthetic ".($frozen ? 'snapshot' : 'example   •   Edit blue cells in cents'));
+    $sheet->mergeCells('A1:H1')->setCellValue('A1', "$year   /   Form 1040   •   Synthetic ".($frozen ? 'snapshot' : 'example   •   Blue cells take cents   •   Type blank for no entry   •   Clear for unknown'));
     $sheet->fromArray(['Line', 'Concept', 'Input (¢)', 'Amount ($)', 'Baseline ($)', 'Change ($)', 'Check', 'Source or printed lines'], null, 'A2');
     $sheet->getStyle('A1:H2')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
     $sheet->getStyle('A1:H2')->getFill()->setFillType('solid')->getStartColor()->setRGB('145656');
@@ -120,7 +129,7 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
             $sheet->setCellValue("D$row", $value);
             $sheet->setCellValue("G$row", 'Frozen');
         } else {
-            [$amount, $check] = formulas($op, $refs, $row);
+            [$amount, $check] = formulas($rows, $op, $refs, $row);
             $sheet->setCellValue("D$row", $amount);
             $sheet->setCellValue("G$row", $check);
         }
@@ -134,7 +143,7 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
     $sheet->getStyle("G3:G$end")->getFont()->getColor()->setRGB('527373');
     if (!$frozen) {
         $attention = new Conditional();
-        $attention->setConditionType(Conditional::CONDITION_EXPRESSION)->addCondition('$G3<>"OK"');
+        $attention->setConditionType(Conditional::CONDITION_EXPRESSION)->addCondition('AND($G3<>"OK",$G3<>"blank")');
         $attention->getStyle()->getFill()->setFillType('solid')->getEndColor()->setRGB('FDE7BD');
         $attention->getStyle()->getFont()->setBold(true)->getColor()->setRGB('8E3400');
         $sheet->getStyle("G3:G$end")->setConditionalStyles([$attention]);

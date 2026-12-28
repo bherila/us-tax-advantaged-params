@@ -4,6 +4,10 @@ type Status = 'unknown' | 'blank' | 'unsupported' | 'inapplicable'
 type Value = number | Status
 type Result = [string, string, Value | 'invalid_allocation']
 
+/** A line that was read and is blank adds nothing. Every other status leaves the amount undetermined. */
+const amount = (value: Result[2]): number | undefined =>
+  typeof value === 'number' ? value : value === 'blank' ? 0 : undefined
+
 /** Supply completed line totals in cents. Return printed occurrences in whole dollars. */
 export function evaluate(year: number, revision: string, inputs: Record<string, Value>): Result[] | string {
   const rows = lookup(year, revision)
@@ -23,9 +27,9 @@ export function evaluate(year: number, revision: string, inputs: Record<string, 
   }
   for (const [i, {op, refs}] of rows.entries()) {
     if (!refs.length) continue
-    const args = refs.map(j => result[j][2])
+    const args = refs.map(j => amount(result[j][2]))
     if (op === 'copy') {
-      result[i][2] = args[0]
+      result[i][2] = result[refs[0]][2]
     } else if (args.every((v): v is number => typeof v === 'number')) {
       const sum = (a: number, b: number) => a + b
       switch (op) {
@@ -46,7 +50,8 @@ export function evaluate(year: number, revision: string, inputs: Record<string, 
 
 export interface Observation {
   line: string
-  dollars: number
+  /** Whole dollars, or `blank` for a line that was read and holds no entry. Omit lines that could not be read. */
+  dollars: number | 'blank'
   page: number
   confidence: 'high' | 'medium' | 'low'
 }
@@ -59,10 +64,10 @@ export function reconcile(rows: Result[], readings: Observation[]) {
     const [, key, calculated] = row
     const conflicting = readings.some(other =>
       rows.some(([line, concept]) => line === other.line && concept === key) &&
-      other.dollars !== reading.dollars)
+      amount(other.dollars) !== amount(reading.dollars))
     const status = conflicting ? 'conflict'
-      : reading.confidence === 'low' || typeof calculated !== 'number' ? 'review'
-      : calculated === reading.dollars ? 'match' : 'difference'
+      : reading.confidence === 'low' || amount(calculated) === undefined ? 'review'
+      : amount(calculated) === amount(reading.dollars) ? 'match' : 'difference'
     return { ...reading, key, calculated, status }
   })
 }
