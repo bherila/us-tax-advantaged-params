@@ -99,6 +99,59 @@ try {
     assert.ok(packet.rows.every(r => r.observations.length === 1 && r.observations[0].dollars === 'blank'))
     assert.ok(packet.rows.every(r => r.status === 'review'))
   }
+  // A combined sheet contributes one physical page, even with a separate
+  // second side in the packet. Two sets of amounts must remain ambiguous.
+  const blank2018 = history.returns.find(r => r.year === 2018)
+  const values = Object.fromEntries(blank2018.rows.map(r => [r.line, 'blank']))
+  values['1'] = 100
+  const both = { year: 2018, form: '1040', side: 1, page: 1, values }
+  const extra = { ...both, page: 2, side: 2 }
+  const [repeated] = review({ pages: 2, selected: [both, extra] }).returns
+  assert.deepEqual(repeated.pages, [1, 2])
+  assert.deepEqual(repeated.issues, [{form: '1040', side: 2, reason: 'duplicate'}])
+  assert.equal(row(repeated, '1').status, 'review')
+  assert.deepEqual(row(repeated, '1').observations.map(o => o.page), [1, 2])
+  execFileSync(process.env.PDF_TEST_PYTHON || 'python3',
+    ['-B', fileURLToPath(new URL('./combined_2018_fixtures.py', import.meta.url)), dir])
+  const combined = review(extract(join(dir, 'combined-2018.pdf')))
+  assert.equal(combined.ignored, 1)
+  assert.deepEqual(combined.returns.map(r => r.pages), [[1], [2], [4], [5], [6, 7]])
+  const [single] = combined.returns
+  assert.deepEqual(single.issues, [])
+  assert.deepEqual(row(single, '1').observations, [{page: 1, dollars: 100}])
+  assert.equal(row(single, '10').observations[0].dollars, 50)
+  for (const incomplete of combined.returns.slice(1, 4)) {
+    assert.ok(incomplete.issues.some(issue => issue.side === 2 && issue.reason === 'missing'))
+    assert.ok(incomplete.rows.every(r => !r.observations.length))
+  }
+  execFileSync(process.env.PDF_TEST_PYTHON || 'python3',
+    ['-B', fileURLToPath(new URL('./whole_dollar_fixtures.py', import.meta.url)), dir])
+  const [whole, divided] = review(extract(join(dir, 'whole-dollar.pdf'))).returns
+  assert.deepEqual(row(whole, '7').observations, [{page: 1, dollars: 1234}])
+  assert.equal(row(whole, '8a').observations[0].dollars, 8)
+  assert.equal(row(whole, '12').observations[0].dollars, -3456)
+  assert.equal(row(whole, '22').calculated, 'unknown')
+  assert.equal(row(divided, '7').status, 'review')
+  assert.equal(row(divided, '10').observations[0].dollars, 123)
+  assert.equal(row(divided, '11').status, 'review')
+  execFileSync(process.env.PDF_TEST_PYTHON || 'python3',
+    ['-B', fileURLToPath(new URL('./alternate_2021_fixtures.py', import.meta.url)), dir])
+  const alternate = review(extract(join(dir, 'alternate-2021.pdf')))
+  assert.deepEqual(alternate.returns.map(r => r.pages), [[1, 2]])
+  assert.equal(alternate.returns[0].year, 2021)
+  assert.equal(alternate.returns[0].rows.length, 50)
+  assert.equal(alternate.ignored, 0)
+  const [offset] = alternate.returns
+  assert.deepEqual(row(offset, '1').observations, [{page: 1, dollars: 1200}])
+  assert.equal(row(offset, '4b').status, 'review')
+  assert.equal(row(offset, '9').calculated, 'unknown')
+  assert.equal(row(offset, '12c').calculated, 29)
+  assert.equal(row(offset, '12c').status, 'difference')
+  assert.deepEqual(row(offset, '38').observations, [{page: 2, dollars: 12}])
+  const interleaved = review(extract(join(dir, 'alternate-2021-mixed.pdf')))
+  assert.deepEqual(interleaved.returns.map(r => r.pages), [[1, 3]])
+  assert.deepEqual(interleaved.unassigned, [5])
+  assert.equal(interleaved.ignored, 2)
   const split = review(extract(join(dir, 'split.pdf')))
   assert.equal(split.ignored, 3)
   const [old] = split.returns

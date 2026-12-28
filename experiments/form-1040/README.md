@@ -106,7 +106,14 @@ skipped pages and unresolved copies.
 
 - Each page needs a matching federal header, year and at least 80% of the expected
   line labels in position. The 2018 first page has no amount rows, so three
-  section labels confirm it instead. On 2023–2026 pages, a small vertical
+  section labels confirm it instead. A single 2018 sheet can contain both sides.
+  The lower half needs its own header, all 27 labels and matching horizontal
+  rules. Both sides then share one physical page number. An additional reverse
+  still counts as a duplicate.
+  The alternate 2021 layout moves the front grid and shifts the reverse
+  below line 27a. The reader verifies the printed labels, column dividers
+  and row boundaries before accepting this layout.
+  On 2023–2026 pages, a small vertical
   shift can also be verified against the printed horizontal rules.
   State returns, software instructions, worksheets,
   vouchers and other unrecognized pages are skipped. Skipped counts include
@@ -121,7 +128,11 @@ skipped pages and unresolved copies.
   A clear box with no text counts as blank. Missing labels, fractional dollars,
   images without readable text and ambiguous readings require review. Ink is
   sampled inside the box. For separate dollars and cents boxes, a nonzero or
-  unclear cents entry requires review. Invalid XML controls in words leave a
+  unclear cents entry requires review. Some older printouts omit the divider.
+  To read a single box across both columns, the reader requires corroborating
+  rows, visible boundaries and one aligned number with a trailing decimal
+  point. A surviving divider rules out this fallback for that column.
+  Invalid XML controls in words leave a
   replacement character so damaged digits cannot silently join. Check the original when text layers, margins, scaling
   or placement differ from the printed edition.
 - The generated TypeScript evaluator receives only source inputs. Reported totals

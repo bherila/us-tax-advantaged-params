@@ -7,7 +7,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from threading import Timer
 
-from historical_pdf import historical_amount, historical_candidates
+from alternate_2021 import alternate_2021, alternate_amount
+from historical_pdf import historical_amount, historical_candidates, whole_dollar_columns
 
 # Literal C0 controls forbidden by XML 1.0. Tabs, newlines and carriage returns are valid.
 FORBIDDEN = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]")
@@ -176,8 +177,16 @@ def read_pages(path, pages):
         words = list(tokens(page))
         if abs(float(page.get("width")) - 612) > 0.5 or abs(float(page.get("height")) - 792) > 0.5:
             continue
-        candidates = list(historical_candidates(words, number, boundaries))
         pixels = None
+
+        def page_pixels():
+            nonlocal pixels
+            if pixels is None:
+                pixels = raster(path, number)
+            return pixels
+
+        candidates = list(historical_candidates(words, number, boundaries, page_pixels))
+        candidates.extend(alternate_2021(words, number, boundaries, page_pixels))
         years = {text.strip("()") for text, _, y in words if y < 75}
         for year, forms in LAYOUTS.items():
             if year not in years:
@@ -197,9 +206,7 @@ def read_pages(path, pages):
                         if anchors < 0.8 * len(boxes):
                             continue
                         if trial:
-                            if pixels is None:
-                                pixels = raster(path, number)
-                            offset = translated_offset(pixels, columns)
+                            offset = translated_offset(page_pixels(), columns)
                             if not offset:
                                 break
                             adjusted = [(s, x, y-offset) for s, x, y in words]
@@ -210,14 +217,16 @@ def read_pages(path, pages):
                         break
         if len(candidates) == 1:
             year, form, side, boxes = candidates[0]
-            if pixels is None:
-                pixels = raster(path, number)
+            pixels = page_pixels()
+            whole = whole_dollar_columns(words, pixels, boxes, page) if int(year) <= 2018 else None
             values = {}
             for key, left, right, y, anchored in boxes:
                 if not anchored:
                     values[key] = "unknown"
+                elif year == "2021" and isinstance(right, tuple):
+                    values[key] = alternate_amount(words, pixels, left, right, y, amount)
                 elif int(year) < 2023:
-                    values[key] = historical_amount(words, pixels, left, right, y, amount)
+                    values[key] = historical_amount(words, pixels, left, right, y, amount, whole)
                 else:
                     values[key] = amount(words, pixels, left, right, y)
             selected.append(dict(page=number, year=int(year), form=form, side=side, values=values))

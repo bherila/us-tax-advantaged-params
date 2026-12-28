@@ -21,9 +21,14 @@ function assess(pages, { lookup, evaluate, reconcile }, layouts) {
   const printed = new Map()
   for (const form of forms) {
     for (const [i, columns] of layouts[year][form].entries()) {
-      const matches = pages.filter(p => p.form === form && p.side === i + 1)
+      const lines = Object.values(columns).flatMap(Object.keys)
+      // A verified 2018 front may carry the entire reverse on the same sheet.
+      // Match both sides without synthesizing a second physical page.
+      const matches = pages.filter(p => p.form === form && (p.side === i + 1 ||
+        (year === 2018 && form === '1040' && i === 1 && p.side === 1 &&
+          lines.every(line => Object.hasOwn(p.values, line)))))
       if (matches.length !== 1) issues.push({ form, side: i + 1, reason: matches.length ? 'duplicate' : 'missing' })
-      for (const line of Object.values(columns).flatMap(Object.keys)) {
+      for (const line of lines) {
         const key = form === '1040' ? line : form + ':' + line
         printed.set(key, matches.map(p => ({ page: p.page, dollars: p.values[line] })))
       }
