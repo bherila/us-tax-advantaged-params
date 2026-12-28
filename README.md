@@ -132,6 +132,16 @@ composer require bherila/us-tax-advantaged-params
 
 The PHP package requires PHP 8.4 or later and loads the native single-file implementation through Composer.
 
+## Upgrading to 0.9.1
+
+0.9.1 fixes one PHP result; the TypeScript engine's results do not change. 0.9.0 was published to
+Packagist only, so npm goes from 0.8.0 to 0.9.1: read the 0.9.0 notes below as well.
+
+- For an HSA year whose limit is capped by the plan's annual deductible, PHP reported a couple's
+  IRC 223(b)(5) shared limit as `0` when Archer MSA contributions would use it up, one plan's
+  deductible was missing and another's was below the statutory minimum. The limit cannot be determined
+  there. It is now `null` with the same diagnostics as TypeScript. Earlier releases have this too.
+
 ## Upgrading to 0.9.0
 
 0.9.0 adds tax year 2027 to the FSA, education, adoption, commuter, ABLE and HRA tables, so all nine

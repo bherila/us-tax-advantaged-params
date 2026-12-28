@@ -876,7 +876,7 @@ final class ScenarioBuilder
 final class USTaxAdvantagedParams
 {
     public const PACKAGE_NAME = 'us-tax-advantaged-params';
-    public const ENGINE_VERSION = '0.9.0';
+    public const ENGINE_VERSION = '0.9.1';
 
     private static ?array $parameters = null;
 
