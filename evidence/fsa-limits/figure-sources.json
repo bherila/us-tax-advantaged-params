@@ -175,6 +175,19 @@
         "irs-rev-proc-2018-18"
       ],
       "why": "Rev. Proc. 2017-58 §3.16 publishes the 2018 limit; Rev. Proc. 2018-18 neither restated nor changed it."
+    },
+    "67a87689a2": {
+      "cites": [
+        "irs-rev-proc-2026-35"
+      ],
+      "why": "Rev. Proc. 2026-35 §3.16 publishes the 2027 limit."
+    },
+    "337f569b34": {
+      "cites": [
+        "irs-notice-2020-33"
+      ],
+      "useYearSource": true,
+      "why": "The year's Rev. Proc. (the year source) states the $700 carryover, and Notice 2020-33 is its 20-percent rule."
     }
   }
 }

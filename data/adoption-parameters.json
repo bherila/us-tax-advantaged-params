@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "package": "us-tax-advantaged-params",
-  "generatedThroughTaxYear": 2026,
+  "generatedThroughTaxYear": 2027,
   "supportedTaxYears": {
     "minimum": 1997,
-    "maximum": 2026
+    "maximum": 2027
   },
   "moneyUnit": "USD",
   "historicalCoveragePolicy": {
@@ -12,7 +12,7 @@
     "phaseoutWidth": "The $40,000 width of each phase-out is statutory and has never been indexed; only the starting amount is. Each row's end is its start plus $40,000, which every revenue procedure's completely-phased-out amount confirms.",
     "specialNeeds": "For 1997-2001 a child with special needs carried a higher $6,000 expense limit. Pub. L. 107-16 section 202 removed that for 2002 and, from 2003, allowed the full credit and exclusion for a special-needs adoption regardless of expenses; specialNeedsCreditAmount and specialNeedsExclusionAmount are null before 2003. As enacted, section 202 split IRC 23(a)(1) into an expense credit and a separate $10,000 special-needs credit and confined the IRC 23(b)(1) dollar limit to other children. Pub. L. 107-147 section 411(c) replaced that for the same taxable years: IRC 23(a)(3) instead treats a special-needs adopter as having paid qualified adoption expenses up to the dollar amount, so the special-needs amount is the IRC 23(a)(1) credit, the IRC 23(b)(1) limit again covers every adoption (section 411(c)(1)(D), taxable years beginning after December 31, 2001, per section 411(c)(3)), and the IRC 23(a)(4) refundable portion, which reaches the credit allowed under paragraph (1), includes it. Section 411(c)(2) corrects IRC 137 the same way. That is why specialNeedsDollarLimit equals dollarLimit from 2002.",
     "section36C": "Pub. L. 111-148 section 10909 moved the credit to IRC 36C and made it refundable for taxable years beginning in 2010 and 2011, raising the 2010 maximum from the $12,170 Rev. Proc. 2009-50 published to $13,170 (Rev. Proc. 2010-35). Pub. L. 111-312 section 101(b) ended those amendments for taxable years beginning after December 31, 2011.",
-    "refundablePortion": "Pub. L. 119-21 section 70402 makes up to $5,000 of the IRC 23 credit refundable for taxable years beginning after December 31, 2024, indexed from a calendar-2024 base from 2026 ($5,120, Rev. Proc. 2025-32)."
+    "refundablePortion": "Pub. L. 119-21 section 70402 makes up to $5,000 of the IRC 23 credit refundable for taxable years beginning after December 31, 2024, indexed from a calendar-2024 base from 2026 ($5,120, Rev. Proc. 2025-32; $5,280 for 2027, Rev. Proc. 2026-35)."
   },
   "sources": [
     {
@@ -205,6 +205,12 @@
       "id": "irs-rev-proc-2025-32",
       "title": "Rev. Proc. 2025-32",
       "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "authority": "IRS"
+    },
+    {
+      "id": "irs-rev-proc-2026-35",
+      "title": "Rev. Proc. 2026-35",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
       "authority": "IRS"
     }
   ],
@@ -986,6 +992,32 @@
         "phaseout": [
           265080,
           305080
+        ]
+      }
+    },
+    "2027": {
+      "year": 2027,
+      "adoptionCredit": {
+        "state": "statutory_dollar_limit",
+        "codeSection": "23",
+        "dollarLimit": 18250,
+        "specialNeedsDollarLimit": 18250,
+        "specialNeedsCreditAmount": 18250,
+        "phaseout": [
+          273680,
+          313680
+        ],
+        "refundability": "partially_refundable",
+        "refundablePortionLimit": 5280
+      },
+      "adoptionAssistanceExclusion": {
+        "state": "statutory_dollar_limit",
+        "dollarLimit": 18250,
+        "specialNeedsDollarLimit": 18250,
+        "specialNeedsExclusionAmount": 18250,
+        "phaseout": [
+          273680,
+          313680
         ]
       }
     }

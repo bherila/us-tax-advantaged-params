@@ -1,5 +1,5 @@
 {
-  "_comment": "Figures and rules transcribed from the documents in sources/ for data/able-parameters.json. The contribution limit through 2025 is the IRC 2503(b) gift exclusion, read from each year's inflation-adjustment Revenue Procedure; 2026 is read from Rev. Proc. 2025-32 section 4.34, which states the ABLE amount separately.",
+  "_comment": "Figures and rules transcribed from the documents in sources/ for data/able-parameters.json. The contribution limit through 2025 is the IRC 2503(b) gift exclusion, read from each year's inflation-adjustment Revenue Procedure; from 2026 it is read from the Revenue Procedure item that states the ABLE amount separately (Rev. Proc. 2025-32 section 4.34, Rev. Proc. 2026-35 section 3.36).",
   "_sources": {
     "usc-26-529A": "26 U.S.C. 529A (2024 edition of the United States Code), including the Pub. L. 115-97 and Pub. L. 117-328 effective-date notes",
     "usc-26-2503": "26 U.S.C. 2503 (2024 edition of the United States Code), for the 2503(b)(2) adjustment clause",
@@ -16,7 +16,8 @@
     "rp-22-38": "Rev. Proc. 2022-38, inflation adjusted items for 2023",
     "rp-23-34": "Rev. Proc. 2023-34, inflation adjusted items for 2024",
     "rp-24-40": "Rev. Proc. 2024-40, inflation adjusted items for 2025",
-    "rp-25-32": "Rev. Proc. 2025-32, inflation adjusted items for 2026"
+    "rp-25-32": "Rev. Proc. 2025-32, inflation adjusted items for 2026",
+    "rp-26-35": "Rev. Proc. 2026-35, inflation adjusted items for 2027"
   },
   "planYears": {
     "2015": {
@@ -158,6 +159,18 @@
       "gift_source": "rp-25-32, Annual Exclusion for Gifts, paragraph (1): \"For calendar year 2026, the first $19,000 of gifts to any person ... are not included in the total amount of taxable gifts under § 2503\"",
       "ableContributionLimit_529Ab2Bi": 20000,
       "ableContributionLimit_source": "rp-25-32 section 4.34, verbatim: \"For taxable years beginning in 2026, $20,000 (instead of instead of the amount under provided in section 4.42(1) of this revenue procedure) is included in the aggregate limitation on contributions to ABLE accounts under § 529A(b)(2)(B)(i).\" [sic; the doubled words are in the published procedure, and the sentence still displaces the section 4.42(1) gift exclusion]. pl-119-21 section 70115(a)(1) substitutes 1996 for 1997 in the 2503(b)(2)(B) adjustment for this purpose, for taxable years beginning after December 31, 2025",
+      "ableToWorkAvailable_529Ab2Bii": true,
+      "ableToWork_source": "pl-119-21 section 70115(a)(2) strikes \"before January 1, 2026\" from IRC 529A(b)(2)(B)(ii), for contributions made after December 31, 2025",
+      "disabilityOnsetAge_529Ae1A": 46,
+      "disabilityOnsetAge_source": "Pub. L. 117-328 div. T section 124(a) substitutes \"age 46\" for \"age 26\" in IRC 529A(e)(1)(A) and (2)(A)(i)(II), applicable to taxable years beginning after December 31, 2025 under section 124(b), quoted in the usc-26-529A notes"
+    },
+    "2027": {
+      "source": "rp-26-35",
+      "ableState": "statutory_dollar_limit",
+      "giftExclusion_2503b": 20000,
+      "gift_source": "rp-26-35 section 3.46(1), Annual Exclusion for Gifts: \"For calendar year 2027, the first $20,000 of gifts to any person ... are not included in the total amount of taxable gifts under § 2503\"",
+      "ableContributionLimit_529Ab2Bi": 20000,
+      "ableContributionLimit_source": "rp-26-35 section 3.36, verbatim: \"For taxable years beginning in 2027, $20,000 (instead of the amount under provided in section 3.46(1) of this revenue procedure) is included in the aggregate limitation on contributions to ABLE accounts under § 529A(b)(2)(B)(i).\" [sic]. The section 3.46(1) gift exclusion it displaces is also $20,000 for 2027. pl-119-21 section 70115(a)(1) substitutes 1996 for 1997 in the 2503(b)(2)(B) adjustment for this purpose, for taxable years beginning after December 31, 2025",
       "ableToWorkAvailable_529Ab2Bii": true,
       "ableToWork_source": "pl-119-21 section 70115(a)(2) strikes \"before January 1, 2026\" from IRC 529A(b)(2)(B)(ii), for contributions made after December 31, 2025",
       "disabilityOnsetAge_529Ae1A": 46,

@@ -52,7 +52,8 @@
     "rp-23-34, Qualified Transportation Fringe item for 2024",
     "rp-24-40, Qualified Transportation Fringe item for 2025",
     "pl-119-21 section 70112(a) strikes IRC 132(f)(1)(D), (2)(C), (5)(F) and (8) for taxable years beginning after December 31, 2025: the benefit is repealed, not suspended",
-    "rp-25-32, Qualified Transportation Fringe item for 2026"
+    "rp-25-32, Qualified Transportation Fringe item for 2026",
+    "rp-26-35, Qualified Transportation Fringe item for 2027"
   ],
   "figureSets": [
     []
@@ -888,6 +889,32 @@
         },
         "transitAndVanpool.state": {
           "note": 42
+        }
+      }
+    },
+    "2027": {
+      "sources": [
+        "irs-rev-proc-2026-35"
+      ],
+      "figures": 0,
+      "exceptions": {
+        "bicycleCommuting.state": {
+          "sources": [
+            "pl-119-21"
+          ],
+          "note": 41
+        },
+        "parking.monthlyLimit": {
+          "note": 43
+        },
+        "parking.state": {
+          "note": 43
+        },
+        "transitAndVanpool.monthlyLimit": {
+          "note": 43
+        },
+        "transitAndVanpool.state": {
+          "note": 43
         }
       }
     }

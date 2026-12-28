@@ -413,6 +413,10 @@ Every document below is committed under `evidence/able-limits/sources/` and fixe
   amount under provided in section 4.42(1) of this revenue procedure)" [sic]; despite the
   drafting error, it plainly replaces the §4.42(1) figure, which is the $19,000 gift exclusion.
 
+- **Rev. Proc. 2026-35** — §3.36 states $20,000 as the §529A(b)(2)(B)(i) amount for taxable years
+  beginning in 2027, "instead of" the §3.46(1) gift exclusion, which is also $20,000 for 2027. The
+  figures coincide because each rounds down to $1,000; the bases still differ.
+
 - **Pub. L. 119-21 §70115** — (a)(1) inserts "(determined by substituting '1996' for '1997' in
   paragraph (2)(B) thereof)" after "section 2503(b)" in §529A(b)(2)(B)(i), for taxable years
   beginning after December 31, 2025. (a)(2) strikes "before January 1, 2026" from the
@@ -453,9 +457,10 @@ Every document below is committed under `evidence/adoption-limits/sources/` and 
   every adoption from 2002, and the special-needs amount is a §23(a)(1) credit, which is the credit
   Pub. L. 119-21 §70402's refundable portion reaches.
 
-- **Rev. Procs. 2002-70 through 2025-32** — the indexed limit, the special-needs amount and both
-  phase-out figures for every year from 2003 to 2026, stated identically for §23 (§36C in 2010 and
-  2011) and §137. Rev. Proc. 2025-32 §4.04(3) also states the $5,120 refundable portion for 2026.
+- **Rev. Procs. 2002-70 through 2026-35** — the indexed limit, the special-needs amount and both
+  phase-out figures for every year from 2003 to 2027, stated identically for §23 (§36C in 2010 and
+  2011) and §137. Rev. Proc. 2025-32 §4.04(3) also states the $5,120 refundable portion for 2026, and
+  Rev. Proc. 2026-35 §3.04(3) the $5,280 for 2027.
 
 - **Rev. Proc. 2010-35** — modifies Rev. Proc. 2009-50's 2010 adoption sections for the
   Affordable Care Act (Pub. L. 111-148) §10909, which redesignated §23 as §36C, made the credit
@@ -486,7 +491,7 @@ Every document below is committed under `evidence/hra-limits/sources/` and fixed
   QSEHRA provided in 2017; the adjustment did not increase the $4,950 limit for 2017." It also states
   $5,050 and $10,250 for 2018.
 
-- **Rev. Procs. 2017-58 through 2025-32** — the QSEHRA limits for each year from 2018 to 2026.
+- **Rev. Procs. 2017-58 through 2026-35** — the QSEHRA limits for each year from 2018 to 2027.
   Rev. Proc. 2017-58's §2 narrative recites the unindexed statutory amounts; its §3.56 states the
   2018 figures.
 
@@ -500,8 +505,8 @@ Every document below is committed under `evidence/hra-limits/sources/` and fixed
   beginning after December 31, 2020, and before January 1, 2022, and remains $1,800". The HSA
   procedure for 2021 does not state it.
 
-- **Rev. Procs. 2021-25 through 2025-19** — the excepted benefit HRA amount for plan years beginning in
-  2022 through 2026, in each procedure's HRA inflation-adjusted item.
+- **Rev. Procs. 2021-25 through 2026-24** — the excepted benefit HRA amount for plan years beginning in
+  2022 through 2027, in each procedure's HRA inflation-adjusted item.
 
 ## Commuter sources (IRC §132(f))
 
@@ -516,7 +521,7 @@ changed a printed figure, the evidence keeps the printed one and the verifier re
   - §9010(c) raises transit to $100 for taxable years beginning after December 31, 2001, indexed from
     a calendar-2001 base.
 
-- **Rev. Procs. 99-42 through 2025-32** — the monthly transit and parking limits for 2000–2026.
+- **Rev. Procs. 99-42 through 2026-35** — the monthly transit and parking limits for 2000–2027.
   Rev. Proc. 2010-40 defers the 2011 amounts to Rev. Proc. 2011-12. Rev. Proc. 2013-15 states 2013
   and, in §3, reissues 2012 at $240.
 
@@ -588,6 +593,7 @@ each year is cited individually in `evidence/fsa-limits/primary-values.json`.
   annual procedure in this sequence to state one itself.
 
 - **Rev. Proc. 2025-32 §3.15** — the 2026 figures, $3,400 and a $680 carryover.
+  **Rev. Proc. 2026-35 §3.16** states the 2027 figures, $3,500 and $700.
   Earlier years are cited per-year, and the section number moves between
   procedures (§3.15, §3.16, §3.17), so it is recorded per year rather than
   assumed.

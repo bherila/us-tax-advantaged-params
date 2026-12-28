@@ -25,7 +25,9 @@
     "pl-119-21 section 70115(a)(2) strikes \"before January 1, 2026\" from IRC 529A(b)(2)(B)(ii), for contributions made after December 31, 2025",
     "rp-25-32 section 4.34, verbatim: \"For taxable years beginning in 2026, $20,000 (instead of instead of the amount under provided in section 4.42(1) of this revenue procedure) is included in the aggregate limitation on contributions to ABLE accounts under § 529A(b)(2)(B)(i).\" [sic; the doubled words are in the published procedure, and the sentence still displaces the section 4.42(1) gift exclusion]. pl-119-21 section 70115(a)(1) substitutes 1996 for 1997 in the 2503(b)(2)(B) adjustment for this purpose, for taxable years beginning after December 31, 2025",
     "Pub. L. 117-328 div. T section 124(a) substitutes \"age 46\" for \"age 26\" in IRC 529A(e)(1)(A) and (2)(A)(i)(II), applicable to taxable years beginning after December 31, 2025 under section 124(b), quoted in the usc-26-529A notes",
-    "rp-25-32, Annual Exclusion for Gifts, paragraph (1): \"For calendar year 2026, the first $19,000 of gifts to any person ... are not included in the total amount of taxable gifts under § 2503\""
+    "rp-25-32, Annual Exclusion for Gifts, paragraph (1): \"For calendar year 2026, the first $19,000 of gifts to any person ... are not included in the total amount of taxable gifts under § 2503\"",
+    "rp-26-35 section 3.36, verbatim: \"For taxable years beginning in 2027, $20,000 (instead of the amount under provided in section 3.46(1) of this revenue procedure) is included in the aggregate limitation on contributions to ABLE accounts under § 529A(b)(2)(B)(i).\" [sic]. The section 3.46(1) gift exclusion it displaces is also $20,000 for 2027. pl-119-21 section 70115(a)(1) substitutes 1996 for 1997 in the 2503(b)(2)(B) adjustment for this purpose, for taxable years beginning after December 31, 2025",
+    "rp-26-35 section 3.46(1), Annual Exclusion for Gifts: \"For calendar year 2027, the first $20,000 of gifts to any person ... are not included in the total amount of taxable gifts under § 2503\""
   ],
   "figureSets": [
     [
@@ -357,6 +359,36 @@
         },
         "ableAccount.section2503bExclusion": {
           "note": 18
+        }
+      }
+    },
+    "2027": {
+      "sources": [
+        "irs-rev-proc-2026-35"
+      ],
+      "figures": 0,
+      "exceptions": {
+        "ableAccount.ableToWorkContributionAvailable": {
+          "sources": [
+            "pl-119-21"
+          ],
+          "note": 15
+        },
+        "ableAccount.annualContributionLimit": {
+          "sources": [
+            "irs-rev-proc-2026-35",
+            "pl-119-21"
+          ],
+          "note": 19
+        },
+        "ableAccount.disabilityOnsetAgeLimit": {
+          "sources": [
+            "usc-26-529A"
+          ],
+          "note": 17
+        },
+        "ableAccount.section2503bExclusion": {
+          "note": 20
         }
       }
     }

@@ -29584,6 +29584,45 @@
       }
     },
     {
+      "name": "2027 health FSA carryover is capped by the 2026 cap and the excess is forfeited",
+      "description": "Notice 2020-33 section III.A sets the carryover at 20 percent of the IRC 125(i) limit for the plan year the amounts are carried FROM, and Rev. Proc. 2025-32 section 3.15 states 680 for a plan year beginning in 2026. Notice 2013-71 section III carries the lesser of the unused amount and that cap and forfeits the rest: 900 unused gives 680 carried and 220 forfeited. The 700 that Rev. Proc. 2026-35 section 3.16 states for 2027 governs amounts carried out of 2027, not into it. The carryover does not count against the 2027 salary-reduction limit of 3500.",
+      "input": {
+        "taxYear": 2027,
+        "filingStatus": "S",
+        "persons": [
+          {
+            "id": "t",
+            "birthYear": 1980,
+            "compensation": {
+              "w2Compensation": 120000
+            }
+          }
+        ],
+        "accounts": [
+          {
+            "id": "f",
+            "ownerId": "t",
+            "type": "health_fsa",
+            "employerId": "e",
+            "planRules": {
+              "healthFsa": {
+                "offersCarryover": true,
+                "priorYearUnusedAmount": 900
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "accounts.0.status": "determinate",
+        "accounts.0.healthFsa.carryoverFromPriorYear": 680,
+        "accounts.0.healthFsa.carryoverLimitForPriorYear": 680,
+        "accounts.0.healthFsa.carryoverLimitForThisYear": 700,
+        "accounts.0.healthFsa.forfeitedAmount": 220,
+        "accounts.0.diagnostics.0.code": "HEALTH_FSA_CARRYOVER_DOES_NOT_REDUCE_THE_LIMIT"
+      }
+    },
+    {
       "name": "Parameter lookup: 2026 retirement limits",
       "description": "IRS Notice 2025-67 states the 2026 IRA contribution limit is $7,500, the IRC 402(g) elective-deferral limit is $24,500, and the IRC 415(c) annual-additions limit is $72,000. The retirement lookup returns those published amounts.",
       "operation": "tableLookup",
@@ -29613,7 +29652,7 @@
     },
     {
       "name": "Parameter lookup: 2026 FSA limits",
-      "description": "IRS Rev. Proc. 2025-32 sets the 2026 IRC 125 health FSA salary-reduction limit at $3,400 and its carryover amount at $680; the same procedure sets the IRC 129 dependent-care exclusion at $7,500 ($3,750 for a married individual filing separately).",
+      "description": "IRS Rev. Proc. 2025-32 sets the 2026 IRC 125 health FSA salary-reduction limit at $3,400 and its carryover amount at $680. Pub. L. 119-21 section 70404, not the procedure, sets the IRC 129 dependent-care exclusion at $7,500 ($3,750 for a married individual filing separately).",
       "operation": "tableLookup",
       "input": {
         "method": "fsaParametersForYear",
@@ -29685,7 +29724,7 @@
     },
     {
       "name": "Parameter lookup: 2026 HRA limits",
-      "description": "IRS Rev. Proc. 2025-19 sets the 2026 IRC 9831(d) QSEHRA maximum permitted benefit at $6,450 for self-only coverage and $13,100 for family coverage. IRS Rev. Proc. 2025-32 sets the 2026 excepted-benefit HRA annual limit at $2,200.",
+      "description": "IRS Rev. Proc. 2025-32 sets the 2026 IRC 9831(d) QSEHRA maximum permitted benefit at $6,450 for self-only coverage and $13,100 for family coverage. IRS Rev. Proc. 2025-19 sets the 2026 excepted-benefit HRA annual limit at $2,200.",
       "operation": "tableLookup",
       "input": {
         "method": "hraParametersForYear",
@@ -29708,6 +29747,100 @@
       "expect": {
         "transitAndVanpool.monthlyLimit": 340,
         "parking.monthlyLimit": 340,
+        "bicycleCommuting.state": "unavailable"
+      }
+    },
+    {
+      "name": "Parameter lookup: 2027 FSA limits",
+      "description": "IRS Rev. Proc. 2026-35 section 3.16 states that for taxable years beginning in 2027 the IRC 125(i) dollar limitation on health FSA salary reductions is $3,500 and the maximum carryover amount is $700 (20 percent of $3,500, Notice 2020-33). Pub. L. 119-21 section 70404 set the IRC 129(a)(2)(A) exclusion at $7,500 ($3,750 on a married separate return) for taxable years beginning after December 31, 2025, with no indexing, so it is unchanged for 2027.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "fsaParametersForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "healthFsa.salaryReductionLimit": 3500,
+        "healthFsa.carryoverLimit": 700,
+        "dependentCare.exclusionLimit": 7500,
+        "dependentCare.marriedFilingSeparatelyExclusionLimit": 3750
+      }
+    },
+    {
+      "name": "Parameter lookup: 2027 education limits",
+      "description": "Pub. L. 119-21 section 70412(b) indexes the IRC 127(a)(2) amount for taxable years beginning after 2026, and IRS Rev. Proc. 2026-35 section 3.17 states the first adjusted amount: $5,400 for 2027. IRC 530(b)(1)(A)(iii) keeps the Coverdell limit at $2,000, and the $20,000 IRC 529(e)(3) limit of Pub. L. 119-21 section 70413(b) is not indexed.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "educationParametersForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "educationalAssistanceProgram.annualExclusionLimit": 5400,
+        "coverdellEducationSavingsAccount.annualContributionLimit": 2000,
+        "qualifiedTuitionProgram.elementarySecondaryExpenseAnnualLimit": 20000,
+        "qualifiedTuitionProgram.elementarySecondaryExpenseScope": "tuition_and_other_school_expenses"
+      }
+    },
+    {
+      "name": "Parameter lookup: 2027 ABLE limits",
+      "description": "IRS Rev. Proc. 2026-35 section 3.36 states $20,000 as the IRC 529A(b)(2)(B)(i) amount for taxable years beginning in 2027, and section 3.46(1) separately states a $20,000 IRC 2503(b) gift exclusion for calendar year 2027. The two are indexed from different bases under Pub. L. 119-21 section 70115(a)(1) and coincide for 2027 because each rounds down to $1,000, so the flag comparing the two amounts is true. The onset age stays 46 under Pub. L. 117-328 div. T section 124.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "ableParametersForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "ableAccount.annualContributionLimit": 20000,
+        "ableAccount.section2503bExclusion": 20000,
+        "ableAccount.equalsSection2503bExclusion": true,
+        "ableAccount.ableToWorkContributionAvailable": true,
+        "ableAccount.disabilityOnsetAgeLimit": 46
+      }
+    },
+    {
+      "name": "Parameter lookup: 2027 adoption limits",
+      "description": "IRS Rev. Proc. 2026-35 section 3.04 states a 2027 IRC 23 credit of $18,250, a phase-out that begins above $273,680 of modified adjusted gross income and completes at $313,680, and a $5,280 refundable amount under IRC 23(a)(4). Section 3.20 states the same $18,250 and phase-out for the IRC 137 exclusion.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "adoptionParametersForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "adoptionCredit.dollarLimit": 18250,
+        "adoptionCredit.specialNeedsCreditAmount": 18250,
+        "adoptionCredit.phaseout.0": 273680,
+        "adoptionCredit.phaseout.1": 313680,
+        "adoptionCredit.refundablePortionLimit": 5280,
+        "adoptionAssistanceExclusion.dollarLimit": 18250,
+        "adoptionAssistanceExclusion.phaseout.0": 273680,
+        "adoptionAssistanceExclusion.phaseout.1": 313680
+      }
+    },
+    {
+      "name": "Parameter lookup: 2027 HRA limits",
+      "description": "IRS Rev. Proc. 2026-35 section 3.68 limits a 2027 IRC 9831(d) QSEHRA to $6,700 ($13,550 for family coverage). IRS Rev. Proc. 2026-24 section 3.02 states $2,250 as the excepted benefit HRA amount for plan years beginning in 2027. 26 CFR 54.9802-4 states no dollar limit for an individual coverage HRA.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "hraParametersForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "qualifiedSmallEmployerHra.selfOnlyLimit": 6700,
+        "qualifiedSmallEmployerHra.familyLimit": 13550,
+        "exceptedBenefitHra.annualLimit": 2250,
+        "individualCoverageHra.annualLimit": null
+      }
+    },
+    {
+      "name": "Parameter lookup: 2027 commuter limits",
+      "description": "IRS Rev. Proc. 2026-35 section 3.18 states a 2027 monthly limitation of $350 under IRC 132(f)(2)(A) for commuter highway vehicles and transit passes and $350 under IRC 132(f)(2)(B) for qualified parking. Pub. L. 119-21 section 70112(a) struck the bicycle commuting reimbursement for taxable years beginning after December 31, 2025.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "commuterParametersForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "transitAndVanpool.monthlyLimit": 350,
+        "parking.monthlyLimit": 350,
         "bicycleCommuting.state": "unavailable"
       }
     },
@@ -29828,6 +29961,32 @@
       "expect": {
         "figures.annualContributionLimit.selfOnly.citation": "IRC 223(b)(2)(A)",
         "figures.annualContributionLimit.selfOnly.sources.0.id": "irs-rev-proc-2026-24"
+      }
+    },
+    {
+      "name": "Figure sources: 2027 HRA limits cite two procedures",
+      "description": "The two 2027 HRA amounts come from different documents. IRS Rev. Proc. 2026-35 section 3.68 states the IRC 9831(d) QSEHRA limits, and IRS Rev. Proc. 2026-24 section 3.02, the HSA procedure, states the excepted benefit HRA amount.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "hraParameterSourcesForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "figures.qualifiedSmallEmployerHra.selfOnlyLimit.sources.0.id": "irs-rev-proc-2026-35",
+        "figures.exceptedBenefitHra.annualLimit.sources.0.id": "irs-rev-proc-2026-24"
+      }
+    },
+    {
+      "name": "Figure sources: 2027 educational assistance cites the first indexed amount",
+      "description": "IRC 127(a)(2) printed a flat $5,250 through 2026. Pub. L. 119-21 section 70412(b) indexes it for taxable years beginning after 2026, and IRS Rev. Proc. 2026-35 section 3.17 publishes the 2027 amount, so the figure cites the procedure and the Act rather than the Code text.",
+      "operation": "tableLookup",
+      "input": {
+        "method": "educationParameterSourcesForYear",
+        "taxYear": 2027
+      },
+      "expect": {
+        "figures.educationalAssistanceProgram.annualExclusionLimit.sources.0.id": "irs-rev-proc-2026-35",
+        "figures.educationalAssistanceProgram.annualExclusionLimit.sources.1.id": "pl-119-21"
       }
     },
     {

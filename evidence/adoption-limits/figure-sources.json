@@ -24,7 +24,8 @@
     "rp-22-38": "irs-rev-proc-2022-38",
     "rp-23-34": "irs-rev-proc-2023-34",
     "rp-24-40": "irs-rev-proc-2024-40",
-    "rp-25-32": "irs-rev-proc-2025-32"
+    "rp-25-32": "irs-rev-proc-2025-32",
+    "rp-26-35": "irs-rev-proc-2026-35"
   },
   "notes": {
     "2132155875": {
@@ -234,6 +235,21 @@
         "rp-25-32"
       ],
       "why": "Rev. Proc. 2025-32 publishes the 2026 adoption amounts."
+    },
+    "a0601c9e71": {
+      "cites": [
+        "rp-26-35"
+      ],
+      "why": "Rev. Proc. 2026-35 publishes the 2027 adoption amounts."
+    },
+    "39a11124e9": {
+      "cites": [
+        "rp-26-35"
+      ],
+      "negated": [
+        "usc-26-23"
+      ],
+      "why": "Rev. Proc. 2026-35 §3.04(3) states the $5,280 refundable portion; the § 23(a)(4) inside the quotation is not the 2024 Code edition."
     }
   }
 }

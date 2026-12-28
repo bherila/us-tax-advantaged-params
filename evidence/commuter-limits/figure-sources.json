@@ -28,7 +28,8 @@
     "rp-23-34": "irs-rev-proc-2023-34",
     "rp-24-40": "irs-rev-proc-2024-40",
     "rp-25-32": "irs-rev-proc-2025-32",
-    "rp-99-42": "irs-rev-proc-1999-42"
+    "rp-99-42": "irs-rev-proc-1999-42",
+    "rp-26-35": "irs-rev-proc-2026-35"
   },
   "notes": {
     "1972907463": {
@@ -285,6 +286,12 @@
         "rp-07-66"
       ],
       "why": "Rev. Proc. 2007-66 publishes the 2008 amounts."
+    },
+    "70352dcef8": {
+      "cites": [
+        "rp-26-35"
+      ],
+      "why": "Rev. Proc. 2026-35 publishes the 2027 amounts."
     }
   }
 }

@@ -1,5 +1,7 @@
 {
-  "ids": {},
+  "ids": {
+    "rp-26-35": "irs-rev-proc-2026-35"
+  },
   "notes": {
     "2080af8c4e": {
       "cites": [
@@ -50,7 +52,7 @@
         ],
         "pl-112-240": [
           2013,
-          2026
+          2027
         ]
       },
       "why": "EGTRRA §401 sets $2,000 and the $190,000/$30,000 joint band, as printed in usc-26-530; Pub. L. 111-312 carries it through 2011-2012 and ATRA from 2013."
@@ -135,6 +137,16 @@
         "usc-26-529"
       ],
       "why": "§529(c)(9)(B), with the Pub. L. 116-94 effective date in the usc-26-529 notes."
+    },
+    "a88a11af93": {
+      "cites": [
+        "rp-26-35",
+        "pl-119-21"
+      ],
+      "negated": [
+        "usc-26-127"
+      ],
+      "why": "Rev. Proc. 2026-35 §3.17 publishes the 2027 amount under the Pub. L. 119-21 §70412(b) indexing; the 2024 edition of §127 prints the unindexed $5,250."
     }
   }
 }

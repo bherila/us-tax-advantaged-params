@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "package": "us-tax-advantaged-params",
-  "generatedThroughTaxYear": 2026,
+  "generatedThroughTaxYear": 2027,
   "supportedTaxYears": {
     "minimum": 2017,
-    "maximum": 2026
+    "maximum": 2027
   },
   "moneyUnit": "USD",
   "historicalCoveragePolicy": {
@@ -88,6 +88,12 @@
       "authority": "IRS"
     },
     {
+      "id": "irs-rev-proc-2026-35",
+      "title": "Rev. Proc. 2026-35",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+      "authority": "IRS"
+    },
+    {
       "id": "irs-rev-proc-2020-43",
       "title": "Rev. Proc. 2020-43",
       "url": "https://www.irs.gov/pub/irs-drop/rp-20-43.pdf",
@@ -121,6 +127,12 @@
       "id": "irs-rev-proc-2025-19",
       "title": "Rev. Proc. 2025-19",
       "url": "https://www.irs.gov/pub/irs-drop/rp-25-19.pdf",
+      "authority": "IRS"
+    },
+    {
+      "id": "irs-rev-proc-2026-24",
+      "title": "Rev. Proc. 2026-24",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-24.pdf",
       "authority": "IRS"
     }
   ],
@@ -308,6 +320,25 @@
         "state": "statutory_dollar_limit",
         "yearBasis": "plan_year",
         "annualLimit": 2200
+      },
+      "individualCoverageHra": {
+        "state": "available_without_statutory_dollar_limit",
+        "yearBasis": "plan_year",
+        "annualLimit": null
+      }
+    },
+    "2027": {
+      "year": 2027,
+      "qualifiedSmallEmployerHra": {
+        "state": "statutory_dollar_limit",
+        "yearBasis": "calendar_year",
+        "selfOnlyLimit": 6700,
+        "familyLimit": 13550
+      },
+      "exceptedBenefitHra": {
+        "state": "statutory_dollar_limit",
+        "yearBasis": "plan_year",
+        "annualLimit": 2250
       },
       "individualCoverageHra": {
         "state": "available_without_statutory_dollar_limit",
