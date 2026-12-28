@@ -60,19 +60,66 @@ function fixtures(vectors, inventory) {
   return { requests, golden }
 }
 const { requests, golden } = fixtures(cases, transcribed)
+
+// Independent inventory of numbered Schedule 1 amounts. Only 2024 and 2025 include 8v.
+const first = `1 taxable_state_refunds, 2a alimony_received, 3 business_income, 4 other_gains,
+  5 rental_and_passthrough, 6 farm_income, 7 unemployment, 8a net_operating_loss, 8b gambling,
+  8c canceled_debt, 8d foreign_income_exclusion, 8e income_8853, 8f income_8889, 8g alaska_dividends,
+  8h jury_pay, 8i awards, 8j hobby_income, 8k stock_options, 8l personal_property_rental, 8m medal_income,
+  8n section_951, 8o section_951a, 8p excess_business_loss, 8q able_income, 8r scholarships,
+  8s medicaid_exclusion, 8t deferred_compensation, 8u incarceration_wages`
+const rest = `8z other_income, 9 total_other_income, 10 additional_income,
+  11 educator_expenses, 12 employee_expenses, 13 hsa_deduction, 14 moving_expenses, 15 se_tax_deduction,
+  16 self_employed_retirement, 17 self_employed_health, 18 withdrawal_penalty, 19a alimony_paid,
+  20 ira_deduction, 21 student_loan_interest, 23 msa_deduction, 24a jury_pay_adjustment,
+  24b rental_expenses, 24c medal_exclusion, 24d reforestation, 24e trade_act_repayment, 24f pension_contributions,
+  24g chaplain_contributions, 24h discrimination_costs, 24i whistleblower_costs, 24j housing_deduction,
+  24k estate_excess_deductions, 24z other_adjustments, 25 total_other_adjustments, 26 adjustments`
+const digital = `${first}, 8v digital_assets, ${rest}`
+const schedules = { 2023: `${first}, ${rest}`, 2024: digital, 2025: digital }
+const linked = JSON.parse(readFileSync(join(root, 'schedule-vectors.json')))
+for (const c of linked) {
+  const { requests: [request], golden: [output] } = fixtures([{ ...c, inputs: {} }], transcribed)
+  const inputs = request[2]
+  delete inputs.additional_income
+  delete inputs.adjustments
+  const rows = schedules[c.year].split(',').map(row => row.trim().split(' '))
+  for (const [line, key] of rows) {
+    if (!c.missing && !['9', '10', '25', '26'].includes(line)) inputs[key] = 0
+  }
+  for (const key of c.omit ?? []) delete inputs[key]
+  Object.assign(inputs, c.inputs)
+  requests.push([...request, c.attachment ?? ['schedule_1', c.year, String(c.year)]])
+  if (c.expectError) golden.push(output)
+  else {
+    const schedule = fixtures([{ ...c, expect: c.schedule }], schedules).golden[0]
+    golden.push([...schedule.map(([line, key, v]) => ['schedule_1:' + line, key, c.missing ? 'unknown' : v]), ...output])
+  }
+}
+
+// The schedule reports 10 while the return reports 12 for the same concept.
+// A missing amount cannot agree or disagree, even with a reported blank.
+const comparisons = [
+  [10, 12, 'difference'], [10, 10, 'match'], ['unknown', 'blank', 'review'],
+  ['blank', 0, 'match'], [0, 'blank', 'match'], ['blank', 5, 'difference'],
+]
 const tsc = resolve(root, '../../node_modules/.bin/tsc')
 const tscOptions = ['--strict', '--skipLibCheck', '--target', 'es2022', '--module', 'commonjs', '--ignoreConfig']
 
 // Compile fixtures into a temporary harness so the native module needs only std.
 function checkRust(dir, digest, requests, golden) {
   const value = v => typeof v === 'number' ? `Ok(${v})` : `Err(${JSON.stringify(v)})`
-  const tests = requests.map(([year, revision, inputs], i) => {
+  const tests = requests.map(([year, revision, inputs, attachment], i) => {
+    const link = attachment ? `Some(("${attachment[0]}", ${attachment[1]}, "${attachment[2]}"))` : 'None'
     const args = Object.entries(inputs).map(([k, v]) => `("${k}",${value(v)})`)
     const expected = golden[i]
     const output = typeof expected === 'string' ? `Err("${expected}")` :
       `Ok(vec![${expected.map(([line, key, v]) => `("${line}","${key}",${value(v)})`)}])`
-    return `assert_eq!(evaluate::evaluate(${year}, "${revision}", &[${args}]), ${output}, "vector ${i}");`
+    return `assert_eq!(evaluate::evaluate(${year}, "${revision}", &[${args}], ${link}), ${output}, "vector ${i}");`
   })
+  for (const [a, b, status] of comparisons) {
+    tests.push(`assert_eq!(evaluate::compare(${value(a)}, ${value(b)}), "${status}");`)
+  }
   writeFileSync(join(dir, 'main.rs'), `mod catalog; mod evaluate;
 fn main() { assert_eq!(catalog::DIGEST, "${digest}"); ${tests.join('\n')} }`)
   run('rustc', ['--edition=2021', '-Dwarnings', join(dir, 'main.rs'), '-o', join(dir, 'check')])
@@ -85,6 +132,14 @@ function checkValidation() {
     edit(data)
     assert.throws(() => compile(data), reason)
   }
+  rejects(d => d.schemaVersion = 2, /unknown schema/)
+  rejects(d => d.attachments[0].transfers[0].to = '10', /invalid transfer/)
+  rejects(d => d.attachments[0].transfers[0].from = '99', /invalid transfer/)
+  rejects(d => d.attachments[0].transfers.pop(), /unlinked concept/)
+  rejects(d => d.attachments[0].transfers.push({ from: '10', to: '8' }), /invalid transfer/)
+  rejects(d => d.attachments[0].editions[0].revision = 'draft', /edition/)
+  rejects(d => d.attachments[0].editions[0].source = d.editions[0].source, /edition/)
+  rejects(d => d.attachments[0].nonnegative.push('net_operating_loss'), /input bound/)
   rejects(d => d.schemaVersion = 1, /unknown schema/)
   rejects(d => d.nonnegative.push('refund'), /input bound/)
   rejects(d => d.layouts.classic.lines.push('typo'), /unknown section/)
@@ -108,8 +163,17 @@ function checkValidation() {
 function checkTypescript(digest) {
   run(tsc, [...tscOptions, 'catalog.ts', 'evaluate.ts'])
   assert.equal(require(join(work, 'catalog.js')).digest, digest)
-  const { evaluate, reconcile } = require(join(work, 'evaluate.js'))
+  const { evaluate, compare, reconcile } = require(join(work, 'evaluate.js'))
   assert.deepEqual(requests.map(request => evaluate(...request)), golden)
+  for (const [a, b, status] of comparisons) assert.equal(compare(a, b), status)
+  const both = evaluate(...requests[cases.length + 2])
+  const conflict = reconcile(both, [
+    { line: 'schedule_1:10', dollars: 10, page: 1, confidence: 'high' },
+    { line: '8', dollars: 12, page: 1, confidence: 'high' },
+    { line: '10', dollars: 5, page: 1, confidence: 'high' },
+  ])
+  assert.deepEqual(conflict.map(r => [r.status, r.calculated]), [['conflict', 10], ['conflict', 10], ['match', 5]])
+  assert.deepEqual(both, golden[cases.length + 2])
   const rows = evaluate(...requests[2])
   const readings = [
     { line: '11a', dollars: 85, page: 1, confidence: 'high' },
@@ -223,6 +287,10 @@ try {
   // An edition is supported only once its lines are transcribed above and a vector calculates it.
   assert.deepEqual(editions.map(e => String(e.year)), Object.keys(transcribed))
   for (const { year } of editions) assert.ok(cases.some(c => c.year === year && c.expect), `No vector for ${year}`)
+  assert.deepEqual(catalog.attachments[0].editions.map(e => String(e.year)), Object.keys(schedules))
+  for (const year of Object.keys(schedules)) {
+    assert.ok(linked.some(c => String(c.year) === year && c.schedule && !c.missing), `No schedule vector for ${year}`)
+  }
   generate(work)
   for (const file of ['evaluate.ts', 'evaluate.rs']) copyFileSync(join(root, file), join(work, file))
   checkTypescript(digest)
@@ -232,9 +300,9 @@ try {
   if (output.length) {
     assert.ok(output[0].endsWith('.xlsx') && !existsSync(output[0]), 'Choose a new .xlsx path')
   }
-  const php = run('php', [join(root, 'check.php'), work, ...output], JSON.stringify(requests))
+  const php = run('php', [join(root, 'check.php'), work, ...output], JSON.stringify({ requests, comparisons }))
   assert.deepEqual(JSON.parse(php), [digest, golden])
-  console.log(`PASS: ${cases.length} vectors in TypeScript, PHP and Rust. XLSX round-trip, edits and snapshot passed.`)
+  console.log(`PASS: ${requests.length} vectors in TypeScript, PHP and Rust. XLSX round-trip, edits and snapshot passed.`)
 } finally {
   rmSync(work, { recursive: true, force: true })
 }

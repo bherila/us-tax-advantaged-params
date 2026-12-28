@@ -1,6 +1,7 @@
 # Experimental Form 1040 catalog
 
-This source-only pilot covers monetary amounts on lines 1–38 of the 2023–2025 federal forms.
+This source-only pilot covers Form 1040 lines 1–38 and the numbered Schedule 1
+amounts for tax years 2023–2025.
 The caller determines eligibility, supplies the computed tax on line 16, chooses the deduction
 and resolves inputs from supporting forms. This experiment neither prepares
 a return nor changes the published scenario engine.
@@ -22,14 +23,19 @@ each operand is numeric or explicitly marked `blank`. A missing amount blocks on
 dependents. For example, `=IF(G12="OK",SUM(D3:D10),G12)` computes wages. Column H
 explains the operation in printed line numbers or names the external source. Green rows
 are calculated, including copies. The Snapshot sheet contains only supplied values.
-The check opens the saved file, recalculates live cells with PhpSpreadsheet, changes an input, clears another and checks
+On the 2025 tabs, column I holds independently reported whole dollars. Column J compares
+each reading with the calculation. Try changing Schedule 1 line 3 from 400 to 600 cents.
+Form 1040 line 8 will match its reported $12, while Schedule 1 line 10 will differ from its
+reported $10. Taxable income rises from $85 to $87. The snapshot stays at $85.
+
+The check opens the saved file, recalculates live cells with PhpSpreadsheet, edits inputs and checks
 a deliberately different frozen amount. This exercises the spreadsheet library's evaluator.
 Desktop spreadsheet interoperability remains a separate check.
 
 To inspect the generated definitions, pass an empty scratch directory to
 `node experiments/form-1040/compiler.mjs`. The test builds all three modules in a temporary
 directory, so there are no generated files to commit. The shared digest covers the compact
-JSON serialization of the parsed catalog in source key order.
+JSON serialization of the assembled catalog, including `schedule-1.json`, in source key order.
 
 ## Scope by edition
 
@@ -37,11 +43,12 @@ JSON serialization of the parsed catalog in source key order.
 | --- | --- | --- | --- |
 | Map printed amount lines and reconcile already-read amounts | 54 occurrences, 1a–38 excluding reserved 30 | 57 occurrences, 1a–38 including 11b, 13b and 30 | Unsupported |
 | Calculate totals in PHP, TypeScript and Rust | 15 derived amounts | 15 derived amounts and one copy | Unsupported |
-| Live XLSX formulas | Same arithmetic | Same arithmetic and copy | Unsupported |
+| Schedule 1 | 57 numbered amounts in 2023, 58 in 2024 | 58 numbered amounts | Unsupported |
+| Live XLSX formulas | Separate tabs with two transfers | Same transfers plus AGI copy | Unsupported |
 | PDF text recognition, field coordinates and rendering | Outside pilot | Outside pilot | Outside pilot |
 
 The application supplies the form instance. Lookups require an exact year and revision within
-the single US 1040 catalog. An unknown pair yields `unsupported_edition`. Each row in
+each US form. An unknown pair yields `unsupported_edition`. Each row in
 `catalog.json` binds a printed line to a stable concept. Only an explicit copy may repeat a
 concept. Load supplied amounts first. A formula can then use any input, including a penalty
 printed later on line 38, but only earlier calculated rows. In 2025 line 15 uses the repeated
@@ -54,17 +61,18 @@ The checks also run temporary 2021 and 2026 income and deduction examples in all
 languages. These exercise a layout-specific subtotal on 2021 line 12c and changes to 2026
 lines 12f, 13a and 13b. Neither year is supported in the shipped catalog.
 
-Experimental schema 2 replaces the schema 1 wage subtotal input with individual amounts
+Schema 3 retains the individual wage inputs introduced in schema 2
 on 1a–1h. A reader with only the subtotal can compare an observation for 1z but must leave
-missing details unknown. The compiler rejects version 1. All numeric keys refer to printed
+missing details unknown. The compiler rejects earlier versions. All numeric keys refer to printed
 amount boxes. Identifiers, checkboxes, signatures and payment instructions are outside scope.
 
 | Printed amount | Dependency or calculation |
 | --- | --- |
 | 1z | Add 1a–1h. Exclude the combat pay election on 1i |
-| 2–8 | Supply the individual amounts. Exempt interest, qualified dividends and gross distributions are shown separately and do not enter line 9 a second time |
+| 2–7 | Supply the individual amounts. Exempt interest, qualified dividends and gross distributions are shown separately and do not enter line 9 a second time |
+| 8 | Schedule 1 line 10 or supplied additional income |
 | 9 | Sum completed lines 1z, 2b, 3b, 4b, 5b, 6b, 7 (7a for 2025) and 8 |
-| 10 | Supplied Schedule 1 line 26 |
+| 10 | Schedule 1 line 26 or supplied adjustments |
 | 11 or 11a | Line 9 less line 10 |
 | 11b in 2025 | Copy 11a, retain both observations when comparing |
 | 12 or 12e | Supplied standard or itemized deduction. 2025 checkboxes 12a–d are outside the arithmetic |
@@ -91,6 +99,47 @@ Lines 36 and 38 reject negative input cents. If the election exceeds the availab
 remains independent of the election. The pilot represents no refund and no balance as
 numeric zero. It does not decide which zeroes to suppress when printing.
 
+## Linking Schedule 1
+
+Choose one mode per return. A standalone 1040 accepts `additional_income` and `adjustments`
+directly when only the parent form is available. In linked mode, select one supporting
+form by identifier, year and revision. Both forms share a single map of completed cents inputs.
+The compiler matches the source and destination concepts and resolves the two copies before
+generating the native definitions. It rejects unmatched concepts and duplicate transfers.
+
+```ts
+// Standalone 1040. The supplied totals are in cents.
+evaluate(2025, '2025', { additional_income: 1000, adjustments: 500 })
+
+// Partial linked example. Unspecified inputs remain unknown.
+evaluate(2025, '2025', { business_income: 400 }, ['schedule_1', 2025, '2025'])
+```
+
+PHP accepts the same optional fourth argument as an array. Rust takes `None` or
+`Some(("schedule_1", 2025, "2025"))`. An unknown or mismatched attachment yields
+`unsupported_edition`. In linked mode, supplying either parent total directly yields
+`unexpected_input`. Omit unavailable detail amounts, including all schedule inputs if the
+schedule is missing. A confirmed blank must be explicit. One unread part does not block the
+other transfer. The compiler orders the schedule before the 1040 and permits transfers only
+into parent inputs, so the schedule cannot depend on a parent calculation.
+
+| Schedule 1 line | Calculation over printed amounts | Form 1040 destination |
+| --- | --- | --- |
+| 9 | Sum listed 8a–8z entries. Only 2024 and 2025 include 8v | Used by 10 |
+| 10 | Sum 1, 2a, 3–7 and 9 | 8 |
+| 25 | Sum 24a–24k and 24z | Used by 26 |
+| 26 | Sum 11–18, 19a, 20, 21, 23 and 25 | 10 |
+
+Supply 8a, 8d and 8s as signed, nonpositive cents. The pilot rejects positive entries
+before rounding. It excludes reserved line 22, unnumbered amounts such as the 1099-K
+information box and unemployment repayment detail, and calculations on underlying forms.
+The caller supplies the completed amount for line 7.
+
+The result keeps `schedule_1:10` distinct from `10` on Form 1040. Each transferred
+amount appears under the same concept on both forms. Each runtime's `compare` uses whole
+dollars and returns `match`, `difference` or `review` for a single reading. The TypeScript
+reconciliation example also flags conflicts across multiple observations of a concept.
+
 ## Values and checks
 
 The pilot uses whole-dollar reporting. Each input is a completed line total in integer cents,
@@ -114,7 +163,9 @@ other amount on a copy of the same line. Leave out a line that could not be read
 A conflicting observation takes precedence over a match. Observations never overwrite the
 computed figures. Observations are for one return instance.
 
-The independent inventory and synthetic expected values live in `check.mjs` and `vectors.json`.
+The independent inventory and synthetic expected values live in `check.mjs`, `vectors.json`
+and `schedule-vectors.json`. Linked fixtures start each listed schedule input at zero
+unless the example omits it or marks the entire schedule missing.
 The synthetic examples start from explicit zero inputs listed in the fixture. Each expected
 line omitted from an example is asserted to be zero. Neither convention applies at runtime.
 A negative control changes AGI subtraction to addition in a temporary catalog. The independently

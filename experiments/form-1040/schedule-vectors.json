@@ -1,0 +1,46 @@
+[
+  {
+    "year": 2023,
+    "description": "Schedule 1 line 9 combines -3 -2 -1 +4 = -2. Line 10 adds 10 of business income for 8. Line 25 adds 1+2, and 26 adds 4+3. Form 1040 wages of 100 plus 8 less 7 give AGI 101 and taxable income 101.",
+    "inputs": {"wages_w2": 10000, "business_income": 1000, "net_operating_loss": -250, "foreign_income_exclusion": -200, "medicaid_exclusion": -100, "other_income": 400, "hsa_deduction": 400, "jury_pay_adjustment": 100, "other_adjustments": 200},
+    "schedule": {"3": 10, "8a": -3, "8d": -2, "8s": -1, "8z": 4, "9": -2, "10": 8, "13": 4, "24a": 1, "24z": 2, "25": 3, "26": 7},
+    "expect": {"1a": 100, "1z": 100, "8": 8, "9": 108, "10": 7, "11": 101, "15": 101}
+  },
+  {
+    "year": 2024,
+    "description": "Schedule 1 line 8v first appears in 2024. 5.50 rounds to 6, plus a loss of 9 gives -3 on line 10. Blank expenses contribute zero. Subtracting 2 gives AGI -5, so taxable income is zero.",
+    "inputs": {"digital_assets": 550, "farm_income": -900, "educator_expenses": "blank", "student_loan_interest": 200},
+    "schedule": {"6": -9, "8v": 6, "9": 6, "10": -3, "11": "blank", "21": 2, "26": 2},
+    "expect": {"8": -3, "9": -3, "10": 2, "11": -5}
+  },
+  {
+    "year": 2025,
+    "description": "Other income is 2+3+1 = 6. Adding 4 of business income gives 10. Adjustments are 3+2 = 5. Wages 100 plus 10 less 5 gives 105 on both AGI lines and 85 after 20 of deductions.",
+    "inputs": {"wages_w2": 10000, "business_income": 400, "digital_assets": 300, "jury_pay": 200, "other_income": 100, "ira_deduction": 300, "jury_pay_adjustment": 200, "deduction": 2000, "additional_deductions": 0},
+    "schedule": {"3": 4, "8h": 2, "8v": 3, "8z": 1, "9": 6, "10": 10, "20": 3, "24a": 2, "25": 2, "26": 5},
+    "expect": {"1a": 100, "1z": 100, "8": 10, "9": 110, "10": 5, "11a": 105, "11b": 105, "12e": 20, "14": 20, "15": 85}
+  },
+  {
+    "year": 2025,
+    "description": "Missing 8v blocks Schedule 1 lines 9 and 10 and income through Form 1040 line 15. A confirmed blank on 24z leaves the independent 3 adjustment intact.",
+    "omit": ["digital_assets"],
+    "inputs": {"ira_deduction": 300, "other_adjustments": "blank", "additional_deductions": 0},
+    "schedule": {"8v": "unknown", "9": "unknown", "10": "unknown", "20": 3, "24z": "blank", "26": 3},
+    "expect": {"8": "unknown", "9": "unknown", "10": 3, "11a": "unknown", "11b": "unknown", "15": "unknown"}
+  },
+  {
+    "year": 2024,
+    "description": "An absent Schedule 1 has no known amounts. Both transfers and their dependents stay unknown.",
+    "missing": true,
+    "inputs": {},
+    "schedule": {},
+    "expect": {"8": "unknown", "9": "unknown", "10": "unknown", "11": "unknown", "15": "unknown"}
+  },
+  {"year": 2023, "description": "No 8v in 2023.", "inputs": {"digital_assets": 0}, "expectError": "unexpected_input"},
+  {"year": 2024, "description": "Do not override the linked income total even with zero.", "inputs": {"additional_income": 0}, "expectError": "unexpected_input"},
+  {"year": 2025, "description": "A direct adjustment cannot substitute for a linked total.", "inputs": {"adjustments": 100}, "expectError": "unexpected_input"},
+  {"year": 2024, "description": "A positive cent on parenthesized 8s must fail before rounding.", "inputs": {"medicaid_exclusion": 1}, "expectError": "invalid_input"},
+  {"year": 2025, "description": "A schedule with a different year cannot feed this return.", "attachment": ["schedule_1", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"},
+  {"year": 2023, "description": "Do not guess a schedule revision.", "attachment": ["schedule_1", 2023, "draft"], "inputs": {}, "expectError": "unsupported_edition"},
+  {"year": 2024, "description": "Unrecognized attachments cannot reuse this schedule.", "attachment": ["schedule_2", 2024, "2024"], "inputs": {}, "expectError": "unsupported_edition"}
+]

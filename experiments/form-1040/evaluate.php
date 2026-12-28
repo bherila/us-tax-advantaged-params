@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace FormPilot;
 
 /** Input amounts are integer cents. Results are [printed line, concept, dollars or status]. */
-function evaluate(int $year, string $revision, array $inputs): array|string
+function evaluate(int $year, string $revision, array $inputs, ?array $attachment = null): array|string
 {
-    $rows = lookup($year, $revision);
+    $rows = lookup($year, $revision, $attachment);
     if ($rows === null) {
         return 'unsupported_edition';
     }
@@ -24,7 +24,9 @@ function evaluate(int $year, string $revision, array $inputs): array|string
         }
         $i = $positions[$key];
         if (is_int($value)) {
-            if (abs($value) > 1_000_000_000_000 || ($value < 0 && $rows[$i][2] === 'nonnegative_input')) {
+            if (abs($value) > 1_000_000_000_000 ||
+                ($value < 0 && $rows[$i][2] === 'nonnegative_input') ||
+                ($value > 0 && $rows[$i][2] === 'nonpositive_input')) {
                 return 'invalid_input';
             }
             $result[$i][2] = ($value <=> 0) * intdiv(abs($value) + 50, 100);
@@ -55,4 +57,15 @@ function allocatedRemainder(int $amount, int $charge, int $election): int|string
 {
     $available = max(0, $amount - $charge);
     return $election > $available ? 'invalid_allocation' : $available - $election;
+}
+
+/** Compare whole dollars after calculation. The observation is never an input. */
+function compare(int|string $calculated, int|string $reported): string
+{
+    $left = $calculated === 'blank' ? 0 : $calculated;
+    $right = $reported === 'blank' ? 0 : $reported;
+    if (!is_int($left) || !is_int($right)) {
+        return 'review';
+    }
+    return $left === $right ? 'match' : 'difference';
 }

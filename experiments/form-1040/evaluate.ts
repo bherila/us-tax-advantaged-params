@@ -1,4 +1,4 @@
-import { lookup } from './catalog.js'
+import { type Attachment, lookup } from './catalog.js'
 
 type Status = 'unknown' | 'blank' | 'unsupported' | 'inapplicable'
 type Value = number | Status
@@ -9,17 +9,18 @@ const amount = (value: Result[2]): number | undefined =>
   typeof value === 'number' ? value : value === 'blank' ? 0 : undefined
 
 /** Supply completed line totals in cents. Return printed occurrences in whole dollars. */
-export function evaluate(year: number, revision: string, inputs: Record<string, Value>): Result[] | string {
-  const rows = lookup(year, revision)
+export function evaluate(year: number, revision: string, inputs: Record<string, Value>, attachment?: Attachment): Result[] | string {
+  const rows = lookup(year, revision, attachment)
   if (!rows) return 'unsupported_edition'
   // Load inputs first. The earlier settlement lines depend on printed lines 36 and 38.
   const result: Result[] = rows.map(row => [row.line, row.key, 'unknown'])
   for (const [key, value] of Object.entries(inputs)) {
-    const i = rows.findIndex(row => (row.op === 'input' || row.op === 'nonnegative_input') && row.key === key)
+    const i = rows.findIndex(row => !row.refs.length && row.key === key)
     if (i < 0) return 'unexpected_input'
     if (typeof value === 'number') {
       if (!Number.isSafeInteger(value) || Math.abs(value) > 1e12 ||
-        (rows[i].op === 'nonnegative_input' && value < 0)) return 'invalid_input'
+        (rows[i].op === 'nonnegative_input' && value < 0) ||
+        (rows[i].op === 'nonpositive_input' && value > 0)) return 'invalid_input'
       result[i][2] = Math.sign(value) * Math.floor((Math.abs(value) + 50) / 100) || 0
     } else if (['unknown', 'blank', 'unsupported', 'inapplicable'].includes(value)) {
       result[i][2] = value
@@ -48,6 +49,12 @@ export function evaluate(year: number, revision: string, inputs: Record<string, 
   return result
 }
 
+// Compare a single observed whole-dollar amount without changing the calculated value.
+export function compare(calculated: Result[2], reported: number | 'blank') {
+  const dollars = amount(calculated)
+  return dollars === undefined ? 'review' : dollars === amount(reported) ? 'match' : 'difference'
+}
+
 export interface Observation {
   line: string
   /** Whole dollars, or `blank` for a line that was read and holds no entry. Omit lines that could not be read. */
@@ -66,8 +73,7 @@ export function reconcile(rows: Result[], readings: Observation[]) {
       rows.some(([line, concept]) => line === other.line && concept === key) &&
       amount(other.dollars) !== amount(reading.dollars))
     const status = conflicting ? 'conflict'
-      : reading.confidence === 'low' || amount(calculated) === undefined ? 'review'
-      : amount(calculated) === amount(reading.dollars) ? 'match' : 'difference'
+      : reading.confidence === 'low' ? 'review' : compare(calculated, reading.dollars)
     return { ...reading, key, calculated, status }
   })
 }

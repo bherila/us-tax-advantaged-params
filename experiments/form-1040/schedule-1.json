@@ -1,0 +1,127 @@
+{
+  "form": "schedule_1",
+  "editions": [
+    {"year": 2023, "revision": "2023", "layout": "original", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2023.pdf"},
+    {"year": 2024, "revision": "2024", "layout": "digital", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2024.pdf"},
+    {"year": 2025, "revision": "2025", "layout": "digital", "source": "https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf"}
+  ],
+  "transfers": [
+    {"from": "10", "to": "8"},
+    {"from": "26", "to": "10"}
+  ],
+  "inputs": {
+    "taxable_state_refunds": "Taxable state or local refunds and offsets",
+    "alimony_received": "Taxable alimony received",
+    "business_income": "Schedule C net profit or loss",
+    "other_gains": "Other gains or losses",
+    "rental_and_passthrough": "Schedule E income or loss",
+    "farm_income": "Schedule F income or loss",
+    "unemployment": "Taxable unemployment compensation",
+    "net_operating_loss": "Net operating loss (enter as negative)",
+    "gambling": "Gambling winnings",
+    "canceled_debt": "Taxable debt cancellation",
+    "foreign_income_exclusion": "Form 2555 exclusion (enter as negative)",
+    "income_8853": "Taxable income from Form 8853",
+    "income_8889": "Taxable income from Form 8889",
+    "alaska_dividends": "Alaska Permanent Fund",
+    "jury_pay": "Jury service pay",
+    "awards": "Prizes and awards",
+    "hobby_income": "Activity without a profit motive",
+    "stock_options": "Stock option income",
+    "personal_property_rental": "Nonbusiness personal property rental income",
+    "medal_income": "Olympic or Paralympic prize income",
+    "section_951": "Section 951(a) income",
+    "section_951a": "Section 951A(a) income",
+    "excess_business_loss": "Section 461(l) adjustment",
+    "able_income": "Taxable ABLE distributions",
+    "scholarships": "Scholarships or fellowships outside Form W-2",
+    "medicaid_exclusion": "Excluded waiver payments (enter as negative)",
+    "deferred_compensation": "Nonqualified or nongovernmental 457 pension",
+    "incarceration_wages": "Wages during incarceration",
+    "digital_assets": "Ordinary digital asset income outside other lines",
+    "other_income": "Remaining other income",
+    "educator_expenses": "Eligible teaching expenses",
+    "employee_expenses": "Form 2106 expenses",
+    "hsa_deduction": "Form 8889 deduction",
+    "moving_expenses": "Form 3903 military moving expenses",
+    "se_tax_deduction": "Deductible self-employment tax from Schedule SE",
+    "self_employed_retirement": "Self-employed plan deduction",
+    "self_employed_health": "Self-employed health coverage deduction",
+    "withdrawal_penalty": "Savings withdrawal penalty",
+    "alimony_paid": "Deductible alimony paid",
+    "ira_deduction": "Deductible IRA contribution",
+    "student_loan_interest": "Deductible student loan interest",
+    "msa_deduction": "Archer MSA deduction",
+    "jury_pay_adjustment": "Jury pay returned to employer",
+    "rental_expenses": "Eligible expenses for line 8l",
+    "medal_exclusion": "Excluded portion of line 8m",
+    "reforestation": "Reforestation expenses and amortization",
+    "trade_act_repayment": "Repayment of supplemental benefits",
+    "pension_contributions": "Section 501(c)(18)(D) contribution",
+    "chaplain_contributions": "Eligible chaplain 403(b) contribution",
+    "discrimination_costs": "Qualifying discrimination case costs",
+    "whistleblower_costs": "Qualifying tax information award costs",
+    "housing_deduction": "Form 2555 housing deduction",
+    "estate_excess_deductions": "Section 67(e) excess deductions from K-1",
+    "other_adjustments": "Remaining adjustments"
+  },
+  "nonnegative": [],
+  "nonpositive": ["net_operating_loss", "foreign_income_exclusion", "medicaid_exclusion"],
+  "rules": {
+    "total_other_income": ["sum", "net_operating_loss", "gambling", "canceled_debt", "foreign_income_exclusion",
+      "income_8853", "income_8889", "alaska_dividends", "jury_pay", "awards", "hobby_income", "stock_options",
+      "personal_property_rental", "medal_income", "section_951", "section_951a", "excess_business_loss",
+      "able_income", "scholarships", "medicaid_exclusion", "deferred_compensation", "incarceration_wages", "other_income"],
+    "additional_income": ["sum", "taxable_state_refunds", "alimony_received", "business_income", "other_gains",
+      "rental_and_passthrough", "farm_income", "unemployment", "total_other_income"],
+    "total_other_adjustments": ["sum", "jury_pay_adjustment", "rental_expenses", "medal_exclusion", "reforestation",
+      "trade_act_repayment", "pension_contributions", "chaplain_contributions", "discrimination_costs",
+      "whistleblower_costs", "housing_deduction", "estate_excess_deductions", "other_adjustments"],
+    "adjustments": ["sum", "educator_expenses", "employee_expenses", "hsa_deduction", "moving_expenses",
+      "se_tax_deduction", "self_employed_retirement", "self_employed_health", "withdrawal_penalty", "alimony_paid",
+      "ira_deduction", "student_loan_interest", "msa_deduction", "total_other_adjustments"]
+  },
+  "sections": {
+    "income": {
+      "rules": {},
+      "lines": [
+        ["1", "taxable_state_refunds"], ["2a", "alimony_received"], ["3", "business_income"],
+        ["4", "other_gains"], ["5", "rental_and_passthrough"], ["6", "farm_income"], ["7", "unemployment"],
+        ["8a", "net_operating_loss"], ["8b", "gambling"], ["8c", "canceled_debt"], ["8d", "foreign_income_exclusion"],
+        ["8e", "income_8853"], ["8f", "income_8889"], ["8g", "alaska_dividends"], ["8h", "jury_pay"],
+        ["8i", "awards"], ["8j", "hobby_income"], ["8k", "stock_options"], ["8l", "personal_property_rental"],
+        ["8m", "medal_income"], ["8n", "section_951"], ["8o", "section_951a"], ["8p", "excess_business_loss"],
+        ["8q", "able_income"], ["8r", "scholarships"], ["8s", "medicaid_exclusion"],
+        ["8t", "deferred_compensation"], ["8u", "incarceration_wages"]
+      ]
+    },
+    "remaining": {
+      "rules": {},
+      "lines": [
+        ["8z", "other_income"], ["9", "total_other_income"], ["10", "additional_income"],
+        ["11", "educator_expenses"], ["12", "employee_expenses"], ["13", "hsa_deduction"],
+        ["14", "moving_expenses"], ["15", "se_tax_deduction"], ["16", "self_employed_retirement"],
+        ["17", "self_employed_health"], ["18", "withdrawal_penalty"], ["19a", "alimony_paid"],
+        ["20", "ira_deduction"], ["21", "student_loan_interest"], ["23", "msa_deduction"],
+        ["24a", "jury_pay_adjustment"], ["24b", "rental_expenses"], ["24c", "medal_exclusion"],
+        ["24d", "reforestation"], ["24e", "trade_act_repayment"], ["24f", "pension_contributions"],
+        ["24g", "chaplain_contributions"], ["24h", "discrimination_costs"], ["24i", "whistleblower_costs"],
+        ["24j", "housing_deduction"], ["24k", "estate_excess_deductions"], ["24z", "other_adjustments"],
+        ["25", "total_other_adjustments"], ["26", "adjustments"]
+      ]
+    }
+  },
+  "layouts": {
+    "original": {"rules": {}, "lines": ["income", "remaining"]},
+    "digital": {
+      "rules": {
+        "total_other_income": ["sum", "net_operating_loss", "gambling", "canceled_debt", "foreign_income_exclusion",
+          "income_8853", "income_8889", "alaska_dividends", "jury_pay", "awards", "hobby_income", "stock_options",
+          "personal_property_rental", "medal_income", "section_951", "section_951a", "excess_business_loss",
+          "able_income", "scholarships", "medicaid_exclusion", "deferred_compensation", "incarceration_wages",
+          "digital_assets", "other_income"]
+      },
+      "lines": ["income", ["8v", "digital_assets"], "remaining"]
+    }
+  }
+}

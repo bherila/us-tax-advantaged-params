@@ -1,4 +1,4 @@
-use crate::catalog::{lookup, Op, Row};
+use crate::catalog::{lookup, Attachment, Op, Row};
 
 pub type Value = Result<i64, &'static str>;
 type Printed = (&'static str, &'static str, Value);
@@ -8,8 +8,9 @@ pub fn evaluate(
     year: u16,
     revision: &str,
     inputs: &[(&str, Value)],
+    attachment: Option<Attachment<'_>>,
 ) -> Result<Vec<Printed>, &'static str> {
-    let rows = lookup(year, revision).ok_or("unsupported_edition")?;
+    let rows = lookup(year, revision, attachment).ok_or("unsupported_edition")?;
     let mut result: Vec<Printed> = rows
         .iter()
         .map(|row| (row.0, row.1, Err("unknown")))
@@ -24,6 +25,9 @@ pub fn evaluate(
         }
         result[pos].2 = match value {
             Ok(cents) if cents < 0 && matches!(rows[pos].2, Op::NonnegativeInput) => {
+                return Err("invalid_input")
+            }
+            Ok(cents) if cents > 0 && matches!(rows[pos].2, Op::NonpositiveInput) => {
                 return Err("invalid_input")
             }
             Ok(cents) if cents.unsigned_abs() <= 1_000_000_000_000 => {
@@ -43,10 +47,7 @@ pub fn evaluate(
         }
         let Ok(args) = refs
             .iter()
-            .map(|&j| match result[j].2 {
-                Err("blank") => Ok(0),
-                value => value,
-            })
+            .map(|&j| amount(result[j].2))
             .collect::<Result<Vec<_>, _>>()
         else {
             continue;
@@ -70,4 +71,20 @@ pub fn evaluate(
         };
     }
     Ok(result)
+}
+
+fn amount(value: Value) -> Value {
+    match value {
+        Err("blank") => Ok(0),
+        other => other,
+    }
+}
+
+/// Compare a reading in whole dollars without using it in the calculation.
+pub fn compare(calculated: Value, reported: Value) -> &'static str {
+    match (amount(calculated), amount(reported)) {
+        (Ok(a), Ok(b)) if a == b => "match",
+        (Ok(_), Ok(_)) => "difference",
+        _ => "review",
+    }
 }

@@ -23,11 +23,12 @@ function ranges(array $refs): array
 }
 
 /** Check raw entries even after a paste, which can bypass Excel data validation. */
-function inputCheck(int $row, bool $nonnegative): string
+function inputCheck(int $row, string $op): string
 {
     $c = "C$row";
-    $minimum = $nonnegative ? '0' : '-1000000000000';
-    $valid = "AND($c>=$minimum,$c<=1000000000000,INT($c)=$c)";
+    $minimum = $op === 'nonnegative_input' ? '0' : '-1000000000000';
+    $maximum = $op === 'nonpositive_input' ? '0' : '1000000000000';
+    $valid = "AND($c>=$minimum,$c<=$maximum,INT($c)=$c)";
     $status = "OR($c=\"blank\",$c=\"unknown\",$c=\"unsupported\",$c=\"inapplicable\")";
     return "=IFERROR(IF(ISBLANK($c),\"unknown\",IF(ISNUMBER($c),IF($valid,\"OK\",\"invalid_input\"),"
         ."IF($status,LOWER($c),\"invalid_input\"))),\"invalid_input\")";
@@ -55,10 +56,10 @@ function formulas(array $rows, string $op, array $refs, int $row): array
         $available = "MAX(0,$cells[0]-$cells[1])";
         $ready = "IF($cells[2]>$available,\"invalid_allocation\",\"OK\")";
     }
-    $check = $refs === [] ? inputCheck($row, $op === 'nonnegative_input')
+    $check = $refs === [] ? inputCheck($row, $op)
         : "=IF(COUNT($args)$blanks=".count($cells).",$ready,\"unknown\")";
     $expression = match ($op) {
-        'input', 'nonnegative_input' => "ROUND(C$row/100,0)",
+        'input', 'nonnegative_input', 'nonpositive_input' => "ROUND(C$row/100,0)",
         'sum' => "SUM($args)",
         'subtract' => "$cells[0]-$cells[1]",
         'positive_difference' => 'MAX(0,'.implode('+', array_slice($cells, 0, -1)).'-'.end($cells).')',
@@ -68,11 +69,12 @@ function formulas(array $rows, string $op, array $refs, int $row): array
 }
 
 /** Describe the operands with form line labels instead of spreadsheet addresses. */
-function explain(array $rows, string $op, array $refs): string
+function explain(array $labels, string $op, array $refs): string
 {
-    $lines = array_map(fn ($i) => $rows[$i][0], $refs);
+    $lines = array_map(fn ($i) => $labels[$i], $refs);
     return match ($op) {
-        'sum' => implode(' + ', $lines),
+        'sum' => count($lines) > 8 && end($refs) - $refs[0] === count($refs) - 1
+            ? "Sum $lines[0] through ".end($lines)." (listed rows)" : implode(' + ', $lines),
         'copy' => "Copy $lines[0]",
         'subtract' => "$lines[0] − $lines[1]",
         'positive_difference' => implode(' + ', array_slice($lines, 0, -1)).' − '.end($lines).', minimum 0',
@@ -80,20 +82,54 @@ function explain(array $rows, string $op, array $refs): string
     };
 }
 
-function addSheet(Spreadsheet $book, array $sources, int $year, string $revision, array $inputs, ?array $snapshot = null): Worksheet
-{
-    $rows = lookup($year, $revision) ?? throw new \InvalidArgumentException('unsupported_edition');
-    $frozen = $snapshot !== null;
-    $result = $snapshot ?? evaluate($year, $revision, $inputs);
+/** Split the compiled order at the form boundary. Cross-form copies retain the source sheet and row. */
+function addSheets(
+    Spreadsheet $book, array $sources, int $year, string $revision, array $inputs,
+    ?array $attachment = null, ?array $snapshot = null, array $reported = [],
+): array {
+    $rows = lookup($year, $revision, $attachment) ?? throw new \InvalidArgumentException('unsupported_edition');
+    $result = $snapshot ?? evaluate($year, $revision, $inputs, $attachment);
     if (is_string($result)) {
         throw new \InvalidArgumentException($result);
     }
     if (count($rows) !== count($result)) {
         throw new \InvalidArgumentException('invalid_snapshot');
     }
+    $sheets = [];
+    $offset = 0;
+    if ($attachment !== null) {
+        $prefix = $attachment[0].':';
+        while (isset($rows[$offset]) && str_starts_with($rows[$offset][0], $prefix)) {
+            ++$offset;
+        }
+        $name = ucwords(str_replace('_', ' ', $attachment[0]));
+        $sheets[] = renderSheet($book, $sources, $year, $name, $inputs, array_slice($rows, 0, $offset),
+            array_slice($result, 0, $offset), $snapshot !== null, [], $reported);
+    }
+    $main = array_slice($rows, $offset);
+    $links = [];
+    foreach ($main as $i => [$line, , $op, $refs]) {
+        if ($op === 'copy' && $refs[0] < $offset) {
+            $ref = $refs[0];
+            $links[$line] = [$sheets[0]->getTitle(), $ref + 3, $rows[$ref][0]];
+        } else {
+            $main[$i][3] = array_map(fn ($ref) => $ref - $offset, $refs);
+        }
+    }
+    $sheets[] = renderSheet($book, $sources, $year, 'Form 1040', $inputs, $main,
+        array_slice($result, $offset), $snapshot !== null, $links, $reported);
+    return $sheets;
+}
+
+function renderSheet(
+    Spreadsheet $book, array $sources, int $year, string $name, array $inputs,
+    array $rows, array $result, bool $frozen, array $links, array $reported,
+): Worksheet {
+    $labels = array_map(fn ($row) => explode(':', $row[0], 2)[1] ?? $row[0], $rows);
     $sheet = $book->createSheet();
-    $sheet->setTitle("$year ".($frozen ? 'Snapshot' : 'Live').' '.$book->getSheetCount());
-    $sheet->mergeCells('A1:H1')->setCellValue('A1', "$year   /   Form 1040   •   Synthetic ".($frozen ? 'snapshot' : 'example   •   Blue cells take cents   •   Type blank for no entry   •   Clear for unknown'));
+    $title = "$year $name".($frozen ? ' Snapshot' : '');
+    $sheet->setTitle($book->sheetNameExists($title) ? $title.' '.$book->getSheetCount() : $title);
+    $sheet->mergeCells('A1:H1')->setCellValue('A1', "$year   /   $name   •   Synthetic ".($frozen ? 'snapshot' : 'example   •   Blue cells take cents   •   Type blank for no entry   •   Clear for unknown'));
     $sheet->fromArray(['Line', 'Concept', 'Input (¢)', 'Amount ($)', 'Baseline ($)', 'Change ($)', 'Check', 'Source or printed lines'], null, 'A2');
     $sheet->getStyle('A1:H2')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
     $sheet->getStyle('A1:H2')->getFill()->setFillType('solid')->getStartColor()->setRGB('145656');
@@ -106,6 +142,12 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
     foreach (['A' => 10, 'B' => 43, 'C' => 20, 'D' => 20, 'E' => 20, 'F' => 17, 'G' => 23, 'H' => 54] as $column => $width) {
         $sheet->getColumnDimension($column)->setWidth($width);
     }
+    if ($reported && !$frozen) {
+        $sheet->fromArray(['Reported ($)', 'Comparison'], null, 'I2');
+        $sheet->duplicateStyle($sheet->getStyle('H2'), 'I2:J2');
+        $sheet->getColumnDimension('I')->setWidth(19);
+        $sheet->getColumnDimension('J')->setWidth(19);
+    }
     foreach ($rows as $i => [$line, $key, $op, $refs]) {
         $row = $i + 3;
         $value = $result[$i][2] ?? null;
@@ -113,9 +155,11 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
             !(is_int($value) || in_array($value, ['unknown', 'blank', 'unsupported', 'inapplicable', 'invalid_allocation'], true))) {
             throw new \InvalidArgumentException('invalid_snapshot');
         }
-        $sheet->setCellValueExplicit("A$row", $line, 's');
+        $sheet->setCellValueExplicit("A$row", $labels[$i], 's');
         $sheet->setCellValue("B$row", ucfirst(str_replace('_', ' ', $key)));
-        $note = $refs ? explain($rows, $op, $refs) : $sources[$key];
+        $link = $links[$line] ?? null;
+        $note = $link ? "From $link[0] • line ".explode(':', $link[2])[1]
+            : ($refs ? explain($labels, $op, $refs) : $sources[$key]);
         $sheet->setCellValueExplicit("H$row", $note, 's');
         if ($refs) {
             $sheet->getStyle("A$row:H$row")->getFill()->setFillType('solid')->getStartColor()->setRGB('E2F4EF');
@@ -128,6 +172,10 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
         if ($frozen) {
             $sheet->setCellValue("D$row", $value);
             $sheet->setCellValue("G$row", 'Frozen');
+        } elseif ($link) {
+            [$title, $sourceRow] = $link;
+            $sheet->setCellValue("D$row", "='$title'!D$sourceRow");
+            $sheet->setCellValue("G$row", "='$title'!G$sourceRow");
         } else {
             [$amount, $check] = formulas($rows, $op, $refs, $row);
             $sheet->setCellValue("D$row", $amount);
@@ -135,6 +183,15 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
         }
         $sheet->setCellValue("E$row", $value);
         if (!$frozen) {
+            if (array_key_exists($line, $reported)) {
+                $reading = $reported[$line];
+                if (!is_int($reading) && $reading !== 'blank') {
+                    throw new \InvalidArgumentException('invalid_reading');
+                }
+                $sheet->setCellValue("I$row", $reading);
+                $sheet->setCellValue("J$row", "=IF(COUNT(D$row,I$row)+(D$row=\"blank\")+(I$row=\"blank\")=2,"
+                    ."IF(N(D$row)=N(I$row),\"match\",\"difference\"),\"review\")");
+            }
             $sheet->setCellValue("F$row", "=IF(COUNT(D$row,E$row)=2,D$row-E$row,\"\")");
         }
     }
@@ -142,6 +199,12 @@ function addSheet(Spreadsheet $book, array $sources, int $year, string $revision
     $sheet->getStyle("H3:H$end")->getFont()->setSize(10)->getColor()->setRGB('324F60');
     $sheet->getStyle("G3:G$end")->getFont()->getColor()->setRGB('527373');
     if (!$frozen) {
+        if ($reported) {
+            $difference = new Conditional();
+            $difference->setConditionType(Conditional::CONDITION_EXPRESSION)->addCondition('AND($J3<>"",$J3<>"match")');
+            $difference->getStyle()->getFont()->setBold(true)->getColor()->setRGB('B33916');
+            $sheet->getStyle("J3:J$end")->setConditionalStyles([$difference]);
+        }
         $attention = new Conditional();
         $attention->setConditionType(Conditional::CONDITION_EXPRESSION)->addCondition('AND($G3<>"OK",$G3<>"blank")');
         $attention->getStyle()->getFill()->setFillType('solid')->getEndColor()->setRGB('FDE7BD');

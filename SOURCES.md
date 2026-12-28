@@ -773,3 +773,15 @@ carryforward and adding any uncovered penalty to the amount owed. See [2023 pp. 
 | 2024 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2024.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=23) | Same printed amount dependencies as 2023 in this range |
 | 2025 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23) | AGI on 11a and 11b, deductions on 12e, 13a and 13b, earned income credit on 27a, refundable adoption credit on 30 |
 | 2026 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2026.pdf) | Unsupported edition test only. Page 2 adds 12f and exchanges the 2025 meanings of 13a and 13b. |
+
+### Schedule 1 transfers
+
+The [2023 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2023.pdf),
+[2024 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2024.pdf) and
+[2025 Schedule 1](https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf) supply the
+numbered input lines, printed signs and dependencies for `experiments/form-1040/schedule-1.json`.
+Page 1 totals the 8-series on line 9 and transfers line 10 to Form 1040 line 8.
+The 2024 and 2025 editions add digital asset income on 8v. Parentheses on 8a, 8d
+and 8s indicate reductions. Page 2 reserves 22, totals the 24-series on 25 and
+transfers line 26 to Form 1040 line 10. The example uses completed line amounts.
+It does not calculate eligibility or derive them from supporting documents.
