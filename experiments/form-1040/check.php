@@ -48,6 +48,7 @@ foreach ($expected as $index => $lines) {
     foreach ($lines as $i => [$line, $key, $value]) {
         $cell = $sheet->getCell('D'.($i + 3));
         check($cell->isFormula(), "Expected live cell on $line");
+        check(!str_contains($cell->getValue(), 'ISNUMBER('), 'Validation obscures the arithmetic on '.$line);
         $actual = $cell->getCalculatedValue();
         check(is_int($value) ? is_numeric($actual) && (float) $actual === (float) $value : $value === $actual,
             "Workbook $index, line $line ($key) expected $value, got $actual");
@@ -69,6 +70,12 @@ foreach (['11a' => 95, '11b' => 95, '15' => 70] as $line => $expectedAmount) {
     check($cell((string) $line)->getCalculatedValue() == $expectedAmount, "Edit did not propagate to $line");
 }
 check($cell('15', 'F')->getCalculatedValue() == 10, 'Expected change of 10 dollars');
+// Pasted values can bypass the spreadsheet application's input prompts.
+foreach ([1.5, 1_000_000_000_001, 'typo', 'OK', '12'] as $bad) {
+    $cell('13b', 'C')->setValueExplicit($bad, is_string($bad) ? 's' : 'n');
+    check($cell('13b', 'G')->getCalculatedValue() === 'invalid_input', 'Invalid input was accepted');
+    check($cell('15')->getCalculatedValue() === 'unknown', 'Invalid input affected a total');
+}
 $cell('13b', 'C')->setValue(null);
 check($cell('15')->getCalculatedValue() === 'unknown', 'A cleared cell became zero');
 $book->disconnectWorksheets();

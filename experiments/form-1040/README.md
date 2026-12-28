@@ -17,7 +17,9 @@ node experiments/form-1040/check.mjs
 
 To save a synthetic workbook, pass an unused output path ending in `.xlsx` as the final argument.
 Edit blue input cells in integer cents. Column D shows whole dollars, E holds the initial amounts
-and F shows their changes. The Snapshot sheet contains only supplied values. The check opens the
+and F shows their changes. The Check column (G) validates pasted inputs and ensures
+every operand is numeric before a total can be shown. A missing amount blocks only its
+dependents. A typical amount formula is `=IF(G12="OK",SUM(D3:D10),G12)`. The Snapshot sheet contains only supplied values. The check opens the
 saved file, recalculates live cells with PhpSpreadsheet, changes an input, clears another and checks
 a deliberately different frozen amount. This exercises the spreadsheet library's evaluator.
 Desktop spreadsheet interoperability remains a separate check.
