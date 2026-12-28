@@ -40,6 +40,50 @@ To inspect the generated definitions, pass an empty scratch directory to
 directory, so there are no generated files to commit. The shared digest covers the compact
 JSON serialization of the assembled catalog, including all schedule files, in source key order.
 
+## Review a local PDF
+
+Use a trusted, text-based, US letter PDF. Install Python 3.10+, Poppler
+(`pdftotext` and `pdftoppm`), Node 22+ and the root development dependencies.
+The reader works offline. Run the first command for counts only. An optional
+new file outside this checkout saves the observations as HTML or JSON.
+
+```sh
+node experiments/form-1040/review-pdf.mjs /path/to/packet.pdf
+node experiments/form-1040/review-pdf.mjs /path/to/packet.pdf /path/to/new-review.html
+```
+
+Keep both documents and reports private. Reports contain sensitive amounts.
+They omit the source path, metadata, free text and page images. The CLI creates
+reports with owner-only permissions, refuses to overwrite files and changes no
+inputs. Exit 2 means no supported main first page was found. Exit 1 indicates a
+read, setup or output error. Exit 0 still requires inspection of flagged rows,
+skipped pages and unresolved copies.
+
+- Each page needs a matching federal header, year and at least 80% of the expected
+  line labels in position. State returns, software instructions, worksheets,
+  vouchers and other unrecognized pages are skipped. Skipped counts include
+  unsupported or unreadable pages. There is no OCR or state parsing.
+- A recognized Form 1040 first page starts a separate packet. Following recognized
+  pages must have its year. A damaged main title block with some matching labels
+  can end the prior packet. Missing sides of recognized forms, duplicate sides
+  and unassigned pages are flagged. Same-year packets are compared and kept
+  separate. This assumes normal print order. It cannot identify the filer,
+  detect an entirely omitted schedule or reliably split interleaved returns.
+- An amount needs its own label, visible ink and unambiguous whole-dollar text.
+  A clear box with no text counts as blank. Missing labels, fractional dollars,
+  images without readable text and ambiguous readings require review. Ink is
+  sampled inside the box. Check the original when text layers, margins, scaling
+  or placement differ from the printed edition.
+- The generated TypeScript evaluator receives only source inputs. Reported totals
+  stay separate for comparison. A match checks a formula or transfer, including
+  blank versus zero. It says nothing about the accuracy of source inputs or
+  eligibility. No readable main-form amounts means all rows need review.
+
+For the PDF regression suite only, install ReportLab in a Python environment
+and run `node experiments/form-1040/check-pdf.mjs`. Set `PDF_TEST_PYTHON` to its
+interpreter if different from `python3`. It builds synthetic packets in a temporary
+directory. No PDF or report is needed in the checkout.
+
 ## Scope by edition
 
 | Capability | 2023 and 2024 | 2025 | 2026 |
@@ -51,7 +95,7 @@ JSON serialization of the assembled catalog, including all schedule files, in so
 | Schedule 2 | 37 amounts in 2023, 45 in 2024 | 44 amounts | Unsupported |
 | Schedule 3 | 32 amounts | 32 amounts | Unsupported |
 | Live XLSX formulas | Up to four tabs per return, six transfers | Up to five tabs, eight transfers | Unsupported |
-| PDF text recognition, field coordinates and rendering | Outside pilot | Outside pilot | Outside pilot |
+| Local PDF review of supported federal pages | 8 and 7 page layouts | 9 page layouts | Unsupported |
 
 The application supplies the form instance. Lookups require an exact year and revision within
 each US form. An unknown pair yields `unsupported_edition`. Each row in

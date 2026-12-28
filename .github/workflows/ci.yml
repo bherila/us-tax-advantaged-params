@@ -104,6 +104,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: composer install --working-dir=experiments/form-1040 --no-plugins --no-scripts --no-interaction --no-progress
       - run: node experiments/form-1040/check.mjs
+      - name: Verify synthetic PDF packets
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-reportlab
+          PDF_TEST_PYTHON=/usr/bin/python3 node experiments/form-1040/check-pdf.mjs
       - name: Verify distribution boundaries
         run: |
           git archive HEAD | tar -tf - > "$RUNNER_TEMP/archive-files"

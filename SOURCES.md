@@ -833,3 +833,12 @@ free-text descriptions are outside the catalog. See the Form 1040 instructions
 for [2023 pp. 103–104](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=103),
 [2024 pp. 102–103](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=102) and
 [2025 pp. 116–117](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=116).
+
+### Experimental PDF layout measurements
+
+`experiments/form-1040/pdf-layouts.json` records the amount boxes from the blank
+IRS editions linked above. Each page groups printed line identifiers by the left
+edge of the entry column. Values are vertical centers in points measured from
+the top of a 612 × 792 point page. The measurements use the form field rectangles
+and their adjacent printed labels. Header and label tolerances and the visible
+ink test are reader heuristics. They do not define calculation rules.

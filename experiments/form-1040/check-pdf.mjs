@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { extract, review, save, summary } from './review-pdf.mjs'
+import { html } from './report.mjs'
+
+const dir = mkdtempSync(join(tmpdir(), 'synthetic-pdf-'))
+const row = (result, line) => result.rows.find(r => r.line === line)
+try {
+  execFileSync(process.env.PDF_TEST_PYTHON || 'python3',
+    [fileURLToPath(new URL('./pdf_fixtures.py', import.meta.url)), dir])
+  const data = extract(join(dir, 'mixed.pdf'))
+  const report = review(data)
+  assert.equal(report.pages, 28)
+  assert.equal(report.ignored, 9)
+  assert.deepEqual(report.unassigned, [3, 23, 28])
+  assert.equal(report.returns.length, 5)
+  const [first, same, changed, partial, duplicate] = report.returns
+  assert.deepEqual(first.pages, [4, 6, 8, 9])
+  assert.equal(same.copy.status, 'same readings')
+  assert.equal(changed.copy.status, 'different readings')
+  assert.deepEqual(row(first, '1a').observations, [{page: 4, dollars: 1200}])
+  assert.equal(row(first, '1a').status, 'input')
+  assert.equal(row(first, '1b').observations[0].dollars, 'blank')
+  assert.equal(row(first, '10').observations[0].dollars, 0)
+  assert.equal(row(first, '7a').observations[0].dollars, -10)
+  assert.equal(row(first, 'schedule_1:8a').observations[0].dollars, -2)
+  // Schedule 1 transfers 10 - 2. Wages of 1200 less a loss of 10 plus 8 give AGI of 1198.
+  assert.equal(row(first, '8').calculated, 8)
+  assert.equal(row(first, '11a').calculated, 1198)
+  assert.equal(row(first, '11a').status, 'conflict')
+  assert.equal(row(first, '11b').status, 'conflict')
+  assert.equal(row(first, '15').calculated, 998)
+  assert.equal(row(first, '15').status, 'difference')
+  assert.equal(row(changed, '1z').status, 'difference')
+  assert.deepEqual(partial.issues, [{form: '1040', side: 2, reason: 'missing'}])
+  for (const line of ['1a', '1b', '1c', '1d', '1e']) {
+    assert.equal(row(partial, line).observations[0].dollars, 'unknown')
+    assert.equal(row(partial, line).status, 'review')
+  }
+  assert.equal(row(partial, '1f').status, 'input')
+  assert.equal(row(partial, '1z').calculated, 'unknown')
+  assert.equal(row(partial, '11b').status, 'review')
+  assert.equal(duplicate.issues[0].reason, 'duplicate')
+  assert.equal(row(duplicate, '16').observations.length, 2)
+  assert.equal(row(duplicate, '16').status, 'review')
+  assert.doesNotMatch(JSON.stringify(summary(report)), /1200|1198/)
+  assert.doesNotMatch(JSON.stringify(report), /METADATA-CANARY|999999|State Individual|Voucher/)
+  const path = join(dir, 'example.html')
+  save(path, report, html)
+  assert.equal(statSync(path).mode & 0o777, 0o600)
+  assert.throws(() => save(path, report, html), /EEXIST/)
+  assert.throws(() => save(fileURLToPath(new URL('./unsafe.html', import.meta.url)), report, html), /external/)
+  const preview = readFileSync(path, 'utf8')
+  assert.match(preview, /\$1,198/)
+  assert.doesNotMatch(preview, /<script|https?:|METADATA-CANARY|999,999/)
+  const blank = review(extract(join(dir, 'templates.pdf')))
+  assert.equal(blank.ignored, 0)
+  assert.equal(blank.pages, 24)
+  assert.deepEqual(blank.returns.map(r => [r.year, r.rows.length]), [[2023, 180], [2024, 189], [2025, 236]])
+  for (const packet of blank.returns) {
+    assert.ok(packet.rows.every(r => r.observations.length === 1 && r.observations[0].dollars === 'blank'))
+    assert.ok(packet.rows.every(r => r.status === 'review'))
+    assert.ok(packet.issues.some(i => i.reason === 'no readable amounts'))
+  }
+  console.log('PDF checks passed for mixed packets, repeated copies, 24 page layouts and 605 amount boxes.')
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}
