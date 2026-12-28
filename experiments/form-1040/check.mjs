@@ -11,30 +11,87 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 const require = createRequire(import.meta.url)
 const work = mkdtempSync(join(tmpdir(), 'form-pilot-'))
 const run = (file, args, input) => execFileSync(file, args, { cwd: work, encoding: 'utf8', input })
-const { zeroInputs, cases } = JSON.parse(readFileSync(join(root, 'vectors.json')))
-const requests = cases.map(c => [c.year, c.revision ?? String(c.year), { ...zeroInputs, ...c.inputs }])
+const { zeroInputs, splitInputs, cases } = JSON.parse(readFileSync(join(root, 'vectors.json')))
+const requests = cases.map(c => [c.year, c.revision ?? String(c.year), { ...zeroInputs, ...(c.year === 2025 ? splitInputs : {}), ...c.inputs }])
 
 // Independent transcription of the expected ordering. Never derive this from the catalog.
-const lines = {
-  2023: '1z 2b 3b 4b 5b 6b 7 8 9 10 11 12 13 14 15',
-  2024: '1z 2b 3b 4b 5b 6b 7 8 9 10 11 12 13 14 15',
-  2025: '1z 2b 3b 4b 5b 6b 7a 8 9 10 11a 11b 12e 13a 13b 14 15',
-}
+const inventory = `
+1a wages_w2
+1b household_wages
+1c tips
+1d medicaid_waiver
+1e dependent_care
+1f adoption_benefits
+1g unreported_wages
+1h other_earned_income
+1i combat_pay
+1z wages
+2a exempt_interest
+2b taxable_interest
+3a qualified_dividends
+3b ordinary_dividends
+4a ira_distributions
+4b taxable_ira
+5a pensions
+5b taxable_pensions
+6a social_security
+6b taxable_social_security
+7|7a capital_gain_loss
+8 additional_income
+9 total_income
+10 adjustments
+11|11a adjusted_gross_income
+-|11b adjusted_gross_income
+12|12e deduction
+13|13a qualified_business_income_deduction
+-|13b additional_deductions
+14 total_deductions
+15 taxable_income
+16 tax
+17 additional_tax
+18 tax_before_credits
+19 child_and_other_dependent_credit
+20 other_nonrefundable_credits
+21 nonrefundable_credits
+22 tax_after_credits
+23 other_taxes
+24 total_tax
+25a withheld_w2
+25b withheld_1099
+25c other_withholding
+25d total_withheld
+26 estimated_payments
+27|27a earned_income_credit
+28 additional_child_credit
+29 opportunity_credit
+-|30 refundable_adoption_credit
+31 other_payments
+32 refundable_credits_and_payments
+33 total_payments
+34 overpayment
+35a refund
+36 applied_to_next_year
+37 amount_owed
+38 estimated_penalty
+`.trim().split('\n')
+
 function expected(c) {
   assert.ok(c.description && Boolean(c.expect) !== Boolean(c.expectError))
   if (c.expectError) return c.expectError
-  const keys = ['wages', 'taxable_interest', 'ordinary_dividends', 'taxable_ira', 'taxable_pensions',
-    'taxable_social_security', 'capital_gain_loss', 'additional_income', 'total_income', 'adjustments',
-    'adjusted_gross_income', 'deduction', 'qualified_business_income_deduction', 'total_deductions', 'taxable_income']
-  if (c.year === 2025) {
-    keys.splice(11, 0, 'adjusted_gross_income')
-    keys.splice(14, 0, 'additional_deductions')
+  const rows = []
+  const unused = new Set(Object.keys(c.expect))
+  for (const entry of inventory) {
+    const [label, key] = entry.split(' ')
+    const [classic, current = classic] = label.split('|')
+    const line = c.year === 2025 ? current : classic
+    if (line === '-') continue
+    unused.delete(line)
+    rows.push([line, key, c.expect[line] ?? 0])
   }
-  assert.equal(keys.length, c.expect.length)
-  return lines[c.year].split(' ').map((line, i) => [line, keys[i], c.expect[i]])
+  assert.equal(unused.size, 0, 'Unexpected printed line: ' + [...unused])
+  return rows
 }
 const golden = cases.map(expected)
-
 // Compile fixtures into a temporary harness so the native module needs only std.
 function checkRust(digest) {
   const value = v => typeof v === 'number' ? `Ok(${v})` : `Err(${JSON.stringify(v)})`
@@ -57,11 +114,14 @@ function checkValidation() {
     edit(data)
     assert.throws(() => compile(data), reason)
   }
+  rejects(d => d.schemaVersion = 1, /unknown schema/)
+  rejects(d => d.nonnegative.push('refund'), /input bound/)
+  rejects(d => d.rules.refund = ['allocated_remainder', 'amount_owed', 'estimated_penalty', 'applied_to_next_year'], /cyclic/)
   rejects(d => d.outputUnit = 'cents', /units/)
   rejects(d => d.editions.push(d.editions[0]), /duplicate edition/)
   rejects(d => d.editions[0].revision = 'draft', /edition/)
   rejects(d => d.common.push(['1z', 'wages']), /duplicate line/)
-  rejects(d => d.common.push(['1a', 'wages']), /duplicate concept/)
+  rejects(d => d.common.push(['1j', 'wages']), /duplicate concept/)
   rejects(d => d.rules.total_income = ['sum', 'wages', 'adjusted_gross_income'], /cyclic/)
   rejects(d => d.rules.total_income = ['sum', 'wages', 'unmapped'], /dependency/)
   rejects(d => d.rules.total_income = ['sum', 'wages', 'wages'], /duplicate operand/)
@@ -80,14 +140,14 @@ function checkTypescript(digest) {
     { line: '11a', dollars: 85, page: 1, confidence: 'high' },
     { line: '11b', dollars: 84, page: 2, confidence: 'high' },
     { line: '14', dollars: 25, page: 2, confidence: 'low' },
-    { line: '16', dollars: 3, page: 2, confidence: 'medium' },
+    { line: '99', dollars: 3, page: 2, confidence: 'medium' },
   ]
   const observations = reconcile(rows, readings)
   assert.deepEqual(observations.map(r => r.status), ['conflict', 'conflict', 'review', 'unmapped'])
   assert.deepEqual(observations.map(r => r.dollars), [85,84,25,3])
   assert.deepEqual(rows, golden[2])
-  assert.equal(evaluate(2024, '2024', { wages: 1.5 }), 'invalid_input')
-  assert.equal(evaluate(2024, '2024', { wages: NaN }), 'invalid_input')
+  assert.equal(evaluate(2024, '2024', { wages_w2: 1.5 }), 'invalid_input')
+  assert.equal(evaluate(2024, '2024', { wages_w2: NaN }), 'invalid_input')
   // Use the same generated runtime and fixtures, but replace subtraction with addition.
   // The independently derived AGI must still catch this well-formed, shared mistake.
   const wrong = structuredClone(catalog)

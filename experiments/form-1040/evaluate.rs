@@ -10,39 +10,61 @@ pub fn evaluate(
     inputs: &[(&str, Value)],
 ) -> Result<Vec<Printed>, &'static str> {
     let rows = lookup(year, revision).ok_or("unsupported_edition")?;
+    let mut result: Vec<Printed> = rows
+        .iter()
+        .map(|row| (row.0, row.1, Err("unknown")))
+        .collect();
     for (i, &(name, value)) in inputs.iter().enumerate() {
-        if !rows.iter().any(|r| r.1 == name && matches!(r.2, Op::Input)) {
-            return Err("unexpected_input");
-        }
+        let pos = rows
+            .iter()
+            .position(|r| r.1 == name && r.3.is_empty())
+            .ok_or("unexpected_input")?;
         if inputs[..i].iter().any(|arg| arg.0 == name) {
             return Err("invalid_input");
         }
-        match value {
-            Ok(cents) if cents.unsigned_abs() <= 1_000_000_000_000 => (),
-            Err("blank" | "unknown" | "unsupported" | "inapplicable") => (),
-            _ => return Err("invalid_input"),
-        }
-    }
-    let mut result: Vec<Printed> = Vec::new();
-    for &Row(line, key, ref op, refs) in rows {
-        let amount = match op {
-            Op::Input => inputs
-                .iter()
-                .find(|arg| arg.0 == key)
-                .map_or(Err("unknown"), |arg| arg.1)
-                .map(|cents| cents.signum() * ((cents.abs() + 50) / 100)),
-            Op::Copy => result[refs[0]].2,
-            _ => {
-                let args: Result<Vec<i64>, _> = refs.iter().map(|&i| result[i].2).collect();
-                args.map_err(|_| "unknown").map(|values| match op {
-                    Op::Sum => values.iter().sum(),
-                    Op::Subtract => values[0] - values[1],
-                    Op::PositiveDifference => (values[0] - values[1]).max(0),
-                    _ => unreachable!(),
-                })
+        result[pos].2 = match value {
+            Ok(cents) if cents < 0 && matches!(rows[pos].2, Op::NonnegativeInput) => {
+                return Err("invalid_input")
             }
+            Ok(cents) if cents.unsigned_abs() <= 1_000_000_000_000 => {
+                Ok(cents.signum() * ((cents.abs() + 50) / 100))
+            }
+            Err("blank" | "unknown" | "unsupported" | "inapplicable") => value,
+            _ => return Err("invalid_input"),
         };
-        result.push((line, key, amount));
+    }
+    for (i, Row(_, _, op, refs)) in rows.iter().enumerate() {
+        if refs.is_empty() {
+            continue;
+        }
+        if matches!(op, Op::Copy) {
+            result[i].2 = result[refs[0]].2;
+            continue;
+        }
+        let Ok(args) = refs
+            .iter()
+            .map(|&j| result[j].2)
+            .collect::<Result<Vec<_>, _>>()
+        else {
+            continue;
+        };
+        result[i].2 = match op {
+            Op::Sum => Ok(args.iter().sum()),
+            Op::Subtract => Ok(args[0] - args[1]),
+            Op::PositiveDifference => {
+                let (last, rest) = args.split_last().unwrap();
+                Ok((rest.iter().sum::<i64>() - last).max(0))
+            }
+            Op::AllocatedRemainder => {
+                let available = (args[0] - args[1]).max(0);
+                if args[2] > available {
+                    Err("invalid_allocation")
+                } else {
+                    Ok(available - args[2])
+                }
+            }
+            _ => unreachable!(),
+        };
     }
     Ok(result)
 }

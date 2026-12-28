@@ -10,29 +10,49 @@ function evaluate(int $year, string $revision, array $inputs): array|string
     if ($rows === null) {
         return 'unsupported_edition';
     }
-    $keys = array_column(array_filter($rows, fn ($r) => $r[2] === 'input'), 1);
+    $result = [];
+    $positions = [];
+    foreach ($rows as $i => [$line, $key, $op, $refs]) {
+        $result[] = [$line, $key, 'unknown'];
+        if ($refs === []) {
+            $positions[$key] = $i;
+        }
+    }
     foreach ($inputs as $key => $value) {
-        if (!in_array($key, $keys, true)) {
+        if (!isset($positions[$key])) {
             return 'unexpected_input';
         }
-        if (is_int($value) ? abs($value) > 1_000_000_000_000
-            : !in_array($value, ['unknown', 'blank', 'unsupported', 'inapplicable'], true)) {
+        $i = $positions[$key];
+        if (is_int($value)) {
+            if (abs($value) > 1_000_000_000_000 || ($value < 0 && $rows[$i][2] === 'nonnegative_input')) {
+                return 'invalid_input';
+            }
+            $result[$i][2] = ($value <=> 0) * intdiv(abs($value) + 50, 100);
+        } elseif (in_array($value, ['unknown', 'blank', 'unsupported', 'inapplicable'], true)) {
+            $result[$i][2] = $value;
+        } else {
             return 'invalid_input';
         }
     }
-    $result = [];
-    foreach ($rows as [$line, $key, $op, $refs]) {
-        $args = array_map(fn ($i) => $result[$i][2], $refs);
-        $cents = $inputs[$key] ?? 'unknown';
-        $value = match (true) {
-            $op === 'input' => is_int($cents) ? ($cents <=> 0) * intdiv(abs($cents) + 50, 100) : $cents,
+    foreach ($rows as $i => [, , $op, $refs]) {
+        if ($refs === []) {
+            continue;
+        }
+        $args = array_map(fn ($ref) => $result[$ref][2], $refs);
+        $result[$i][2] = match (true) {
             $op === 'copy' => $args[0],
             count(array_filter($args, 'is_int')) !== count($args) => 'unknown',
             $op === 'sum' => array_sum($args),
             $op === 'subtract' => $args[0] - $args[1],
-            $op === 'positive_difference' => max(0, $args[0] - $args[1]),
+            $op === 'positive_difference' => max(0, array_sum(array_slice($args, 0, -1)) - $args[array_key_last($args)]),
+            $op === 'allocated_remainder' => allocatedRemainder(...$args),
         };
-        $result[] = [$line, $key, $value];
     }
     return $result;
+}
+
+function allocatedRemainder(int $amount, int $charge, int $election): int|string
+{
+    $available = max(0, $amount - $charge);
+    return $election > $available ? 'invalid_allocation' : $available - $election;
 }

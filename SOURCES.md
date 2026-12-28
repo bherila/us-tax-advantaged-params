@@ -760,12 +760,16 @@ cells only. Medicare uses the [CMS 2026 full coverage tables](https://www.cms.go
 ## Experimental Form 1040 inventory
 
 The source-only catalog under `experiments/form-1040/` uses the following IRS editions.
-Each form supplies the printed dependencies for lines 9–15. The corresponding instructions
+Each form supplies the printed monetary dependencies on pages 1–2, lines 1–38. The instructions
 on page 23 describe whole-dollar reporting and rounding after aggregation of a line's items.
+For settlement, the line 38 instructions describe reducing the amount available for refund or
+carryforward and adding any uncovered penalty to the amount owed. See [2023 pp. 62–63](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=62),
+[2024 p. 61](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=61) and
+[2025 p. 65](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=65).
 
 | Year | Form and instructions | Verified mapping |
 | --- | --- | --- |
-| 2023 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2023.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=23) | Page 1, AGI on 11, deductions on 12 and 13 |
-| 2024 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2024.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=23) | Page 1, same amount lines as 2023 in this range |
-| 2025 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23) | Pages 1–2, AGI on 11a and 11b, deductions on 12e, 13a and 13b |
+| 2023 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2023.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2023.pdf#page=23) | AGI on 11, deductions on 12 and 13, line 30 reserved |
+| 2024 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2024.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf#page=23) | Same printed amount dependencies as 2023 in this range |
+| 2025 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf) · [Instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23) | AGI on 11a and 11b, deductions on 12e, 13a and 13b, earned income credit on 27a, refundable adoption credit on 30 |
 | 2026 | [Form 1040](https://www.irs.gov/pub/irs-prior/f1040--2026.pdf) | Unsupported edition test only. Page 2 adds 12f and exchanges the 2025 meanings of 13a and 13b. |

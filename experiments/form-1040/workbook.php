@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FormPilot;
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Conditional;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /** A range is safe only for a consecutive run of operands, in reference order. */
@@ -22,10 +23,11 @@ function ranges(array $refs): string
 }
 
 /** Check raw entries even after a paste, which can bypass Excel data validation. */
-function inputCheck(int $row): string
+function inputCheck(int $row, bool $nonnegative): string
 {
     $c = "C$row";
-    $valid = "AND(ABS($c)<=1000000000000,INT($c)=$c)";
+    $minimum = $nonnegative ? '0' : '-1000000000000';
+    $valid = "AND($c>=$minimum,$c<=1000000000000,INT($c)=$c)";
     $status = "OR($c=\"blank\",$c=\"unknown\",$c=\"unsupported\",$c=\"inapplicable\")";
     return "=IFERROR(IF(ISBLANK($c),\"unknown\",IF(ISNUMBER($c),IF($valid,\"OK\",\"invalid_input\"),"
         ."IF($status,LOWER($c),\"invalid_input\"))),\"invalid_input\")";
@@ -39,17 +41,37 @@ function formulas(string $op, array $refs, int $row): array
         return ["=$cells[0]", '=G'.($refs[0] + 3)];
     }
     $args = ranges($refs);
-    $check = $op === 'input' ? inputCheck($row) : "=IF(COUNT($args)=".count($cells).",\"OK\",\"unknown\")";
+    $ready = '"OK"';
+    if ($op === 'allocated_remainder') {
+        $available = "MAX(0,$cells[0]-$cells[1])";
+        $ready = "IF($cells[2]>$available,\"invalid_allocation\",\"OK\")";
+    }
+    $check = $refs === [] ? inputCheck($row, $op === 'nonnegative_input')
+        : "=IF(COUNT($args)=".count($cells).",$ready,\"unknown\")";
     $expression = match ($op) {
-        'input' => "ROUND(C$row/100,0)",
+        'input', 'nonnegative_input' => "ROUND(C$row/100,0)",
         'sum' => "SUM($args)",
         'subtract' => "$cells[0]-$cells[1]",
-        'positive_difference' => "MAX(0,$cells[0]-$cells[1])",
+        'positive_difference' => 'MAX(0,'.implode('+', array_slice($cells, 0, -1)).'-'.end($cells).')',
+        'allocated_remainder' => "$available-$cells[2]",
     };
     return ["=IF(G$row=\"OK\",$expression,G$row)", $check];
 }
 
-function addSheet(Spreadsheet $book, int $year, string $revision, array $inputs, ?array $snapshot = null): Worksheet
+/** Describe the operands with form line labels instead of spreadsheet addresses. */
+function explain(array $rows, string $op, array $refs): string
+{
+    $lines = array_map(fn ($i) => $rows[$i][0], $refs);
+    return match ($op) {
+        'sum' => implode(' + ', $lines),
+        'copy' => "Copy $lines[0]",
+        'subtract' => "$lines[0] − $lines[1]",
+        'positive_difference' => implode(' + ', array_slice($lines, 0, -1)).' − '.end($lines).', minimum 0',
+        'allocated_remainder' => "Remainder of $lines[0] after $lines[1], then $lines[2]",
+    };
+}
+
+function addSheet(Spreadsheet $book, array $sources, int $year, string $revision, array $inputs, ?array $snapshot = null): Worksheet
 {
     $rows = lookup($year, $revision) ?? throw new \InvalidArgumentException('unsupported_edition');
     $frozen = $snapshot !== null;
@@ -62,25 +84,35 @@ function addSheet(Spreadsheet $book, int $year, string $revision, array $inputs,
     }
     $sheet = $book->createSheet();
     $sheet->setTitle("$year ".($frozen ? 'Snapshot' : 'Live').' '.$book->getSheetCount());
-    $sheet->mergeCells('A1:G1')->setCellValue('A1', "$year   /   Form 1040   •   Synthetic ".($frozen ? 'snapshot' : 'example   •   Edit blue cells in cents'));
-    $sheet->fromArray(['Line', 'Concept', 'Input (¢)', 'Amount ($)', 'Baseline ($)', 'Change ($)', 'Check'], null, 'A2');
-    $sheet->getStyle('A1:G2')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
-    $sheet->getStyle('A1:G2')->getFill()->setFillType('solid')->getStartColor()->setRGB('145656');
+    $sheet->mergeCells('A1:H1')->setCellValue('A1', "$year   /   Form 1040   •   Synthetic ".($frozen ? 'snapshot' : 'example   •   Edit blue cells in cents'));
+    $sheet->fromArray(['Line', 'Concept', 'Input (¢)', 'Amount ($)', 'Baseline ($)', 'Change ($)', 'Check', 'Source or printed lines'], null, 'A2');
+    $sheet->getStyle('A1:H2')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
+    $sheet->getStyle('A1:H2')->getFill()->setFillType('solid')->getStartColor()->setRGB('145656');
     $sheet->getRowDimension(1)->setRowHeight(25);
     $sheet->freezePane('C3');
-    foreach (['A' => 10, 'B' => 43, 'C' => 20, 'D' => 20, 'E' => 20, 'F' => 17, 'G' => 20] as $column => $width) {
+    $sheet->setShowGridlines(false);
+    $sheet->getSheetView()->setZoomScale(85);
+    $sheet->getDefaultRowDimension()->setRowHeight(18);
+    $sheet->getTabColor()->setRGB($frozen ? '64748B' : '145656');
+    foreach (['A' => 10, 'B' => 43, 'C' => 20, 'D' => 20, 'E' => 20, 'F' => 17, 'G' => 23, 'H' => 54] as $column => $width) {
         $sheet->getColumnDimension($column)->setWidth($width);
     }
     foreach ($rows as $i => [$line, $key, $op, $refs]) {
         $row = $i + 3;
         $value = $result[$i][2] ?? null;
         if (($result[$i][0] ?? null) !== $line || ($result[$i][1] ?? null) !== $key ||
-            !(is_int($value) || in_array($value, ['unknown', 'blank', 'unsupported', 'inapplicable'], true))) {
+            !(is_int($value) || in_array($value, ['unknown', 'blank', 'unsupported', 'inapplicable', 'invalid_allocation'], true))) {
             throw new \InvalidArgumentException('invalid_snapshot');
         }
         $sheet->setCellValueExplicit("A$row", $line, 's');
         $sheet->setCellValue("B$row", ucfirst(str_replace('_', ' ', $key)));
-        if ($op === 'input' && !$frozen) {
+        $note = $refs ? explain($rows, $op, $refs) : $sources[$key];
+        $sheet->setCellValueExplicit("H$row", $note, 's');
+        if ($refs) {
+            $sheet->getStyle("A$row:H$row")->getFill()->setFillType('solid')->getStartColor()->setRGB('E2F4EF');
+            $sheet->getStyle("A$row:D$row")->getFont()->setBold(true);
+        }
+        if (!$refs && !$frozen) {
             $sheet->setCellValue("C$row", $inputs[$key] ?? null);
             $sheet->getStyle("C$row")->getFill()->setFillType('solid')->getStartColor()->setRGB('DEF0FF');
         }
@@ -96,6 +128,16 @@ function addSheet(Spreadsheet $book, int $year, string $revision, array $inputs,
         if (!$frozen) {
             $sheet->setCellValue("F$row", "=IF(COUNT(D$row,E$row)=2,D$row-E$row,\"\")");
         }
+    }
+    $end = $sheet->getHighestRow();
+    $sheet->getStyle("H3:H$end")->getFont()->setSize(10)->getColor()->setRGB('324F60');
+    $sheet->getStyle("G3:G$end")->getFont()->getColor()->setRGB('527373');
+    if (!$frozen) {
+        $attention = new Conditional();
+        $attention->setConditionType(Conditional::CONDITION_EXPRESSION)->addCondition('$G3<>"OK"');
+        $attention->getStyle()->getFill()->setFillType('solid')->getEndColor()->setRGB('FDE7BD');
+        $attention->getStyle()->getFont()->setBold(true)->getColor()->setRGB('8E3400');
+        $sheet->getStyle("G3:G$end")->setConditionalStyles([$attention]);
     }
     $sheet->getStyle('C3:F'.$sheet->getHighestRow())->getNumberFormat()->setFormatCode('#,##0;[Red](#,##0);0');
     return $sheet;

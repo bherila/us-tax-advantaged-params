@@ -2,37 +2,44 @@ import { lookup } from './catalog.js'
 
 type Status = 'unknown' | 'blank' | 'unsupported' | 'inapplicable'
 type Value = number | Status
-type Result = [string, string, Value]
+type Result = [string, string, Value | 'invalid_allocation']
 
 /** Supply completed line totals in cents. Return printed occurrences in whole dollars. */
 export function evaluate(year: number, revision: string, inputs: Record<string, Value>): Result[] | string {
   const rows = lookup(year, revision)
   if (!rows) return 'unsupported_edition'
+  // Load inputs first. The earlier settlement lines depend on printed lines 36 and 38.
+  const result: Result[] = rows.map(row => [row.line, row.key, 'unknown'])
   for (const [key, value] of Object.entries(inputs)) {
-    if (!rows.some(row => row.op === 'input' && row.key === key)) return 'unexpected_input'
-    if (typeof value === 'number' ? !Number.isSafeInteger(value) || Math.abs(value) > 1e12
-      : !['unknown', 'blank', 'unsupported', 'inapplicable'].includes(value)) return 'invalid_input'
+    const i = rows.findIndex(row => (row.op === 'input' || row.op === 'nonnegative_input') && row.key === key)
+    if (i < 0) return 'unexpected_input'
+    if (typeof value === 'number') {
+      if (!Number.isSafeInteger(value) || Math.abs(value) > 1e12 ||
+        (rows[i].op === 'nonnegative_input' && value < 0)) return 'invalid_input'
+      result[i][2] = Math.sign(value) * Math.floor((Math.abs(value) + 50) / 100) || 0
+    } else if (['unknown', 'blank', 'unsupported', 'inapplicable'].includes(value)) {
+      result[i][2] = value
+    } else return 'invalid_input'
   }
-  const result: Result[] = []
-  for (const {line, key, op, refs} of rows) {
-    const args = refs.map(i => result[i][2])
-    let value: Value
-    if (op === 'input') {
-      const cents = Object.hasOwn(inputs, key) ? inputs[key] : 'unknown'
-      value = typeof cents === 'number'
-        ? Math.sign(cents) * Math.floor((Math.abs(cents) + 50) / 100) || 0
-        : cents
-    } else if (op === 'copy') {
-      value = args[0]
-    } else if (!args.every((v): v is number => typeof v === 'number')) {
-      value = 'unknown'
-    } else if (op === 'sum') {
-      value = args.reduce((a, b) => a + b)
-    } else {
-      const difference = args[0] - args[1]
-      value = op === 'subtract' ? difference : Math.max(0, difference)
+  for (const [i, {op, refs}] of rows.entries()) {
+    if (!refs.length) continue
+    const args = refs.map(j => result[j][2])
+    if (op === 'copy') {
+      result[i][2] = args[0]
+    } else if (args.every((v): v is number => typeof v === 'number')) {
+      const sum = (a: number, b: number) => a + b
+      switch (op) {
+        case 'sum': result[i][2] = args.reduce(sum); break
+        case 'subtract': result[i][2] = args[0] - args[1]; break
+        case 'positive_difference':
+          result[i][2] = Math.max(0, args.slice(0, -1).reduce(sum) - args[args.length - 1])
+          break
+        case 'allocated_remainder': {
+          const available = Math.max(0, args[0] - args[1])
+          result[i][2] = args[2] > available ? 'invalid_allocation' : available - args[2]
+        }
+      }
     }
-    result.push([line, key, value])
   }
   return result
 }

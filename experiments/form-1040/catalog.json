@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "jurisdiction": "US",
   "form": "1040",
   "inputUnit": "integer_cents",
@@ -11,7 +11,20 @@
     {"year": 2025, "revision": "2025", "layout": "split", "source": "https://www.irs.gov/pub/irs-prior/f1040--2025.pdf"}
   ],
   "inputs": {
-    "wages": "1040 line 1z",
+    "wages_w2": "Form W-2 box 1 total",
+    "household_wages": "Household wages outside Form W-2",
+    "tips": "Tips outside line 1a",
+    "medicaid_waiver": "Medicaid waiver payments outside Form W-2",
+    "dependent_care": "Form 2441 line 26",
+    "adoption_benefits": "Form 8839 line 29 (2023–2024) or line 31 (2025)",
+    "unreported_wages": "Form 8919 line 6",
+    "other_earned_income": "Other earned income",
+    "combat_pay": "Nontaxable combat pay election",
+    "exempt_interest": "Tax-exempt interest",
+    "qualified_dividends": "Qualified dividends",
+    "ira_distributions": "Gross IRA distributions",
+    "pensions": "Gross pensions and annuities",
+    "social_security": "Gross Social Security benefits",
     "taxable_interest": "1040 line 2b",
     "ordinary_dividends": "1040 line 3b",
     "taxable_ira": "1040 line 4b",
@@ -22,21 +35,66 @@
     "adjustments": "Schedule 1 line 26",
     "deduction": "Standard deduction or Schedule A",
     "qualified_business_income_deduction": "Form 8995 or 8995-A",
-    "additional_deductions": "Schedule 1-A line 38 (2025)"
+    "additional_deductions": "Schedule 1-A line 38 (2025)",
+    "tax": "Completed line 16 tax including applicable worksheets",
+    "additional_tax": "Schedule 2 line 3",
+    "child_and_other_dependent_credit": "Schedule 8812",
+    "other_nonrefundable_credits": "Schedule 3 line 8",
+    "other_taxes": "Schedule 2 line 21",
+    "withheld_w2": "Form W-2 federal withholding",
+    "withheld_1099": "Form 1099 federal withholding",
+    "other_withholding": "Federal withholding from other forms",
+    "estimated_payments": "Estimated tax payments and prior year amount applied",
+    "earned_income_credit": "Earned income credit",
+    "additional_child_credit": "Additional child tax credit from Schedule 8812",
+    "opportunity_credit": "Form 8863 line 8",
+    "refundable_adoption_credit": "Form 8839 line 13 (2025)",
+    "other_payments": "Schedule 3 line 15",
+    "applied_to_next_year": "Amount elected for next year after penalty",
+    "estimated_penalty": "Completed estimated tax penalty"
   },
+  "nonnegative": ["applied_to_next_year", "estimated_penalty"],
   "rules": {
+    "wages": ["sum", "wages_w2", "household_wages", "tips", "medicaid_waiver", "dependent_care", "adoption_benefits", "unreported_wages", "other_earned_income"],
     "total_income": ["sum", "wages", "taxable_interest", "ordinary_dividends", "taxable_ira", "taxable_pensions", "taxable_social_security", "capital_gain_loss", "additional_income"],
     "adjusted_gross_income": ["subtract", "total_income", "adjustments"],
     "total_deductions": ["sum", "deduction", "qualified_business_income_deduction"],
-    "taxable_income": ["positive_difference", "adjusted_gross_income", "total_deductions"]
+    "taxable_income": ["positive_difference", "adjusted_gross_income", "total_deductions"],
+    "tax_before_credits": ["sum", "tax", "additional_tax"],
+    "nonrefundable_credits": ["sum", "child_and_other_dependent_credit", "other_nonrefundable_credits"],
+    "tax_after_credits": ["positive_difference", "tax_before_credits", "nonrefundable_credits"],
+    "total_tax": ["sum", "tax_after_credits", "other_taxes"],
+    "total_withheld": ["sum", "withheld_w2", "withheld_1099", "other_withholding"],
+    "refundable_credits_and_payments": ["sum", "earned_income_credit", "additional_child_credit", "opportunity_credit", "other_payments"],
+    "total_payments": ["sum", "total_withheld", "estimated_payments", "refundable_credits_and_payments"],
+    "overpayment": ["positive_difference", "total_payments", "total_tax"],
+    "refund": ["allocated_remainder", "overpayment", "estimated_penalty", "applied_to_next_year"],
+    "amount_owed": ["positive_difference", "total_tax", "estimated_penalty", "total_payments"]
   },
   "common": [
-    ["1z", "wages"], ["2b", "taxable_interest"], ["3b", "ordinary_dividends"],
-    ["4b", "taxable_ira"], ["5b", "taxable_pensions"], ["6b", "taxable_social_security"]
+    ["1a", "wages_w2"], ["1b", "household_wages"], ["1c", "tips"], ["1d", "medicaid_waiver"],
+    ["1e", "dependent_care"], ["1f", "adoption_benefits"], ["1g", "unreported_wages"],
+    ["1h", "other_earned_income"], ["1i", "combat_pay"], ["1z", "wages"],
+    ["2a", "exempt_interest"], ["2b", "taxable_interest"], ["3a", "qualified_dividends"],
+    ["3b", "ordinary_dividends"], ["4a", "ira_distributions"], ["4b", "taxable_ira"],
+    ["5a", "pensions"], ["5b", "taxable_pensions"], ["6a", "social_security"], ["6b", "taxable_social_security"]
+  ],
+  "tax": [
+    ["16", "tax"], ["17", "additional_tax"], ["18", "tax_before_credits"],
+    ["19", "child_and_other_dependent_credit"], ["20", "other_nonrefundable_credits"],
+    ["21", "nonrefundable_credits"], ["22", "tax_after_credits"], ["23", "other_taxes"],
+    ["24", "total_tax"], ["25a", "withheld_w2"], ["25b", "withheld_1099"],
+    ["25c", "other_withholding"], ["25d", "total_withheld"], ["26", "estimated_payments"]
+  ],
+  "settlement": [
+    ["31", "other_payments"], ["32", "refundable_credits_and_payments"], ["33", "total_payments"],
+    ["34", "overpayment"], ["35a", "refund"], ["36", "applied_to_next_year"],
+    ["37", "amount_owed"], ["38", "estimated_penalty"]
   ],
   "layouts": {
     "classic": {
       "overrides": {},
+      "credits": [["27", "earned_income_credit"], ["28", "additional_child_credit"], ["29", "opportunity_credit"]],
       "lines": [
         ["7", "capital_gain_loss"], ["8", "additional_income"], ["9", "total_income"],
         ["10", "adjustments"], ["11", "adjusted_gross_income"], ["12", "deduction"],
@@ -44,7 +102,9 @@
       ]
     },
     "split": {
+      "credits": [["27a", "earned_income_credit"], ["28", "additional_child_credit"], ["29", "opportunity_credit"], ["30", "refundable_adoption_credit"]],
       "overrides": {
+        "refundable_credits_and_payments": ["sum", "earned_income_credit", "additional_child_credit", "opportunity_credit", "refundable_adoption_credit", "other_payments"],
         "total_deductions": ["sum", "deduction", "qualified_business_income_deduction", "additional_deductions"]
       },
       "lines": [

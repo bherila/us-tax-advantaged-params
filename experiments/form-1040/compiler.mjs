@@ -5,16 +5,18 @@ import { pathToFileURL } from 'node:url'
 
 export const catalog = JSON.parse(readFileSync(new URL('catalog.json', import.meta.url)))
 const requireThat = (test, message) => { if (!test) throw new Error(message) }
-const id = value => typeof value === 'string' && /^[a-z][a-z_]*$/.test(value)
+const id = value => typeof value === 'string' && /^[a-z][a-z0-9_]*$/.test(value)
 
-// Resolve references once. A reference can only name a completed line in this edition,
-// which also rules out cycles. Later references use the latest printed copy.
+// Only raw inputs may be forward references (e.g. penalty on 38). Computed
+// dependencies must precede the row, so no cycle can enter the program.
 export function compile(data) {
-  requireThat(data.schemaVersion === 1 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
+  requireThat(data.schemaVersion === 2 && data.jurisdiction === 'US' && data.form === '1040', 'unknown schema')
   requireThat(data.inputUnit === 'integer_cents' && data.outputUnit === 'whole_dollars' &&
     data.rounding === 'completed_line_half_away_from_zero', 'unsupported units or rounding')
   const names = [...Object.keys(data.inputs), ...Object.keys(data.rules)]
   requireThat(names.every(id) && new Set(names).size === names.length, 'invalid or ambiguous concept')
+  requireThat(data.nonnegative.every(key => Object.hasOwn(data.inputs, key)), 'invalid input bound')
+  requireThat(Object.values(data.inputs).every(value => typeof value === 'string' && value.trim()), 'missing input description')
   const layouts = {}
   for (const [name, layout] of Object.entries(data.layouts)) {
     requireThat(id(name) && Object.keys(layout.overrides).every(key => Object.hasOwn(data.rules, key)), 'invalid override')
@@ -22,21 +24,30 @@ export function compile(data) {
     const latest = new Map()
     const printed = new Set()
     const rows = []
-    for (const tuple of [...data.common, ...layout.lines]) {
+    const order = [...data.common, ...layout.lines, ...data.tax, ...layout.credits, ...data.settlement]
+    const inputs = new Map()
+    order.forEach((tuple, i) => {
+      if (tuple.length === 2 && Object.hasOwn(data.inputs, tuple[1])) inputs.set(tuple[1], i)
+    })
+    for (const tuple of order) {
       const [line, key, role] = tuple
       requireThat(typeof line === 'string' && /^[1-9][0-9]?[a-z]?$/.test(line) && !printed.has(line), 'invalid or duplicate line')
       requireThat(names.includes(key) && (tuple.length === 2 || (tuple.length === 3 && role === 'copy')), 'invalid occurrence')
       const copy = role === 'copy'
       requireThat(latest.has(key) === copy, 'duplicate concept or orphan copy')
-      const expression = copy ? ['copy', key] : Object.hasOwn(data.inputs, key) ? ['input'] : rules[key]
+      const input = data.nonnegative.includes(key) ? 'nonnegative_input' : 'input'
+      const expression = copy ? ['copy', key] : inputs.has(key) ? [input] : rules[key]
       requireThat(Array.isArray(expression), 'invalid expression')
       const [op, ...args] = expression
-      const valid = op === 'sum' ? args.length >= 2 : ['subtract', 'positive_difference'].includes(op) && args.length === 2
-      requireThat(copy || op === 'input' && Object.hasOwn(data.inputs, key) || valid, 'invalid operation or arity')
+      const valid = (op === 'sum' && args.length >= 2) ||
+        (op === 'subtract' && args.length === 2) ||
+        (op === 'positive_difference' && [2, 3].includes(args.length)) ||
+        (op === 'allocated_remainder' && args.length === 3)
+      requireThat(copy || inputs.has(key) || valid, 'invalid operation or arity')
       requireThat(new Set(args).size === args.length, 'duplicate operand')
       const refs = args.map(arg => {
-        requireThat(latest.has(arg), 'missing or cyclic dependency: ' + arg)
-        return latest.get(arg)
+        requireThat(latest.has(arg) || inputs.has(arg), 'missing or cyclic dependency: ' + arg)
+        return latest.get(arg) ?? inputs.get(arg)
       })
       latest.set(key, rows.length)
       printed.add(line)
@@ -77,7 +88,7 @@ export function generate(dir, data = catalog) {
 export type Row = {
   line: string
   key: string
-  op: 'input' | 'copy' | 'sum' | 'subtract' | 'positive_difference'
+  op: 'input' | 'nonnegative_input' | 'allocated_remainder' | 'copy' | 'sum' | 'subtract' | 'positive_difference'
   refs: number[]
 }
 const rows: Record<string, Row[]> = {
@@ -101,7 +112,7 @@ ${cases((y, r, l) => `        [${y}, "${r}"] => LAYOUTS["${l}"],`)}
     };
 }`)
   write('catalog.rs', `pub const DIGEST: &str = "${digest}";
-pub enum Op { Input, Copy, Sum, Subtract, PositiveDifference }
+pub enum Op { Input, NonnegativeInput, AllocatedRemainder, Copy, Sum, Subtract, PositiveDifference }
 pub struct Row(pub &'static str, pub &'static str, pub Op, pub &'static [usize]);
 ${rs}
 pub fn lookup(year: u16, revision: &str) -> Option<&'static [Row]> {
