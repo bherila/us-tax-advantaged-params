@@ -56,9 +56,10 @@ final class StateTables
                 'educationLimit' => [26200, 39200],
             ],
             '2027' => [
-                'sources' => ['coGuide'],
+                'sources' => ['coGuide', 'coPlan'],
                 'brackets' => [[0, 37000], [25000, 42000], [100000, 44000], [500000, 74000], [750000, 79000], [1000000, 84000]],
                 'deductionAddback' => [300000, 1000, 2000],
+                'educationLimit' => [29400, 44000],
             ],
         ],
         'IL' => [
@@ -241,7 +242,12 @@ final class StateTables
             'authority' => 'New York State Department of Taxation and Finance',
             'url' => 'https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm',
         ],
+        'coPlan' => [
+            'title' => '2027 contribution deduction caps per beneficiary',
+            'authority' => 'CollegeInvest',
+            'url' => 'https://www.collegeinvest.org/legislative-updates/',
+        ],
     ];
 
-    public const string SHA256 = '5037e4dda7294027d24de31b80d03c41dd5d35459e83921e0b7ec4a425dedb98';
+    public const string SHA256 = '2ad6a68883bf2165180aa51e34ddfef011695d7d9d44434f9b9ea4412dbea4cb';
 }

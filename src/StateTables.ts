@@ -153,7 +153,8 @@ export const INCOME = {
     },
     "2027": {
       "sources": [
-        "coGuide"
+        "coGuide",
+        "coPlan"
       ],
       "brackets": [
         [
@@ -185,6 +186,10 @@ export const INCOME = {
         300000,
         1000,
         2000
+      ],
+      "educationLimit": [
+        29400,
+        44000
       ]
     }
   },
@@ -723,7 +728,12 @@ export const SOURCES = {
     "title": "2026 IT-201 instructions, line 34, and rate schedules",
     "authority": "New York State Department of Taxation and Finance",
     "url": "https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm"
+  },
+  "coPlan": {
+    "title": "2027 contribution deduction caps per beneficiary",
+    "authority": "CollegeInvest",
+    "url": "https://www.collegeinvest.org/legislative-updates/"
   }
 } as const;
 
-export const SHA256 = "5037e4dda7294027d24de31b80d03c41dd5d35459e83921e0b7ec4a425dedb98" as const;
+export const SHA256 = "2ad6a68883bf2165180aa51e34ddfef011695d7d9d44434f9b9ea4412dbea4cb" as const;

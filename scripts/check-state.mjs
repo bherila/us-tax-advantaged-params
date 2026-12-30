@@ -11,7 +11,7 @@ assert.equal(CA[2027], undefined);
 assert.deepEqual(CO[2026].brackets, [[0, 44000]]);
 assert.deepEqual(CO[2027].brackets[2], [100000, 44000]); // Guide, Part 2
 assert.deepEqual(CO[2026].deductionAddback, [300000, 1000, 2000]); // Part 3
-assert.equal(CO[2027].educationLimit, undefined);
+assert.deepEqual(CO[2027].educationLimit, [29400, 44000]);
 assert.equal(IL[2026].exemptions[0], 2925);
 assert.equal(IL[2027].basis, "withholding");
 assert.equal(IL[2027].exemptions[0], 3025);

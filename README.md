@@ -2181,7 +2181,7 @@ These figures alone cannot establish a return or the amount due.
 | State | Years | Other fields in dollars unless noted |
 | --- | --- | --- |
 | CA | 2026 | Standard deductions |
-| CO | 2026–27 | Deduction addback AGI threshold and limits for individual and joint filers. Combined education and ABLE limits per beneficiary for individual and joint filers in 2026 |
+| CO | 2026–27 | Deduction addback AGI threshold and limits for individual and joint filers. Combined education and ABLE limits per beneficiary for individual and joint filers |
 | IL | 2026–27 | Personal, age and blindness exemptions, then joint and other AGI ceilings. The 2027 row uses the published withholding allowance and carries `basis: "withholding"` |
 | NJ | 2026 | Schedule subtractions in cents, credit ceilings and per-child amounts, and the childless earned income credit amount for the specified line 58 case |
 | NY | 2026–27 | Printed base taxes and standard deductions |

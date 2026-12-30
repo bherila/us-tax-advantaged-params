@@ -913,7 +913,7 @@ supplies a schedule or the law specifies its effective period.
 - **Colorado.** [Individual Income Tax Guide](https://tax.colorado.gov/individual-income-tax-guide),
   parts 2 and 3, describes the change from flat to graduated rates and the 2026 deduction limits.
   [CollegeInvest contribution subtraction](https://tax.colorado.gov/income-tax-topics-collegeinvest-contribution-subtraction)
-  gives 2026 amounts only for the years in this dataset.
+  gives 2026 amounts. [CollegeInvest](https://www.collegeinvest.org/legislative-updates/) gives the 2027 limits.
 - **Illinois.** [Tax rates](https://tax.illinois.gov/research/taxrates/income.html),
   [exemptions and AGI limits](https://tax.illinois.gov/questionsandanswers/answer.851.html)
   and [2027 IL-700-T](https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html).
