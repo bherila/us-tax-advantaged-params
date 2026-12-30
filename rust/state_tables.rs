@@ -81,3 +81,22 @@ pub fn values(state: &str, year: i64, key: &str) -> Option<&'static [i64]> {
         _ => None,
     }
 }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Metadata {
+    pub basis: Option<&'static str>,
+    pub sources: &'static [&'static str],
+}
+
+pub fn metadata(state: &str, year: i64) -> Option<Metadata> {
+    match (state, year) {
+        ("CA", 2026) => Some(Metadata { basis: None, sources: &["caRates","caUpdate"] }),
+        ("CO", 2026) => Some(Metadata { basis: None, sources: &["coGuide","coEducation"] }),
+        ("CO", 2027) => Some(Metadata { basis: None, sources: &["coGuide","coPlan"] }),
+        ("IL", 2026) => Some(Metadata { basis: None, sources: &["ilRate","ilExemption"] }),
+        ("IL", 2027) => Some(Metadata { basis: Some("withholding"), sources: &["ilWithholding","ilExemption"] }),
+        ("NJ", 2026) => Some(Metadata { basis: None, sources: &["njInstructions"] }),
+        ("NY", 2026) => Some(Metadata { basis: None, sources: &["nyLaw","nyStandard","nyInstructions"] }),
+        ("NY", 2027) => Some(Metadata { basis: None, sources: &["nyLaw","nyStandard","nyInstructions"] }),
+        _ => None,
+    }
+}

@@ -17,3 +17,12 @@ fn parameters_preserve_units_and_do_not_invent_a_year() {
     assert_eq!(tables::values("NY", 2027, "standardDeduction").unwrap()[1], 16_050);
     assert_eq!(tables::brackets("NY", 2027, "other"), None);
 }
+
+#[test]
+fn withholding_estimate_is_distinct_from_an_annual_or_missing_row() {
+    let next = tables::metadata("IL", 2027).unwrap();
+    assert_eq!(next.basis, Some("withholding"));
+    assert!(next.sources.contains(&"ilWithholding"));
+    assert_eq!(tables::metadata("IL", 2026).unwrap().basis, None);
+    assert_eq!(tables::metadata("IL", 2028), None);
+}

@@ -22,7 +22,7 @@ export async function stateData() {
     for (const [year, row] of Object.entries(years)) {
       assert.match(year, /^20\d\d$/);
       assert.ok(row.sources.length && row.sources.every(id => Object.hasOwn(data.sources, id)));
-      if (row.basis) assert.equal(row.basis, "withholding");
+      if (Object.hasOwn(row, "basis")) assert.equal(row.basis, "withholding");
       const keys = Object.keys(schedules(row));
       assert.deepEqual(keys, ["CO", "IL"].includes(code) ? ["all"] : code === "NJ" ? statuses.slice(0, 2) : statuses);
       for (const [status, brackets] of Object.entries(schedules(row))) {
@@ -57,9 +57,12 @@ export async function stateData() {
 
 function rustModule({ INCOME, SHA256 }) {
   const output = [banner, `pub const SHA256: &str = "${SHA256}";`];
-  const brackets = [], values = [];
+  const brackets = [], values = [], metadata = [];
   for (const [code, years] of Object.entries(INCOME)) {
     for (const [year, row] of Object.entries(years)) {
+      const basis = row.basis ? `Some("${row.basis}")` : "None";
+      assert.ok(row.sources.every(id => /^[a-zA-Z0-9]+$/.test(id)));
+      metadata.push(`        ("${code}", ${year}) => Some(Metadata { basis: ${basis}, sources: &${JSON.stringify(row.sources)} }),`);
       const prefix = code + "_" + year + "_";
       for (const [status, pairs] of Object.entries(schedules(row))) {
         const name = prefix + status.toUpperCase();
@@ -90,6 +93,18 @@ ${lines.join("\n")}
     }
 }`);
   }
+  output.push(`#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Metadata {
+    pub basis: Option<&'static str>,
+    pub sources: &'static [&'static str],
+}
+
+pub fn metadata(state: &str, year: i64) -> Option<Metadata> {
+    match (state, year) {
+${metadata.join("\n")}
+        _ => None,
+    }
+}`);
   return output.join("\n") + "\n";
 }
 

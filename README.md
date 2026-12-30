@@ -2168,7 +2168,8 @@ const colorado = INCOME.CO[2027].brackets;
 ```
 
 In `rust/state_tables.rs`, use `brackets("CO", 2027, "all")` or
-`values("CO", 2026, "educationLimit")`. A missing row returns `None`. All three
+`values("CO", 2026, "educationLimit")`. Use `metadata("IL", 2027)` for source IDs and the withholding basis.
+A missing row returns `None`. All three
 languages expose the SHA-256 digest of the JSON file as `SHA256`.
 
 Each bracket contains the lower threshold in dollars and the marginal rate in parts per
