@@ -132,6 +132,17 @@ composer require bherila/us-tax-advantaged-params
 
 The PHP package requires PHP 8.4 or later and loads the native single-file implementation through Composer.
 
+## Upgrading to 0.10.0
+
+The new [state income tax tables](#state-income-tax-reference-tables) share published
+rates and selected parameters for California, Colorado, Illinois, New Jersey and New York.
+Use the state entry point in TypeScript, `StateTables` in PHP or `rust/state_tables.rs`.
+Year coverage differs by state. Check the basis before using a row, particularly
+Illinois's 2027 withholding allowance. Consumers decide how to model provisional years.
+
+The existing account calculations and federal schedules are unchanged. When upgrading
+from 0.8.0, also review the HSA changes in the next two sections.
+
 ## Upgrading to 0.9.1
 
 0.9.1 fixes one PHP result; the TypeScript engine's results do not change. 0.9.0 was published to

@@ -1,6 +1,6 @@
 # Release Status
 
-## us-tax-advantaged-params@0.9.1
+## us-tax-advantaged-params@0.10.0
 
 **Local validation:** PASS
 
