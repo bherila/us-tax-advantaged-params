@@ -78,10 +78,13 @@ jobs:
       - run: php -l scripts/php-parity-runner.php
       - run: php -l scripts/fuzz-parity-runner.php
       - run: npm run test:federal
+      - run: npm run test:state
       - name: Verify standalone Rust lookup tables
         run: |
           rustc --edition=2021 --test tests/federal_tables.rs -D warnings -o "$RUNNER_TEMP/federal-tables"
           "$RUNNER_TEMP/federal-tables"
+          rustc --edition=2021 --test tests/state_tables.rs -D warnings -o "$RUNNER_TEMP/state-tables"
+          "$RUNNER_TEMP/state-tables"
       - run: node scripts/check-parity.mjs
       - run: npm run test:457-invariants
       - run: node scripts/fuzz-parity.mjs
