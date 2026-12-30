@@ -901,3 +901,27 @@ edge of the entry column. Values are vertical centers in points measured from
 the top of a 612 × 792 point page. The measurements use the form field rectangles
 and their adjacent printed labels. Header and label tolerances and the visible
 ink test are reader heuristics. They do not define calculation rules.
+
+## State income tax reference tables
+
+Each state and year in `data/state-income.json` names the sources used. Figures are
+transcribed from the listed state authority. A year is included only where that authority
+supplies a schedule or the law specifies its effective period.
+
+- **California.** [Schedules X, Y and Z](https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf)
+  and [October 2026 inflation adjustments](https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html).
+- **Colorado.** [Individual Income Tax Guide](https://tax.colorado.gov/individual-income-tax-guide),
+  parts 2 and 3, describes the change from flat to graduated rates and the 2026 deduction limits.
+  [CollegeInvest contribution subtraction](https://tax.colorado.gov/income-tax-topics-collegeinvest-contribution-subtraction)
+  gives 2026 amounts. [CollegeInvest](https://www.collegeinvest.org/legislative-updates/) gives the 2027 limits.
+- **Illinois.** [Tax rates](https://tax.illinois.gov/research/taxrates/income.html),
+  [exemptions and AGI limits](https://tax.illinois.gov/questionsandanswers/answer.851.html)
+  and [2027 IL-700-T](https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html).
+  The 2027 basic allowance is a withholding parameter pending annual forms.
+- **New Jersey.** [2026 NJ-1040 instructions](https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf),
+  lines 58 and 65 and rate schedules A and B. Use the tables when required.
+- **New York.** [Tax Law §601](https://www.nysenate.gov/legislation/laws/TAX/601), subdivisions
+  (a)–(c), schedules (vii) and (viii). Keep the printed base taxes independently of marginal rates.
+  [Section 614(f)](https://www.nysenate.gov/legislation/laws/TAX/614) fixes the adjustment period,
+  so the amounts from [IT-201 line 34](https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm)
+  continue under that law. Dependent rules are separate.

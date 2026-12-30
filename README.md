@@ -2150,3 +2150,42 @@ Look up only supported years. Missing schedules are unavailable. The Rust income
 for 2013–2017 have empty brackets and no gains pair. No projections, default filing
 statuses, proration rules or taxpayer facts are embedded. Consult [SOURCES.md](SOURCES.md)
 for authority and the joint table transcription difference.
+
+## State income tax reference tables
+
+`data/state-income.json` contains published parameters. Use the same release for the
+generated PHP, JavaScript and Rust tables. No lookup selects an earlier year automatically.
+The caller decides whether to offer an estimate for a missing year.
+
+```php
+use USTaxAdvantagedParams\StateTables;
+$colorado = StateTables::INCOME['CO'][2027]['brackets'];
+```
+
+```ts
+import { INCOME } from "us-tax-advantaged-params/state";
+const colorado = INCOME.CO[2027].brackets;
+```
+
+In `rust/state_tables.rs`, use `brackets("CO", 2027, "all")` or
+`values("CO", 2026, "educationLimit")`. Use `metadata("IL", 2027)` for source IDs and the withholding basis.
+A missing row returns `None`. All three
+languages expose the SHA-256 digest of the JSON file as `SHA256`.
+
+Each bracket contains the lower threshold in dollars and the marginal rate in parts per
+million. For example, 44,000 means 4.4%. Schedules use `single`, `joint` and `head`
+where applicable. Separate filers use the single schedule. New Jersey heads of household
+use the joint schedule. Colorado and Illinois have one schedule for all filers.
+States can require tax tables, special deductions, additional taxes and recapture.
+These figures alone cannot establish a return or the amount due.
+
+| State | Years | Other fields in dollars unless noted |
+| --- | --- | --- |
+| CA | 2026 | Standard deductions |
+| CO | 2026–27 | Deduction addback AGI threshold and limits for individual and joint filers. Combined education and ABLE limits per beneficiary for individual and joint filers |
+| IL | 2026–27 | Personal, age and blindness exemptions, then joint and other AGI ceilings. The 2027 row uses the published withholding allowance and carries `basis: "withholding"` |
+| NJ | 2026 | Schedule subtractions in cents, credit ceilings and per-child amounts, and the childless earned income credit amount for the specified line 58 case |
+| NY | 2026–27 | Printed base taxes and standard deductions |
+
+Rust standard deductions use single, joint and head order. The package supplies no
+projections, filing status determinations or forms. See [Sources](SOURCES.md#state-income-tax-reference-tables).
