@@ -132,6 +132,16 @@ composer require bherila/us-tax-advantaged-params
 
 The PHP package requires PHP 8.4 or later and loads the native single-file implementation through Composer.
 
+## Upgrading to 0.11.0
+
+The new [penalty and interest tables](#penalty-and-interest-reference-tables) hold interest
+rates by date, the tests for an estimated tax penalty, and late payment and late filing
+charges for federal tax and for California, Colorado, Illinois, New Jersey, New York and
+Washington. Use the penalty entry point in TypeScript, `PenaltyTables` in PHP or
+`rust/penalty_tables.rs`. The tables hold figures and their sources, and don't calculate a penalty.
+
+The existing account calculations, federal schedules and state income tables are unchanged.
+
 ## Upgrading to 0.10.0
 
 The new [state income tax tables](#state-income-tax-reference-tables) share published
