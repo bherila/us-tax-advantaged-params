@@ -15,7 +15,8 @@
     "classmap": [
       "php/src/USTaxAdvantagedParams.php",
       "php/src/FederalTables.php",
-      "php/src/StateTables.php"
+      "php/src/StateTables.php",
+      "php/src/PenaltyTables.php"
     ]
   },
   "scripts": {

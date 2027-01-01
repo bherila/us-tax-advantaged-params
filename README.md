@@ -2200,3 +2200,54 @@ These figures alone cannot establish a return or the amount due.
 
 Rust standard deductions use single, joint and head order. The package supplies no
 projections, filing status determinations or forms. See [Sources](SOURCES.md#state-income-tax-reference-tables).
+
+## Penalty and interest reference tables
+
+`data/penalty-interest.json` holds what a late or short payment costs: interest rates by date, the tests for an
+estimated tax penalty, and late payment and late filing charges. It covers federal income tax, the income
+taxes of California, Colorado, Illinois, New Jersey and New York, and Washington's capital gains excise tax.
+
+```php
+use USTaxAdvantagedParams\PenaltyTables;
+$periods = PenaltyTables::INTEREST['NY']['underpayment']['periods']; // [from, through, basis points]
+```
+
+```ts
+import { ESTIMATED_TAX } from "us-tax-advantaged-params/penalty";
+const multipliers = ESTIMATED_TAX.NJ.editions[2025].multiplierBps;
+```
+
+In `rust/penalty_tables.rs`, use `interest("CO", "discounted")`, `values("latePayment", "IL", "lateBps")` or
+`values("estimatedTax", "NJ", "editions.2025.multiplierBps")`. All three languages expose the same constants or paths
+and the SHA-256 digest of the JSON file as `SHA256`.
+
+**Interest.** Each list starts on January 1, 2018 and its periods meet, in date order. It stops at the last date the
+authority has published. A later date has no rate: wait for it, or label an estimate as one. Colorado has two rates.
+`discounted` applies to tax paid, or agreed to be paid, within 30 days of a notice. How a rate compounds is the
+caller's calculation:
+
+| | Interest on a late balance |
+| --- | --- |
+| US, CA, NY | Compounds daily |
+| CO, IL, WA | Simple interest by the day. Washington counts from the last day of April |
+| NJ | Each month or part of a month. Unpaid tax, penalties and interest join the balance each December 31 |
+
+**Units.** A name ending in `Bps` is in basis points, so 9,000 is 90%. Dollar fields are whole dollars.
+`fullPeriodFactors` are hundred-thousandths, so 1,420 is the printed 0.01420. Lists of four follow the four installments.
+
+| Field | Meaning |
+| --- | --- |
+| `minimumTax` | No penalty under this amount. Illinois has none at the amount either. New York counts it once for each of state, New York City and Yonkers tax |
+| `currentYearBps`, `priorYearBps`, `highIncomePriorYearBps` | Shares of this year's and last year's tax. The last applies above `highIncomeAgi` |
+| `priorYearDeniedAgi` | California income at which last year's tax no longer counts |
+| `annualizedBps`, `actualIncomeBps` | NJ-2210 exceptions 3 and 4 |
+| `rateBps`, `multiplierBps` | NJ-2210 option 2's annual rates and option 1's multipliers, by tax year |
+| `lateBps`, `lateDays` | Illinois's two rates, and the last day the first one covers |
+| `flatBps`, `firstMonthBps`, `monthlyBps`, `maximumMonths`, `maximumBps` | One-time, first month and monthly charges, and their limits |
+| `monthEndBps` | Washington: after the due date, after the next month's last day, and after the second month's |
+| `monthlyAmount` | New Jersey: dollars for each month or part |
+| `minimum`, `maximum`, `minimumAfterDays`, `minimumByDueYear` | Dollar limits, and how many days late the minimum needs. The federal minimum goes by the year the return was due |
+
+`POSTPONED_DUE_DATES` holds the two nationwide federal postponements. It has no local disaster relief.
+The tables do not decide whether a charge applies. Reasonable cause, waivers, notices, and how two charges limit each
+other are in the cited law. See [Sources](SOURCES.md#penalty-and-interest-reference-tables).

@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 
 import { generateFederal } from "./lib/generate-federal.mjs";
 import { generateState } from "./lib/state.mjs";
+import { generatePenalty } from "./lib/penalty.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -176,3 +177,4 @@ await update(phpPath, "/* <generated-commuter-parameters> */", "/* </generated-c
 // Separate entry points keep the expanded tables out of the scenario engine.
 await generateFederal(checkOnly);
 await generateState(checkOnly);
+await generatePenalty(checkOnly);
