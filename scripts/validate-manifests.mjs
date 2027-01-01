@@ -63,7 +63,7 @@ if (packageJson.exports?.["."]?.require?.types !== "./dist/types/USTaxAdvantaged
 if (packageJson.exports?.["./data/retirement-parameters.json"] !== "./data/retirement-parameters.json") {
   fail("data file export target is incorrect");
 }
-for (const dataFile of ["hsa-parameters.json", "fsa-parameters.json", "payroll-tax-parameters.json", "education-parameters.json", "able-parameters.json", "adoption-parameters.json", "hra-parameters.json", "commuter-parameters.json", "federal-income.json", "federal-retirement.json", "federal-rates.json", "state-income.json"]) {
+for (const dataFile of ["hsa-parameters.json", "fsa-parameters.json", "payroll-tax-parameters.json", "education-parameters.json", "able-parameters.json", "adoption-parameters.json", "hra-parameters.json", "commuter-parameters.json", "federal-income.json", "federal-retirement.json", "federal-rates.json", "state-income.json", "penalty-interest.json"]) {
   if (packageJson.exports?.[`./data/${dataFile}`] !== `./data/${dataFile}`) {
     fail(`data/${dataFile} export target is incorrect`);
   }
@@ -108,6 +108,7 @@ if (!composer.autoload?.classmap?.includes("php/src/USTaxAdvantagedParams.php"))
 }
 if (!composer.autoload?.classmap?.includes("php/src/FederalTables.php")) fail("FederalTables must be autoloadable");
 if (!composer.autoload?.classmap?.includes("php/src/StateTables.php")) fail("StateTables must be autoloadable");
+if (!composer.autoload?.classmap?.includes("php/src/PenaltyTables.php")) fail("PenaltyTables must be autoloadable");
 if (!composer.scripts?.test) fail("composer.json must expose a test script");
 
 const requiredSourceFiles = [
@@ -117,6 +118,9 @@ const requiredSourceFiles = [
   "rust/state_tables.rs",
   "src/StateTables.ts",
   "php/src/StateTables.php",
+  "rust/penalty_tables.rs",
+  "src/PenaltyTables.ts",
+  "php/src/PenaltyTables.php",
   ".editorconfig",
   ".gitattributes",
   ".gitignore",

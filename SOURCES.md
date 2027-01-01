@@ -925,3 +925,33 @@ supplies a schedule or the law specifies its effective period.
   [Section 614(f)](https://www.nysenate.gov/legislation/laws/TAX/614) fixes the adjustment period,
   so the amounts from [IT-201 line 34](https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm)
   continue under that law. Dependent rules are separate.
+
+## Penalty and interest reference tables
+
+Each row in `data/penalty-interest.json` names its sources, and the file lists each one's title, authority and address.
+
+- **Federal.** [Quarterly rates](https://www.irs.gov/payments/quarterly-interest-rates),
+  [§6654](https://www.law.cornell.edu/uscode/text/26/6654) and [§6651](https://www.law.cornell.edu/uscode/text/26/6651).
+  [Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf), section 4.52, gives the $535 minimum for returns due in 2027.
+- **California.** [Rates](https://www.ftb.ca.gov/pay/penalties-and-interest/interest-and-estimate-penalty-rates.html),
+  [FTB 1024](https://www.ftb.ca.gov/forms/misc/1024.html) and the form 5805 instructions.
+- **Colorado.** [C.R.S. 39-22-621](https://colorado.public.law/statutes/crs_39-22-621) sets the penalties and
+  [39-22-605](https://colorado.public.law/statutes/crs_39-22-605) the estimated tax tests. The Department's
+  Individual Income Tax Guide lists the regular rates for 2022 through 2027. Rates for 2018 through 2021 follow
+  [39-21-110.5](https://colorado.public.law/statutes/crs_39-21-110.5): the prime rate the Wall Street Journal reported
+  the July 1 before (4.25%, 5%, 5.5% and 3.25%) plus three points, rounded to a whole percent.
+  [39-21-109(1.5)](https://colorado.public.law/statutes/crs_39-21-109) waives the three points for the discounted rate.
+- **Illinois.** [Rates](https://tax.illinois.gov/individuals/interestrate.html), Publication 103 and the IL-2210 instructions.
+- **New Jersey.** [TB-21(R)](https://www.nj.gov/treasury/taxation/pdf/pubs/tb/tb21r.pdf) gives the assessed rates. The Director
+  can change one for later quarters of its year when prime moves by more than a point, so check it again each quarter. Form NJ-2210 for each
+  year from 2021 through 2026 gives its rates and multipliers. Its rate for a quarter can differ for some days from TB-21(R)'s:
+  the 2022 form charges 9.25% from September 16, and TB-21(R) from October 1.
+- **New York.** [Quarterly rates](https://www.tax.ny.gov/pay/interest/2026/) and Tax Law
+  [§684](https://newyork.public.law/laws/n.y._tax_law_section_684), [§685](https://newyork.public.law/laws/n.y._tax_law_section_685)
+  and [§697(j)](https://newyork.public.law/laws/n.y._tax_law_section_697). Each year's IT-2105.9 instructions print the factors.
+- **Washington.** [Assessment rates](https://dor.wa.gov/file-pay-taxes/late-filing/interest-rate-tables),
+  [RCW 82.32.050](https://app.leg.wa.gov/rcw/default.aspx?cite=82.32.050),
+  [82.32.090](https://app.leg.wa.gov/rcw/default.aspx?cite=82.32.090) and [82.87.110](https://app.leg.wa.gov/rcw/default.aspx?cite=82.87.110).
+
+`scripts/check-penalty.mjs` recomputes the figures two authorities print in different forms: New York's rates from the
+federal ones, New Jersey's from prime, NJ-2210's multipliers from its rates, and IT-2105.9's factors from days and rates.

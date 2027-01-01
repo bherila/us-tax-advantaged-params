@@ -12,6 +12,6 @@ await writeFile(
 // text is identical in both formats; a .d.cts copy gives require() consumers a
 // CommonJS-flavored declaration instead of one masquerading as ESM.
 const typesDirectory = new URL("../dist/types/", import.meta.url);
-for (const name of ["USTaxAdvantagedParams", "FederalTables", "StateTables"]) {
+for (const name of ["USTaxAdvantagedParams", "FederalTables", "StateTables", "PenaltyTables"]) {
   await copyFile(new URL(name + ".d.ts", typesDirectory), new URL(name + ".d.cts", typesDirectory));
 }
